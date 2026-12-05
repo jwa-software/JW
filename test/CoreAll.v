@@ -4,7 +4,7 @@
 
 From Principia Require Import Core.All.
 
-Definition core_all_delivers
+Example core_all_delivers
   : forall (A : Prop) (B : Prop),
       A /\ B -> B \/ A -> (A <-> B) -> ~ Falsum -> Verum
   := fun (A : Prop) (B : Prop)
@@ -19,7 +19,7 @@ Proof.
   quod idem est.
 Qed.
 
-Definition core_all_delivers_identity_hedberg_uniqueness
+Example core_all_delivers_identity_hedberg_uniqueness
   : forall (A : Type),
       (forall (x : A) (y : A), x = y \/ ~ (x = y))
       -> forall (x : A) (y : A) (p : x = y) (q : x = y), p = q

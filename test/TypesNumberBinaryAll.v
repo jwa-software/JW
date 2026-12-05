@@ -11,108 +11,108 @@ From Principia Require Import Types.Number.Binary.All.
 
 Import Nat.Fast.Bits.
 
-Definition types_number_binary_all_delivers_types
+Example types_number_binary_all_delivers_types
   : Nat.Fast -> Nat0.Fast -> Bin.Signed -> Verum
   := fun (_ : Nat.Fast) (_ : Nat0.Fast) (_ : Bin.Signed) . I.
 
-Definition types_number_binary_all_delivers_bin_signed_notation
+Example types_number_binary_all_delivers_bin_signed_notation
   : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),
       ((x + y) + z = x + (y + z))%b
   := Bin.Signed.addition.associativity.
 
-Definition types_number_binary_all_delivers_bin_signed_subtraction_notation
+Example types_number_binary_all_delivers_bin_signed_subtraction_notation
   : (11 - 1011)%b = (-1000)%b /\ ((1011 - 11) - 1)%b = 111%b
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_binary_all_delivers_bin_signed_distributivity
+Example types_number_binary_all_delivers_bin_signed_distributivity
   : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%b
   := Bin.Signed.multiplication.distributivity.over.addition.
 
-Definition types_number_binary_all_delivers_bin_signed_literal
+Example types_number_binary_all_delivers_bin_signed_literal
   : (1011 + 1)%b = 1100%b
   := Identity.reflexivity _.
 
-Definition types_number_binary_all_delivers_bin_signed_literal_negative
+Example types_number_binary_all_delivers_bin_signed_literal_negative
   : ((-1011) + 1011)%b = 0%b
   := Identity.reflexivity _.
 
-Definition types_number_binary_all_delivers_bin_signed_multiplication_computes
+Example types_number_binary_all_delivers_bin_signed_multiplication_computes
   : ((-11) * 101)%b = (-1111)%b
   := Identity.reflexivity _.
 
-Definition types_number_binary_all_delivers_bin_signed_division_computes
+Example types_number_binary_all_delivers_bin_signed_division_computes
   : ((-1011) /. 11%nat_fast)%b = (-11)%b
   := Identity.reflexivity _.
 
-Definition types_number_binary_all_delivers_bin_signed_comparison
+Example types_number_binary_all_delivers_bin_signed_comparison
   : Bin.Signed.compare (-1011)%b 1011%b = Comparison.Less
   := Identity.reflexivity _.
 
-Definition types_number_binary_all_delivers_bin_signed_maximum_computes
+Example types_number_binary_all_delivers_bin_signed_maximum_computes
   : Bin.Signed.max (-1011)%b 1011%b = 1011%b
   := Identity.reflexivity _.
 
-Definition types_number_binary_all_delivers_bin_signed_minimum_computes
+Example types_number_binary_all_delivers_bin_signed_minimum_computes
   : Bin.Signed.min (-1011)%b 1011%b = (-1011)%b
   := Identity.reflexivity _.
 
-Definition types_number_binary_all_delivers_narrowing_nat0_fast_retraction
+Example types_number_binary_all_delivers_narrowing_nat0_fast_retraction
   : forall (n : Nat0.Fast), Bin.Signed.convert.into.nat0.fast n = Some n
   := Bin.Signed.narrowing.nat0.fast.retraction.
 
-Definition types_number_binary_all_delivers_narrowing_nat0_fast_specification
+Example types_number_binary_all_delivers_narrowing_nat0_fast_specification
   : forall (x : Bin.Signed) (n : Nat0.Fast), Bin.Signed.convert.into.nat0.fast x = Some n <-> x = n
   := Bin.Signed.narrowing.nat0.fast.specification.
 
-Definition types_number_binary_all_delivers_integer
+Example types_number_binary_all_delivers_integer
   : Integer
   := Bin.Signed.convert.into.integer (-1011)%b.
 
-Definition types_number_binary_all_delivers_numeral
+Example types_number_binary_all_delivers_numeral
   : Literal.Signed
   := Bin.Signed.convert.into.numeral (-1011)%b.
 
-Definition types_number_binary_all_delivers_well_founded
+Example types_number_binary_all_delivers_well_founded
   : forall (x : Bin.Signed), Accessible (Induced (<)%nat0_fast Bin.Signed.abs) x
   := fun (x : Bin.Signed) . WF.accessibility x.
 
-Definition types_number_binary_all_delivers_bin_signed_conversion_subtraction
+Example types_number_binary_all_delivers_bin_signed_conversion_subtraction
   : forall (x : Bin.Signed) (y : Bin.Signed),
       Bin.Signed.convert.into.integer (x - y)%b
       = Integer.sub (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
   := Bin.Signed.conversion.subtraction.
 
-Definition types_number_binary_all_delivers_bin_signed_conversion_reflexive_order
+Example types_number_binary_all_delivers_bin_signed_conversion_reflexive_order
   : forall (x : Bin.Signed) (y : Bin.Signed),
       (x <= y)%b
       <-> Integer.LessThanOrEqualTo (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
   := Bin.Signed.conversion.reflexive.order.
 
-Definition types_number_binary_all_delivers_bin_signed_conversion_minimum
+Example types_number_binary_all_delivers_bin_signed_conversion_minimum
   : forall (x : Bin.Signed) (y : Bin.Signed),
       Bin.Signed.convert.into.integer (Bin.Signed.min x y)
       = Integer.min (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
   := Bin.Signed.conversion.minimum.
 
-Definition types_number_binary_all_delivers_bin_signed_conversion_maximum
+Example types_number_binary_all_delivers_bin_signed_conversion_maximum
   : forall (x : Bin.Signed) (y : Bin.Signed),
       Bin.Signed.convert.into.integer (Bin.Signed.max x y)
       = Integer.max (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
   := Bin.Signed.conversion.maximum.
 
-Definition types_number_binary_all_delivers_bin_signed_conversion_comparison_equality
+Example types_number_binary_all_delivers_bin_signed_conversion_comparison_equality
   : forall (x : Bin.Signed) (y : Bin.Signed),
       Bin.Signed.equal_to x y
       = Integer.equal_to (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
   := Bin.Signed.conversion.comparison.equality.
 
-Definition types_number_binary_all_delivers_bin_signed_conversion_magnitude
+Example types_number_binary_all_delivers_bin_signed_conversion_magnitude
   : forall (x : Bin.Signed),
       Nat0.Fast.convert.into.nat0 (Bin.Signed.abs x) = Integer.abs (Bin.Signed.convert.into.integer x)
   := Bin.Signed.conversion.magnitude.
 
-Definition types_number_binary_all_delivers_bin_signed_conversion_embedding
+Example types_number_binary_all_delivers_bin_signed_conversion_embedding
   : forall (n : Nat0.Fast),
       Bin.Signed.convert.into.integer (Bin.Signed.convert.from.nat0.fast n)
       = Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 n)

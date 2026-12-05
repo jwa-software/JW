@@ -12,50 +12,50 @@ From Principia Require Import Types.Number.All.
 
 Import Nat.Fast.Bits.
 
-Definition types_number_all_delivers
+Example types_number_all_delivers
   : Nat -> Nat0 -> Integer -> ~ Falsum -> Verum
   := fun (_ : Nat) (_ : Nat0) (_ : Integer) (_ : ~ Falsum) . I.
 
-Definition types_number_all_delivers_operations
+Example types_number_all_delivers_operations
   : Integer
   := (Integer.Zero + Integer.Negative Nat.One * Integer.Positive Nat.One)%z.
 
-Definition types_number_all_delivers_well_founded
+Example types_number_all_delivers_well_founded
   : forall (m : Nat) (n : Nat0) (x : Integer),
       Accessible Nat.LessThan m
   := fun (m : Nat) (n : Nat0) (x : Integer) . WF.accessibility m.
 
-Definition types_number_all_delivers_well_founded_with_zero
+Example types_number_all_delivers_well_founded_with_zero
   : forall (n : Nat0), Accessible Nat0.LessThan n
   := fun (n : Nat0) . WF.accessibility n.
 
-Definition types_number_all_delivers_nat_equality_decidability
+Example types_number_all_delivers_nat_equality_decidability
   : forall (m : Nat) (n : Nat), m = n \/ ~ (m = n)
   := Nat.equality.decidability.
 
-Definition types_number_all_delivers_nat_equality_uniqueness
+Example types_number_all_delivers_nat_equality_uniqueness
   : forall (m : Nat) (n : Nat) (p : m = n) (q : m = n), p = q
   := Nat.equality.uniqueness.
 
-Definition types_number_all_delivers_nat0_addition_conicality
+Example types_number_all_delivers_nat0_addition_conicality
   : forall (m : Nat0) (n : Nat0),
       (m + n)%n0 = Nat0.Zero -> m = Nat0.Zero /\ n = Nat0.Zero
   := Nat0.addition.conicality.
 
-Definition types_number_all_delivers_nat0_multiplication_integrality
+Example types_number_all_delivers_nat0_multiplication_integrality
   : forall (m : Nat0) (n : Nat0),
       (m * n)%n0 = Nat0.Zero -> m = Nat0.Zero \/ n = Nat0.Zero
   := Nat0.multiplication.integrality.
 
-Definition types_number_all_delivers_nat0_exponentiation_addition_homomorphism
+Example types_number_all_delivers_nat0_exponentiation_addition_homomorphism
   : forall (m : Nat0) (a : Nat0) (b : Nat0), (m ^ (a + b) = m ^ a * m ^ b)%n0
   := Nat0.exponentiation.addition.homomorphism.
 
-Definition types_number_all_delivers_gcd_zero
+Example types_number_all_delivers_gcd_zero
   : forall (a : Nat0), Nat0.gcd a Nat0.Zero = a
   := Nat0.gcd.zero.
 
-Definition types_number_all_delivers_gcd_recurrence
+Example types_number_all_delivers_gcd_recurrence
   : forall (a : Nat0) (q : Nat),
       Nat0.gcd a (Nat0.Positive q)
       = Nat0.gcd (Nat0.Positive q) (Nat0.modulo a q)
@@ -64,87 +64,87 @@ Definition types_number_all_delivers_gcd_recurrence
 (* The gcds and [Rational] evaluate, checked by reflexivity: if either gcd
  * stops reducing, every [Rational] stops with it, and these fail.
  *)
-Definition types_number_all_delivers_gcd_computes
+Example types_number_all_delivers_gcd_computes
   : Nat0.gcd 6%n0 4%n0 = 2%n0
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_gcd_nat_computes
+Example types_number_all_delivers_gcd_nat_computes
   : Nat0.gcd.nat 6%n0 4%n = 2%n
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_lcm_computes
+Example types_number_all_delivers_lcm_computes
   : Nat0.lcm 4%n0 6%n0 = 12%n0
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_lcm_left_annihilation_computes
+Example types_number_all_delivers_lcm_left_annihilation_computes
   : Nat0.lcm 0%n0 5%n0 = 0%n0
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_lcm_left_annihilation
+Example types_number_all_delivers_lcm_left_annihilation
   : forall (a : Nat0), Nat0.lcm Nat0.Zero a = Nat0.Zero
   := Nat0.lcm.left.annihilation.
 
-Definition types_number_all_delivers_lcm_right_annihilation
+Example types_number_all_delivers_lcm_right_annihilation
   : forall (a : Nat0), Nat0.lcm a Nat0.Zero = Nat0.Zero
   := Nat0.lcm.right.annihilation.
 
-Definition types_number_all_delivers_lcm_divisibility
+Example types_number_all_delivers_lcm_divisibility
   : forall (a : Nat0) (b : Nat0), Nat0.Divides a (Nat0.lcm a b) /\ Nat0.Divides b (Nat0.lcm a b)
   := fun (a : Nat0) (b : Nat0) .
       conjoin (Nat0.lcm.left.divisibility a b), (Nat0.lcm.right.divisibility a b).
 
-Definition types_number_all_delivers_lcm_universality
+Example types_number_all_delivers_lcm_universality
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
       Nat0.Divides a c -> Nat0.Divides b c -> Nat0.Divides (Nat0.lcm a b) c
   := Nat0.lcm.universality.
 
-Definition types_number_all_delivers_lcm_commutativity
+Example types_number_all_delivers_lcm_commutativity
   : forall (a : Nat0) (b : Nat0), Nat0.lcm a b = Nat0.lcm b a
   := Nat0.lcm.commutativity.
 
-Definition types_number_all_delivers_lcm_product
+Example types_number_all_delivers_lcm_product
   : forall (a : Nat0) (b : Nat0), (Nat0.gcd a b * Nat0.lcm a b)%n0 = (a * b)%n0
   := Nat0.lcm.product.
 
-Definition types_number_all_delivers_lcm_left_distributivity_gcd
+Example types_number_all_delivers_lcm_left_distributivity_gcd
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
       Nat0.gcd a (Nat0.lcm b c) = Nat0.lcm (Nat0.gcd a b) (Nat0.gcd a c)
   := Nat0.lcm.left.distributivity.gcd.
 
-Definition types_number_all_delivers_lcm_left_distributivity_gcd_computes
+Example types_number_all_delivers_lcm_left_distributivity_gcd_computes
   : Nat0.gcd 12%n0 (Nat0.lcm 8%n0 18%n0) = 12%n0
     /\ Nat0.lcm (Nat0.gcd 12%n0 8%n0) (Nat0.gcd 12%n0 18%n0) = 12%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_nat0_order_bottom
+Example types_number_all_delivers_nat0_order_bottom
   : forall (n : Nat0), (0 <= n)%n0
   := Nat0.order.bottom.
 
-Definition types_number_all_delivers_nat0_divisibility_remainder
+Example types_number_all_delivers_nat0_divisibility_remainder
   : forall (n : Nat0) (d : Nat), Nat0.Divides (Nat0.Positive d) n <-> Nat0.modulo n d = Nat0.Zero
   := Nat0.divisibility.remainder.
 
-Definition types_number_all_delivers_nat0_divisibility_reflection
+Example types_number_all_delivers_nat0_divisibility_reflection
   : forall (d : Nat0) (n : Nat0), Nat0.divides d n = true <-> Nat0.Divides d n
   := Nat0.divisibility.reflection.
 
-Definition types_number_all_delivers_nat0_parity_even_reflection
+Example types_number_all_delivers_nat0_parity_even_reflection
   : forall (n : Nat0), Nat0.test.even n = true <-> Nat0.Even n
   := Nat0.parity.even.reflection.
 
-Definition types_number_all_delivers_nat0_parity_odd_reflection
+Example types_number_all_delivers_nat0_parity_odd_reflection
   : forall (n : Nat0), Nat0.test.odd n = true <-> Nat0.Odd n
   := Nat0.parity.odd.reflection.
 
-Definition types_number_all_delivers_nat0_parity_exclusion
+Example types_number_all_delivers_nat0_parity_exclusion
   : forall (n : Nat0), ~ (Nat0.Even n /\ Nat0.Odd n)
   := Nat0.parity.exclusion.
 
-Definition types_number_all_delivers_nat0_coprimality_reflection
+Example types_number_all_delivers_nat0_coprimality_reflection
   : forall (a : Nat0) (b : Nat0), Nat0.coprime a b = true <-> Nat0.Coprime a b
   := Nat0.coprimality.reflection.
 
-Definition types_number_all_computes_nat0_divides
+Example types_number_all_computes_nat0_divides
   : Nat0.divides 3%n0 12%n0 = true
     /\ Nat0.divides 5%n0 12%n0 = false
     /\ Nat0.divides 0%n0 0%n0 = true
@@ -153,7 +153,7 @@ Definition types_number_all_computes_nat0_divides
      (conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
-Definition types_number_all_computes_nat0_parity
+Example types_number_all_computes_nat0_parity
   : Nat0.test.even 6%n0 = true
     /\ Nat0.test.even 7%n0 = false
     /\ Nat0.test.odd 7%n0 = true
@@ -162,30 +162,30 @@ Definition types_number_all_computes_nat0_parity
      (conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
-Definition types_number_all_computes_nat0_coprime
+Example types_number_all_computes_nat0_coprime
   : Nat0.coprime 8%n0 15%n0 = true /\ Nat0.coprime 6%n0 9%n0 = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_nat_order_discreteness
+Example types_number_all_delivers_nat_order_discreteness
   : forall (m : Nat) (n : Nat), (m < Nat.Successor n)%n <-> (m <= n)%n
   := Nat.order.discreteness.
 
-Definition types_number_all_delivers_nat0_divisibility_bound
+Example types_number_all_delivers_nat0_divisibility_bound
   : forall (d : Nat0) (n : Nat),
       Nat0.Divides d (Nat0.Positive n) -> (d <= Nat0.Positive n)%n0
   := Nat0.divisibility.bound.
 
-Definition types_number_all_delivers_nat0_trial_specification
+Example types_number_all_delivers_nat0_trial_specification
   : forall (n : Nat0) (d : Nat),
       Nat0.trial n d = true
       <-> forsome (e : Nat), (e <= d)%n /\ Nat0.Divides (Nat0.Positive (Nat.Successor e)) n
   := Nat0.trial.specification.
 
-Definition types_number_all_delivers_nat0_primality_reflection
+Example types_number_all_delivers_nat0_primality_reflection
   : forall (n : Nat0), Nat0.test.prime n = true <-> Nat0.Prime n
   := Nat0.primality.reflection.
 
-Definition types_number_all_computes_nat0_test_prime
+Example types_number_all_computes_nat0_test_prime
   : Nat0.test.prime 0%n0 = false
     /\ Nat0.test.prime 1%n0 = false
     /\ Nat0.test.prime 2%n0 = true
@@ -196,26 +196,26 @@ Definition types_number_all_computes_nat0_test_prime
       (conjoin (Identity.reflexivity _),
        (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
 
-Definition types_number_all_delivers_nat0_compositeness_reflection
+Example types_number_all_delivers_nat0_compositeness_reflection
   : forall (n : Nat0), Nat0.test.composite n = true <-> Nat0.Composite n
   := Nat0.compositeness.reflection.
 
-Definition types_number_all_delivers_nat0_primality_dichotomy
+Example types_number_all_delivers_nat0_primality_dichotomy
   : forall (n : Nat0),
       (Nat0.Positive Nat.One < n)%n0 -> Nat0.Prime n \/ Nat0.Composite n
   := Nat0.primality.dichotomy.
 
-Definition types_number_all_delivers_nat0_primality_parity
+Example types_number_all_delivers_nat0_primality_parity
   : forall (p : Nat0),
       Nat0.Prime p -> Nat0.Even p -> p = Nat0.Positive (Nat.Successor Nat.One)
   := Nat0.primality.parity.
 
-Definition types_number_all_delivers_nat0_primality_coprimality
+Example types_number_all_delivers_nat0_primality_coprimality
   : forall (p : Nat0) (n : Nat0),
       Nat0.Prime p -> ~ (Nat0.Divides p n) -> Nat0.Coprime p n
   := Nat0.primality.coprimality.
 
-Definition types_number_all_computes_nat0_test_composite
+Example types_number_all_computes_nat0_test_composite
   : Nat0.test.composite 1%n0 = false
     /\ Nat0.test.composite 2%n0 = false
     /\ Nat0.test.composite 9%n0 = true
@@ -224,86 +224,86 @@ Definition types_number_all_computes_nat0_test_composite
      (conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
-Definition types_number_all_delivers_nat0_fibonacci_zero
+Example types_number_all_delivers_nat0_fibonacci_zero
   : Nat0.fibonacci Nat0.Zero = Nat0.Zero
   := Nat0.fibonacci.zero.
 
-Definition types_number_all_delivers_nat0_fibonacci_one
+Example types_number_all_delivers_nat0_fibonacci_one
   : Nat0.fibonacci (Nat0.Positive Nat.One) = Nat0.Positive Nat.One
   := Nat0.fibonacci.one.
 
-Definition types_number_all_delivers_nat0_fibonacci_recurrence
+Example types_number_all_delivers_nat0_fibonacci_recurrence
   : forall (n : Nat0),
       Nat0.fibonacci (Nat0.increment (Nat0.increment n))
       = (Nat0.fibonacci (Nat0.increment n) + Nat0.fibonacci n)%n0
   := Nat0.fibonacci.recurrence.
 
-Definition types_number_all_delivers_nat0_fibonacci_monotonicity
+Example types_number_all_delivers_nat0_fibonacci_monotonicity
   : forall (n : Nat0), (Nat0.fibonacci n <= Nat0.fibonacci (Nat0.increment n))%n0
   := Nat0.fibonacci.monotonicity.
 
-Definition types_number_all_delivers_nat0_fibonacci_coprimality
+Example types_number_all_delivers_nat0_fibonacci_coprimality
   : forall (n : Nat0), Nat0.Coprime (Nat0.fibonacci n) (Nat0.fibonacci (Nat0.increment n))
   := Nat0.fibonacci.coprimality.
 
-Definition types_number_all_delivers_nat0_fibonacci_addition
+Example types_number_all_delivers_nat0_fibonacci_addition
   : forall (m : Nat0) (n : Nat0),
       Nat0.fibonacci (Nat0.increment (m + n)%n0)
       = (Nat0.fibonacci (Nat0.increment m) * Nat0.fibonacci (Nat0.increment n)
          + Nat0.fibonacci m * Nat0.fibonacci n)%n0
   := Nat0.fibonacci.addition.
 
-Definition types_number_all_delivers_nat0_fibonacci_divisibility
+Example types_number_all_delivers_nat0_fibonacci_divisibility
   : forall (m : Nat0) (n : Nat0),
       Nat0.Divides m n -> Nat0.Divides (Nat0.fibonacci m) (Nat0.fibonacci n)
   := Nat0.fibonacci.divisibility.
 
-Definition types_number_all_delivers_nat0_fibonacci_distributivity_over_gcd
+Example types_number_all_delivers_nat0_fibonacci_distributivity_over_gcd
   : forall (m : Nat0) (n : Nat0),
       Nat0.fibonacci (Nat0.gcd m n) = Nat0.gcd (Nat0.fibonacci m) (Nat0.fibonacci n)
   := Nat0.fibonacci.distributivity.over.gcd.
 
-Definition types_number_all_computes_nat0_fibonacci
+Example types_number_all_computes_nat0_fibonacci
   : Nat0.fibonacci 2%n0 = 1%n0
     /\ Nat0.fibonacci 10%n0 = 55%n0
     /\ Nat0.gcd (Nat0.fibonacci 12%n0) (Nat0.fibonacci 8%n0) = Nat0.fibonacci 4%n0
   := conjoin (Identity.reflexivity _),
      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_delivers_integer_divisibility_magnitude
+Example types_number_all_delivers_integer_divisibility_magnitude
   : forall (d : Integer) (n : Integer),
       Integer.Divides d n <-> Nat0.Divides (Integer.abs d) (Integer.abs n)
   := Integer.divisibility.magnitude.
 
-Definition types_number_all_delivers_integer_divisibility_reflection
+Example types_number_all_delivers_integer_divisibility_reflection
   : forall (d : Integer) (n : Integer), Integer.divides d n = true <-> Integer.Divides d n
   := Integer.divisibility.reflection.
 
-Definition types_number_all_delivers_integer_parity_even_magnitude
+Example types_number_all_delivers_integer_parity_even_magnitude
   : forall (n : Integer), Integer.Even n <-> Nat0.Even (Integer.abs n)
   := Integer.parity.even.magnitude.
 
-Definition types_number_all_delivers_integer_parity_even_reflection
+Example types_number_all_delivers_integer_parity_even_reflection
   : forall (n : Integer), Integer.test.even n = true <-> Integer.Even n
   := Integer.parity.even.reflection.
 
-Definition types_number_all_delivers_integer_parity_odd_magnitude
+Example types_number_all_delivers_integer_parity_odd_magnitude
   : forall (n : Integer), Integer.Odd n <-> Nat0.Odd (Integer.abs n)
   := Integer.parity.odd.magnitude.
 
-Definition types_number_all_delivers_integer_parity_odd_reflection
+Example types_number_all_delivers_integer_parity_odd_reflection
   : forall (n : Integer), Integer.test.odd n = true <-> Integer.Odd n
   := Integer.parity.odd.reflection.
 
-Definition types_number_all_delivers_integer_parity_exclusion
+Example types_number_all_delivers_integer_parity_exclusion
   : forall (n : Integer), ~ (Integer.Even n /\ Integer.Odd n)
   := Integer.parity.exclusion.
 
-Definition types_number_all_delivers_integer_coprimality_reflection
+Example types_number_all_delivers_integer_coprimality_reflection
   : forall (a : Integer) (b : Integer), Integer.coprime a b = true <-> Integer.Coprime a b
   := Integer.coprimality.reflection.
 
-Definition types_number_all_computes_integer_deciders
+Example types_number_all_computes_integer_deciders
   : Integer.divides (-3)%z 12%z = true
     /\ Integer.test.odd (-7)%z = true
     /\ Integer.test.even (-7)%z = false
@@ -312,67 +312,67 @@ Definition types_number_all_computes_integer_deciders
      (conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
-Definition types_number_all_delivers_rational_make_computes
+Example types_number_all_delivers_rational_make_computes
   : Rational.numerator (Rational.make 6%z 4%n) = 3%z
     /\ Rational.denominator (Rational.make 6%z 4%n) = 2%n
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_rational_addition_computes
+Example types_number_all_delivers_rational_addition_computes
   : Rational.numerator (Rational.add (Rational.make 1%z 2%n) (Rational.make 1%z 3%n)) = 5%z
     /\ Rational.denominator (Rational.add (Rational.make 1%z 2%n) (Rational.make 1%z 3%n)) = 6%n
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_integer_subtraction_notation
+Example types_number_all_delivers_integer_subtraction_notation
   : (3 - 5)%z = (-2)%z /\ ((1 - 2) - 3)%z = (-4)%z /\ ((-3) - 2)%z = (-5)%z
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_delivers_rational_subtraction_notation
+Example types_number_all_delivers_rational_subtraction_notation
   : Rational.numerator ((Rational.make 1%z 2%n) - (Rational.make 1%z 3%n))%q = 1%z
     /\ Rational.denominator ((Rational.make 1%z 2%n) - (Rational.make 1%z 3%n))%q = 6%n
     /\ Rational.numerator (- (Rational.make 1%z 2%n))%q = (-1)%z
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_delivers_integer_subtraction_specification
+Example types_number_all_delivers_integer_subtraction_specification
   : forall (m : Integer) (n : Integer), (m - n)%z = (m + Integer.negate n)%z
   := Integer.subtraction.specification.
 
-Definition types_number_all_delivers_integer_subtraction_inversion_addition
+Example types_number_all_delivers_integer_subtraction_inversion_addition
   : forall (m : Integer) (n : Integer), ((m + n) - n)%z = m
   := Integer.subtraction.inversion.addition.
 
-Definition types_number_all_delivers_integer_addition_inversion_subtraction
+Example types_number_all_delivers_integer_addition_inversion_subtraction
   : forall (m : Integer) (n : Integer), ((m - n) + n)%z = m
   := Integer.addition.inversion.subtraction.
 
-Definition types_number_all_delivers_integer_subtraction_right_identity
+Example types_number_all_delivers_integer_subtraction_right_identity
   : forall (n : Integer), (n - Integer.Zero)%z = n
   := Integer.subtraction.right.identity.
 
-Definition types_number_all_delivers_rational_subtraction_specification
+Example types_number_all_delivers_rational_subtraction_specification
   : forall (x : Rational) (y : Rational), (x - y)%q = (x + Rational.negate y)%q
   := Rational.subtraction.specification.
 
-Definition types_number_all_delivers_rational_subtraction_inversion_addition
+Example types_number_all_delivers_rational_subtraction_inversion_addition
   : forall (x : Rational) (y : Rational), ((x + y) - y)%q = x
   := Rational.subtraction.inversion.addition.
 
-Definition types_number_all_delivers_rational_addition_inversion_subtraction
+Example types_number_all_delivers_rational_addition_inversion_subtraction
   : forall (x : Rational) (y : Rational), ((x - y) + y)%q = x
   := Rational.addition.inversion.subtraction.
 
-Definition types_number_all_delivers_rational_subtraction_right_identity
+Example types_number_all_delivers_rational_subtraction_right_identity
   : forall (x : Rational), (x - Rational.Zero)%q = x
   := Rational.subtraction.right.identity.
 
-Definition types_number_all_delivers_gcd_divisibility
+Example types_number_all_delivers_gcd_divisibility
   : forall (b : Nat0) (a : Nat0),
       Nat0.Divides (Nat0.gcd a b) a
       /\ Nat0.Divides (Nat0.gcd a b) b
   := Nat0.gcd.divisibility.
 
-Definition types_number_all_delivers_gcd_left_right_divisibility
+Example types_number_all_delivers_gcd_left_right_divisibility
   : forall (a : Nat0) (b : Nat0),
       Nat0.Divides (Nat0.gcd a b) a
       /\ Nat0.Divides (Nat0.gcd a b) b
@@ -380,80 +380,80 @@ Definition types_number_all_delivers_gcd_left_right_divisibility
       conjoin
         (Nat0.gcd.left.divisibility a b), (Nat0.gcd.right.divisibility a b).
 
-Definition types_number_all_delivers_gcd_universality
+Example types_number_all_delivers_gcd_universality
   : forall (a : Nat0) (b : Nat0) (d : Nat0),
       Nat0.Divides d a ->
       Nat0.Divides d b -> Nat0.Divides d (Nat0.gcd a b)
   := Nat0.gcd.universality.
 
-Definition types_number_all_delivers_gcd_nat
+Example types_number_all_delivers_gcd_nat
   : forall (q : Nat) (a : Nat0),
       Nat0.gcd a (Nat0.Positive q)
       = Nat0.Positive (Nat0.gcd.nat a q)
   := Nat0.gcd.nat.specification.
 
-Definition types_number_all_delivers_integer_divide
+Example types_number_all_delivers_integer_divide
   : forall (x : Integer) (d : Nat),
       Integer.abs (Integer.divide x d) = Nat0.divide (Integer.abs x) d
   := Integer.division.magnitude.
 
-Definition types_number_all_delivers_well_founded_magnitude
+Example types_number_all_delivers_well_founded_magnitude
   : forall (x : Integer),
       Accessible (Induced Nat0.LessThan Integer.abs) x
   := fun (x : Integer) . WF.accessibility x.
 
-Definition types_number_all_delivers_divide_nat_exact
+Example types_number_all_delivers_divide_nat_exact
   : forall (d : Nat) (g : Nat)
       (h : Nat0.Divides (Nat0.Positive g) (Nat0.Positive d)),
       Nat0.Positive (Nat0.divide.nat.exact d g h)
       = Nat0.divide (Nat0.Positive d) g
   := Nat0.divide.nat.exact.specification.
 
-Definition types_number_all_delivers_gcd_nat_left_divisibility
+Example types_number_all_delivers_gcd_nat_left_divisibility
   : forall (a : Nat0) (q : Nat),
       Nat0.Divides (Nat0.Positive (Nat0.gcd.nat a q)) a
   := Nat0.gcd.nat.left.divisibility.
 
-Definition types_number_all_delivers_gcd_nat_right_divisibility
+Example types_number_all_delivers_gcd_nat_right_divisibility
   : forall (a : Nat0) (q : Nat),
       Nat0.Divides
         (Nat0.Positive (Nat0.gcd.nat a q)) (Nat0.Positive q)
   := Nat0.gcd.nat.right.divisibility.
 
-Definition types_number_all_delivers_gcd_nat_divisibility
+Example types_number_all_delivers_gcd_nat_divisibility
   : forall (a : Nat0) (q : Nat),
       Nat0.Divides (Nat0.Positive (Nat0.gcd.nat a q)) a
       /\ Nat0.Divides
           (Nat0.Positive (Nat0.gcd.nat a q)) (Nat0.Positive q)
   := Nat0.gcd.nat.divisibility.
 
-Definition types_number_all_delivers_multiplication_right_order_extensivity
+Example types_number_all_delivers_multiplication_right_order_extensivity
   : forall (k : Nat) (n : Nat0),
       (n <= Nat0.mul (Nat0.Positive k) n)%n0
   := Nat0.multiplication.right.order.extensivity.
 
-Definition types_number_all_delivers_division_uniqueness
+Example types_number_all_delivers_division_uniqueness
   : forall (n : Nat0) (d : Nat) (m : Nat0) (r : Nat0),
       (Nat0.add (Nat0.mul m (Nat0.Positive d)) r = n
         /\ (r < Nat0.Positive d)%n0)
       -> Nat0.divide n d = m /\ Nat0.modulo n d = r
   := Nat0.division.uniqueness.
 
-Definition types_number_all_delivers_division_invariance
+Example types_number_all_delivers_division_invariance
   : forall (n : Nat0) (d : Nat) (k : Nat),
       Nat0.divide
         (Nat0.mul (Nat0.Positive k) n) (Nat.mul k d)
       = Nat0.divide n d
   := Nat0.division.invariance.
 
-Definition types_number_all_delivers_modulo_homogeneity
+Example types_number_all_delivers_modulo_homogeneity
   : forall (n : Nat0) (d : Nat) (k : Nat),
       Nat0.modulo
         (Nat0.mul (Nat0.Positive k) n) (Nat.mul k d)
       = Nat0.mul (Nat0.Positive k) (Nat0.modulo n d)
   := Nat0.modulo.homogeneity.
 
-Definition types_number_all_delivers_gcd_left_distributivity_multiplication
+Example types_number_all_delivers_gcd_left_distributivity_multiplication
   : forall (k : Nat) (b : Nat0) (a : Nat0),
       Nat0.mul (Nat0.Positive k) (Nat0.gcd a b)
       = Nat0.gcd
@@ -461,14 +461,14 @@ Definition types_number_all_delivers_gcd_left_distributivity_multiplication
           (Nat0.mul (Nat0.Positive k) b)
   := Nat0.gcd.left.distributivity.multiplication.
 
-Definition types_number_all_delivers_gcd_nat_left_distributivity_multiplication
+Example types_number_all_delivers_gcd_nat_left_distributivity_multiplication
   : forall (k : Nat) (q : Nat) (a : Nat0),
       Nat.mul k (Nat0.gcd.nat a q)
       = Nat0.gcd.nat
           (Nat0.mul (Nat0.Positive k) a) (Nat.mul k q)
   := Nat0.gcd.nat.left.distributivity.multiplication.
 
-Definition types_number_all_delivers_divide_nat_exact_congruence
+Example types_number_all_delivers_divide_nat_exact_congruence
   : forall (d1 : Nat) (g1 : Nat)
       (h1 : Nat0.Divides
               (Nat0.Positive g1) (Nat0.Positive d1))
@@ -481,13 +481,13 @@ Definition types_number_all_delivers_divide_nat_exact_congruence
         = Nat0.divide.nat.exact d2 g2 h2
   := Nat0.divide.nat.exact.congruence.
 
-Definition types_number_all_delivers_division_exactness
+Example types_number_all_delivers_division_exactness
   : forall (n : Nat0) (d : Nat),
       Nat0.Divides (Nat0.Positive d) n
       -> Nat0.mul (Nat0.divide n d) (Nat0.Positive d) = n
   := Nat0.division.exactness.
 
-Definition types_number_all_delivers_gcd_nat_exhaustiveness
+Example types_number_all_delivers_gcd_nat_exhaustiveness
   : forall (a : Nat0) (q : Nat),
       Nat0.gcd.nat
         (Nat0.divide a (Nat0.gcd.nat a q))
@@ -496,37 +496,37 @@ Definition types_number_all_delivers_gcd_nat_exhaustiveness
       = Nat.One
   := Nat0.gcd.nat.exhaustiveness.
 
-Definition types_number_all_delivers_gcd_multiplication_cancellation
+Example types_number_all_delivers_gcd_multiplication_cancellation
   : forall (p : Nat0) (q : Nat0) (r : Nat0),
       Nat0.Divides p (Nat0.mul q r)
       -> Nat0.gcd p q = Nat0.Positive Nat.One
       -> Nat0.Divides p r
   := Nat0.gcd.multiplication.cancellation.
 
-Definition types_number_all_delivers_gcd_commutativity
+Example types_number_all_delivers_gcd_commutativity
   : forall (a : Nat0) (b : Nat0),
       Nat0.gcd a b = Nat0.gcd b a
   := Nat0.gcd.commutativity.
 
-Definition types_number_all_delivers_integer_multiplication_magnitude
+Example types_number_all_delivers_integer_multiplication_magnitude
   : forall (m : Integer) (n : Integer),
       Integer.abs (Integer.mul m n)
       = Nat0.mul (Integer.abs m) (Integer.abs n)
   := Integer.multiplication.magnitude.
 
-Definition types_number_all_delivers_integer_division_invariance
+Example types_number_all_delivers_integer_division_invariance
   : forall (x : Integer) (d : Nat) (k : Nat),
       Integer.divide (Integer.mul (Integer.Positive k) x) (Nat.mul k d)
       = Integer.divide x d
   := Integer.division.invariance.
 
-Definition types_number_all_delivers_integer_division_exactness
+Example types_number_all_delivers_integer_division_exactness
   : forall (x : Integer) (d : Nat),
       Nat0.Divides (Nat0.Positive d) (Integer.abs x)
       -> Integer.mul (Integer.divide x d) (Integer.Positive d) = x
   := Integer.division.exactness.
 
-Definition types_number_all_delivers_integer_division_exhaustiveness
+Example types_number_all_delivers_integer_division_exhaustiveness
   : forall (x : Integer) (d : Nat),
       Nat0.gcd.nat
         (Integer.abs
@@ -537,219 +537,219 @@ Definition types_number_all_delivers_integer_division_exhaustiveness
       = Nat.One
   := Integer.division.exhaustiveness.
 
-Definition types_number_all_delivers_integer_multiplication_cancellation
+Example types_number_all_delivers_integer_multiplication_cancellation
   : forall (k : Integer) (m : Integer) (n : Integer),
       ~ (k = Integer.Zero)
       -> Integer.mul k m = Integer.mul k n
       -> m = n
   := Integer.multiplication.cancellation.
 
-Definition types_number_all_delivers_integer_multiplication_interchange
+Example types_number_all_delivers_integer_multiplication_interchange
   : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
       Integer.mul (Integer.mul a b) (Integer.mul c d)
       = Integer.mul (Integer.mul a c) (Integer.mul b d)
   := Integer.multiplication.interchange.
 
-Definition types_number_all_delivers_integer_multiplication_positive_homomorphism
+Example types_number_all_delivers_integer_multiplication_positive_homomorphism
   : forall (m : Nat) (n : Nat),
       Integer.mul (Integer.Positive m) (Integer.Positive n)
       = Integer.Positive (Nat.mul m n)
   := Integer.multiplication.positive.homomorphism.
 
-Definition types_number_all_delivers_integer_difference_nat0_invariance
+Example types_number_all_delivers_integer_difference_nat0_invariance
   : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
       (a + d = c + b)%n0 -> Integer.sub.nat0 a b = Integer.sub.nat0 c d
   := @Integer.difference.nat0.invariance.
 
-Definition types_number_all_delivers_integer_difference_nat0_specification
+Example types_number_all_delivers_integer_difference_nat0_specification
   : forall (a : Nat0) (b : Nat0),
       (Integer.ramp (Integer.sub.nat0 a b) + b
         = Integer.ramp (Integer.negate (Integer.sub.nat0 a b)) + a)%n0
   := Integer.difference.nat0.specification.
 
-Definition types_number_all_delivers_integer_difference_nat0_right_identity
+Example types_number_all_delivers_integer_difference_nat0_right_identity
   : forall (a : Nat0), Integer.sub.nat0 a Nat0.Zero = a
   := Integer.difference.nat0.right.identity.
 
-Definition types_number_all_delivers_integer_difference_nat0_left_negation
+Example types_number_all_delivers_integer_difference_nat0_left_negation
   : forall (b : Nat0), Integer.sub.nat0 Nat0.Zero b = (- b)%z
   := Integer.difference.nat0.left.negation.
 
-Definition types_number_all_delivers_integer_addition_order_strict_cancellation
+Example types_number_all_delivers_integer_addition_order_strict_cancellation
   : forall (x : Integer) (y : Integer) (z : Integer), (x + y < x + z -> y < z)%z
   := Integer.addition.order.strict.cancellation.
 
-Definition types_number_all_delivers_integer_addition_order_monotonicity
+Example types_number_all_delivers_integer_addition_order_monotonicity
   : forall (x : Integer) (y : Integer) (z : Integer), (y <= z -> x + y <= x + z)%z
   := Integer.addition.order.monotonicity.
 
-Definition types_number_all_delivers_integer_addition_order_mixed_monotonicity
+Example types_number_all_delivers_integer_addition_order_mixed_monotonicity
   : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
       (a <= c -> b < d -> a + b < c + d)%z
   := Integer.addition.order.mixed.monotonicity.
 
-Definition types_number_all_delivers_integer_addition_order_accumulation
+Example types_number_all_delivers_integer_addition_order_accumulation
   : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
       (a <= c -> b <= d -> a + b <= c + d)%z
   := Integer.addition.order.accumulation.
 
-Definition types_number_all_delivers_integer_order_sign_negativity
+Example types_number_all_delivers_integer_order_sign_negativity
   : forall (p : Nat), (Integer.Negative p < Integer.Zero)%z
   := Integer.order.sign.negativity.
 
-Definition types_number_all_delivers_integer_order_sign_positivity
+Example types_number_all_delivers_integer_order_sign_positivity
   : forall (p : Nat), (Integer.Zero < Integer.Positive p)%z
   := Integer.order.sign.positivity.
 
-Definition types_number_all_delivers_integer_order_negation_strict_reversal
+Example types_number_all_delivers_integer_order_negation_strict_reversal
   : forall (x : Integer) (y : Integer), (x < y <-> - y < - x)%z
   := Integer.order.negation.strict.reversal.
 
-Definition types_number_all_delivers_integer_order_negation_reversal
+Example types_number_all_delivers_integer_order_negation_reversal
   : forall (x : Integer) (y : Integer), (x <= y -> - y <= - x)%z
   := Integer.order.negation.reversal.
 
-Definition types_number_all_delivers_integer_order_subtraction_left_monotonicity
+Example types_number_all_delivers_integer_order_subtraction_left_monotonicity
   : forall (x : Integer) (y : Integer) (z : Integer), (y < z -> y - x < z - x)%z
   := Integer.order.subtraction.left.monotonicity.
 
-Definition types_number_all_delivers_integer_order_subtraction_right_antitonicity
+Example types_number_all_delivers_integer_order_subtraction_right_antitonicity
   : forall (x : Integer) (y : Integer) (z : Integer), (y < z -> x - z < x - y)%z
   := Integer.order.subtraction.right.antitonicity.
 
-Definition types_number_all_delivers_integer_order_subtraction_positivity
+Example types_number_all_delivers_integer_order_subtraction_positivity
   : forall (x : Integer) (y : Integer), (x < y <-> 0 < y - x)%z
   := Integer.order.subtraction.positivity.
 
-Definition types_number_all_delivers_integer_order_incrementation_extensivity
+Example types_number_all_delivers_integer_order_incrementation_extensivity
   : forall (x : Integer), (x < x + 1)%z
   := Integer.order.incrementation.extensivity.
 
-Definition types_number_all_delivers_integer_order_incrementation_specification
+Example types_number_all_delivers_integer_order_incrementation_specification
   : forall (x : Integer) (y : Integer), (x < y <-> x + 1 <= y)%z
   := Integer.order.incrementation.specification.
 
-Definition types_number_all_delivers_integer_order_incrementation_adjacency
+Example types_number_all_delivers_integer_order_incrementation_adjacency
   : forall (x : Integer) (y : Integer), (~ (x < y /\ y < x + 1))%z
   := Integer.order.incrementation.adjacency.
 
-Definition types_number_all_delivers_integer_order_decrementation_extensivity
+Example types_number_all_delivers_integer_order_decrementation_extensivity
   : forall (x : Integer), (x - 1 < x)%z
   := Integer.order.decrementation.extensivity.
 
-Definition types_number_all_delivers_integer_order_discreteness
+Example types_number_all_delivers_integer_order_discreteness
   : forall (x : Integer) (y : Integer), (x < y + 1 <-> x <= y)%z
   := Integer.order.discreteness.
 
-Definition types_number_all_delivers_integer_order_embedding_preservation
+Example types_number_all_delivers_integer_order_embedding_preservation
   : forall (m : Nat0) (n : Nat0), (m < n)%n0 <-> (m < n)%z
   := Integer.order.embedding.preservation.
 
-Definition types_number_all_delivers_integer_order_embedding_nonnegativity
+Example types_number_all_delivers_integer_order_embedding_nonnegativity
   : forall (n : Nat0), (0 <= n)%z
   := Integer.order.embedding.nonnegativity.
 
-Definition types_number_all_delivers_integer_multiplication_annihilation
+Example types_number_all_delivers_integer_multiplication_annihilation
   : forall (n : Integer), (0 * n = 0)%z /\ (n * 0 = 0)%z
   := Integer.multiplication.annihilation.
 
-Definition types_number_all_delivers_integer_multiplication_left_order_strict_monotonicity
+Example types_number_all_delivers_integer_multiplication_left_order_strict_monotonicity
   : forall (k : Integer) (m : Integer) (n : Integer), (0 < k -> m < n -> k * m < k * n)%z
   := Integer.multiplication.left.order.strict.monotonicity.
 
-Definition types_number_all_delivers_integer_multiplication_left_order_strict_reversal
+Example types_number_all_delivers_integer_multiplication_left_order_strict_reversal
   : forall (k : Integer) (m : Integer) (n : Integer), (k < 0 -> m < n -> k * n < k * m)%z
   := Integer.multiplication.left.order.strict.reversal.
 
-Definition types_number_all_delivers_integer_multiplication_left_order_monotonicity
+Example types_number_all_delivers_integer_multiplication_left_order_monotonicity
   : forall (k : Integer) (m : Integer) (n : Integer), (0 <= k -> m <= n -> k * m <= k * n)%z
   := Integer.multiplication.left.order.monotonicity.
 
-Definition types_number_all_delivers_integer_multiplication_sign_positivity
+Example types_number_all_delivers_integer_multiplication_sign_positivity
   : forall (x : Integer) (y : Integer), (0 < x -> 0 < y -> 0 < x * y)%z
   := Integer.multiplication.sign.positivity.
 
-Definition types_number_all_delivers_integer_multiplication_sign_negation_positivity
+Example types_number_all_delivers_integer_multiplication_sign_negation_positivity
   : forall (x : Integer) (y : Integer), (x < 0 -> y < 0 -> 0 < x * y)%z
   := Integer.multiplication.sign.negation.positivity.
 
-Definition types_number_all_delivers_integer_multiplication_sign_left_negativity
+Example types_number_all_delivers_integer_multiplication_sign_left_negativity
   : forall (x : Integer) (y : Integer), (x < 0 -> 0 < y -> x * y < 0)%z
   := Integer.multiplication.sign.left.negativity.
 
-Definition types_number_all_delivers_integer_multiplication_sign_right_negativity
+Example types_number_all_delivers_integer_multiplication_sign_right_negativity
   : forall (x : Integer) (y : Integer), (0 < x -> y < 0 -> x * y < 0)%z
   := Integer.multiplication.sign.right.negativity.
 
-Definition types_number_all_delivers_integer_comparison_translation
+Example types_number_all_delivers_integer_comparison_translation
   : forall (z : Integer) (x : Integer) (y : Integer),
       Integer.compare (z + x)%z (z + y)%z = Integer.compare x y
   := Integer.comparison.translation.
 
-Definition types_number_all_delivers_integer_comparison_negation
+Example types_number_all_delivers_integer_comparison_negation
   : forall (x : Integer) (y : Integer), Integer.compare (- x)%z (- y)%z = Integer.compare y x
   := Integer.comparison.negation.
 
-Definition types_number_all_delivers_integer_minimum_left_distributivity_addition
+Example types_number_all_delivers_integer_minimum_left_distributivity_addition
   : forall (z : Integer) (x : Integer) (y : Integer),
       (z + Integer.min x y)%z = Integer.min (z + x)%z (z + y)%z
   := Integer.minimum.left.distributivity.addition.
 
-Definition types_number_all_delivers_integer_maximum_left_distributivity_addition
+Example types_number_all_delivers_integer_maximum_left_distributivity_addition
   : forall (z : Integer) (x : Integer) (y : Integer),
       (z + Integer.max x y)%z = Integer.max (z + x)%z (z + y)%z
   := Integer.maximum.left.distributivity.addition.
 
-Definition types_number_all_delivers_integer_minimum_duality
+Example types_number_all_delivers_integer_minimum_duality
   : forall (x : Integer) (y : Integer), (- Integer.min x y)%z = Integer.max (- x)%z (- y)%z
   := Integer.minimum.duality.
 
-Definition types_number_all_delivers_rational_numerator
+Example types_number_all_delivers_rational_numerator
   : Rational -> Integer
   := Rational.numerator.
 
-Definition types_number_all_delivers_rational_denominator
+Example types_number_all_delivers_rational_denominator
   : Rational -> Nat
   := Rational.denominator.
 
-Definition types_number_all_delivers_rational_make
+Example types_number_all_delivers_rational_make
   : Integer -> Nat -> Rational
   := Rational.make.
 
-Definition types_number_all_delivers_rational_negate
+Example types_number_all_delivers_rational_negate
   : Rational -> Rational
   := Rational.negate.
 
-Definition types_number_all_delivers_rational_add
+Example types_number_all_delivers_rational_add
   : Rational -> Rational -> Rational
   := Rational.add.
 
-Definition types_number_all_delivers_rational_sub
+Example types_number_all_delivers_rational_sub
   : Rational -> Rational -> Rational
   := Rational.sub.
 
-Definition types_number_all_delivers_rational_mul
+Example types_number_all_delivers_rational_mul
   : Rational -> Rational -> Rational
   := Rational.mul.
 
-Definition types_number_all_delivers_rational_inverse
+Example types_number_all_delivers_rational_inverse
   : Rational -> Option Rational
   := Rational.inverse.
 
-Definition types_number_all_delivers_rational_making_invariance
+Example types_number_all_delivers_rational_making_invariance
   : forall (n : Integer) (d : Nat) (k : Nat),
       Rational.make (Integer.mul (Integer.Positive k) n) (Nat.mul k d)
       = Rational.make n d
   := Rational.making.invariance.
 
-Definition types_number_all_delivers_rational_making_proportionality
+Example types_number_all_delivers_rational_making_proportionality
   : forall (a : Integer) (b : Nat),
       Integer.mul (Rational.numerator (Rational.make a b)) (Integer.convert.from.nat b)
       = Integer.mul a
           (Integer.convert.from.nat (Rational.denominator (Rational.make a b)))
   := Rational.making.proportionality.
 
-Definition types_number_all_delivers_rational_irreducibility
+Example types_number_all_delivers_rational_irreducibility
   : forall (x : Rational),
       Nat0.gcd.nat
         (Integer.abs (Rational.numerator x))
@@ -757,38 +757,38 @@ Definition types_number_all_delivers_rational_irreducibility
       = Nat.One
   := Rational.irreducibility.
 
-Definition types_number_all_delivers_rational_extensionality
+Example types_number_all_delivers_rational_extensionality
   : forall (x : Rational) (y : Rational),
       Rational.numerator x = Rational.numerator y
       -> Rational.denominator x = Rational.denominator y
       -> x = y
   := Rational.extensionality.
 
-Definition types_number_all_delivers_rational_making_characterisation
+Example types_number_all_delivers_rational_making_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.make a b = Rational.make c d
       <-> Integer.mul a (Integer.convert.from.nat d)
           = Integer.mul c (Integer.convert.from.nat b)
   := Rational.making.characterisation.
 
-Definition types_number_all_delivers_rational_zero
+Example types_number_all_delivers_rational_zero
   : Rational
   := Rational.Zero.
 
-Definition types_number_all_delivers_rational_one
+Example types_number_all_delivers_rational_one
   : Rational
   := Rational.One.
 
-Definition types_number_all_delivers_rational_making_retraction
+Example types_number_all_delivers_rational_making_retraction
   : forall (x : Rational),
       Rational.make (Rational.numerator x) (Rational.denominator x) = x
   := Rational.making.retraction.
 
-Definition types_number_all_delivers_rational_making_annihilation
+Example types_number_all_delivers_rational_making_annihilation
   : forall (b : Nat), Rational.make Integer.Zero b = Rational.Zero
   := Rational.making.annihilation.
 
-Definition types_number_all_delivers_rational_making_addition_homomorphism
+Example types_number_all_delivers_rational_making_addition_homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.add (Rational.make a b) (Rational.make c d)
       = Rational.make
@@ -797,69 +797,69 @@ Definition types_number_all_delivers_rational_making_addition_homomorphism
           (Nat.mul b d)
   := Rational.making.addition.homomorphism.
 
-Definition types_number_all_delivers_rational_making_multiplication_homomorphism
+Example types_number_all_delivers_rational_making_multiplication_homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.mul (Rational.make a b) (Rational.make c d)
       = Rational.make (Integer.mul a c) (Nat.mul b d)
   := Rational.making.multiplication.homomorphism.
 
-Definition types_number_all_delivers_rational_making_negation_homomorphism
+Example types_number_all_delivers_rational_making_negation_homomorphism
   : forall (a : Integer) (b : Nat),
       Rational.negate (Rational.make a b)
       = Rational.make (Integer.negate a) b
   := Rational.making.negation.homomorphism.
 
-Definition types_number_all_delivers_rational_addition_associativity
+Example types_number_all_delivers_rational_addition_associativity
   : forall (x : Rational) (y : Rational) (z : Rational),
       Rational.add (Rational.add x y) z = Rational.add x (Rational.add y z)
   := Rational.addition.associativity.
 
-Definition types_number_all_delivers_rational_addition_commutativity
+Example types_number_all_delivers_rational_addition_commutativity
   : forall (x : Rational) (y : Rational),
       Rational.add x y = Rational.add y x
   := Rational.addition.commutativity.
 
-Definition types_number_all_delivers_rational_addition_identity
+Example types_number_all_delivers_rational_addition_identity
   : forall (x : Rational),
       (Rational.add Rational.Zero x = x) /\ (Rational.add x Rational.Zero = x)
   := Rational.addition.identity.
 
-Definition types_number_all_delivers_rational_addition_inverse
+Example types_number_all_delivers_rational_addition_inverse
   : forall (x : Rational),
       (Rational.add (Rational.negate x) x = Rational.Zero)
       /\ (Rational.add x (Rational.negate x) = Rational.Zero)
   := Rational.addition.inverse.
 
-Definition types_number_all_delivers_rational_addition_cancellativity
+Example types_number_all_delivers_rational_addition_cancellativity
   : forall (m : Rational) (n : Rational) (k : Rational),
       (Rational.add m n = Rational.add m k -> n = k)
       /\ (Rational.add m n = Rational.add k n -> m = k)
   := Rational.addition.cancellativity.
 
-Definition types_number_all_delivers_rational_multiplication_associativity
+Example types_number_all_delivers_rational_multiplication_associativity
   : forall (x : Rational) (y : Rational) (z : Rational),
       Rational.mul (Rational.mul x y) z = Rational.mul x (Rational.mul y z)
   := Rational.multiplication.associativity.
 
-Definition types_number_all_delivers_rational_multiplication_commutativity
+Example types_number_all_delivers_rational_multiplication_commutativity
   : forall (x : Rational) (y : Rational),
       Rational.mul x y = Rational.mul y x
   := Rational.multiplication.commutativity.
 
-Definition types_number_all_delivers_rational_multiplication_identity
+Example types_number_all_delivers_rational_multiplication_identity
   : forall (x : Rational),
       (Rational.mul Rational.One x = x) /\ (Rational.mul x Rational.One = x)
   := Rational.multiplication.identity.
 
-Definition types_number_all_delivers_rational_multiplication_left_annihilation
+Example types_number_all_delivers_rational_multiplication_left_annihilation
   : forall (x : Rational), Rational.mul Rational.Zero x = Rational.Zero
   := Rational.multiplication.left.annihilation.
 
-Definition types_number_all_delivers_rational_multiplication_right_annihilation
+Example types_number_all_delivers_rational_multiplication_right_annihilation
   : forall (x : Rational), Rational.mul x Rational.Zero = Rational.Zero
   := Rational.multiplication.right.annihilation.
 
-Definition types_number_all_delivers_rational_multiplication_distributivity
+Example types_number_all_delivers_rational_multiplication_distributivity
   : forall (x : Rational) (y : Rational) (z : Rational),
       (Rational.mul x (Rational.add y z)
         = Rational.add (Rational.mul x y) (Rational.mul x z))
@@ -867,16 +867,16 @@ Definition types_number_all_delivers_rational_multiplication_distributivity
           = Rational.add (Rational.mul y x) (Rational.mul z x))
   := Rational.multiplication.distributivity.over.addition.
 
-Definition types_number_all_delivers_rational_inverse_specification
+Example types_number_all_delivers_rational_inverse_specification
   : forall (x : Rational) (y : Rational),
       Rational.inverse x = Some y -> Rational.mul x y = Rational.One
   := Rational.inverse.specification.
 
-Definition types_number_all_delivers_rational_less_than_or_equal_to
+Example types_number_all_delivers_rational_less_than_or_equal_to
   : Rational -> Rational -> Prop
   := Rational.LessThanOrEqualTo.
 
-Definition types_number_all_delivers_rational_characterisation
+Example types_number_all_delivers_rational_characterisation
   : forall (x : Rational) (y : Rational),
       x = y
       <-> Integer.mul (Rational.numerator x)
@@ -885,201 +885,201 @@ Definition types_number_all_delivers_rational_characterisation
                         (Integer.convert.from.nat (Rational.denominator x))
   := Rational.characterisation.
 
-Definition types_number_all_delivers_rational_order_strict_transitivity
+Example types_number_all_delivers_rational_order_strict_transitivity
   : forall (x : Rational) (y : Rational) (z : Rational),
       (x < y -> y < z -> x < z)%q
   := Rational.order.strict.transitivity.
 
-Definition types_number_all_delivers_rational_making_order_strict_characterisation
+Example types_number_all_delivers_rational_making_order_strict_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.LessThan (Rational.make a b) (Rational.make c d)
       <-> Integer.LessThan (Integer.mul a (Integer.convert.from.nat d))
                           (Integer.mul c (Integer.convert.from.nat b))
   := Rational.making.order.strict.characterisation.
 
-Definition types_number_all_delivers_rational_addition_order_strict_monotonicity
+Example types_number_all_delivers_rational_addition_order_strict_monotonicity
   : forall (z : Rational) (x : Rational) (y : Rational),
       (x < y -> Rational.add z x < Rational.add z y)%q
   := Rational.addition.order.strict.monotonicity.
 
-Definition types_number_all_delivers_rational_multiplication_left_order_strict_monotonicity
+Example types_number_all_delivers_rational_multiplication_left_order_strict_monotonicity
   : forall (z : Rational) (x : Rational) (y : Rational),
       (Rational.Zero < z -> x < y -> Rational.mul z x < Rational.mul z y)%q
   := Rational.multiplication.left.order.strict.monotonicity.
 
-Definition types_number_all_delivers_rational_comparison_specification
+Example types_number_all_delivers_rational_comparison_specification
   : forall (x : Rational) (y : Rational),
       (Rational.compare x y = Comparison.Less <-> (x < y)%q)
       /\ (Rational.compare x y = Comparison.Equal <-> x = y)
   := Rational.comparison.specification.
 
-Definition types_number_all_delivers_rational_comparison_antisymmetry
+Example types_number_all_delivers_rational_comparison_antisymmetry
   : forall (x : Rational) (y : Rational),
       Rational.compare x y = Comparison.transpose (Rational.compare y x)
   := Rational.comparison.antisymmetry.
 
-Definition types_number_all_delivers_rational_embedding_injectivity
+Example types_number_all_delivers_rational_embedding_injectivity
   : forall (m : Integer) (n : Integer),
       Rational.convert.from.integer m = Rational.convert.from.integer n -> m = n
   := fun (m : Integer) (n : Integer) . @Rational.embedding.injectivity m n.
 
-Definition types_number_all_delivers_rational_embedding_addition
+Example types_number_all_delivers_rational_embedding_addition
   : forall (m : Integer) (n : Integer),
       Rational.convert.from.integer (Integer.add m n)
       = Rational.add (Rational.convert.from.integer m) (Rational.convert.from.integer n)
   := Rational.embedding.addition.
 
-Definition types_number_all_delivers_rational_embedding_multiplication
+Example types_number_all_delivers_rational_embedding_multiplication
   : forall (m : Integer) (n : Integer),
       Rational.convert.from.integer (Integer.mul m n)
       = Rational.mul (Rational.convert.from.integer m) (Rational.convert.from.integer n)
   := Rational.embedding.multiplication.
 
-Definition types_number_all_delivers_rational_embedding_order
+Example types_number_all_delivers_rational_embedding_order
   : forall (m : Integer) (n : Integer),
       Integer.LessThan m n
       <-> Rational.LessThan (Rational.convert.from.integer m)
                             (Rational.convert.from.integer n)
   := Rational.embedding.order.
 
-Definition types_number_all_delivers_gcd_nat_right_annihilation
+Example types_number_all_delivers_gcd_nat_right_annihilation
   : forall (a : Nat0), Nat0.gcd.nat a Nat.One = Nat.One
   := Nat0.gcd.nat.right.annihilation.
 
-Definition types_number_all_delivers_nat0_narrowing_nat_retraction
+Example types_number_all_delivers_nat0_narrowing_nat_retraction
   : forall (p : Nat), Nat0.convert.into.nat p = Some p
   := Nat0.narrowing.nat.retraction.
 
-Definition types_number_all_delivers_nat0_narrowing_nat_specification
+Example types_number_all_delivers_nat0_narrowing_nat_specification
   : forall (n : Nat0) (p : Nat), Nat0.convert.into.nat n = Some p <-> n = p
   := Nat0.narrowing.nat.specification.
 
-Definition types_number_all_delivers_nat0_narrowing_nat_failure
+Example types_number_all_delivers_nat0_narrowing_nat_failure
   : forall (n : Nat0), Nat0.convert.into.nat n = None <-> n = Nat0.Zero
   := Nat0.narrowing.nat.failure.
 
-Definition types_number_all_delivers_integer_narrowing_nat0_retraction
+Example types_number_all_delivers_integer_narrowing_nat0_retraction
   : forall (n : Nat0), Integer.convert.into.nat0 n = Some n
   := Integer.narrowing.nat0.retraction.
 
-Definition types_number_all_delivers_integer_narrowing_nat0_specification
+Example types_number_all_delivers_integer_narrowing_nat0_specification
   : forall (x : Integer) (n : Nat0), Integer.convert.into.nat0 x = Some n <-> x = n
   := Integer.narrowing.nat0.specification.
 
-Definition types_number_all_delivers_integer_narrowing_nat0_failure
+Example types_number_all_delivers_integer_narrowing_nat0_failure
   : forall (x : Integer), Integer.convert.into.nat0 x = None <-> (x < Integer.Zero)%z
   := Integer.narrowing.nat0.failure.
 
-Definition types_number_all_delivers_integer_narrowing_nat_retraction
+Example types_number_all_delivers_integer_narrowing_nat_retraction
   : forall (p : Nat), Integer.convert.into.nat p = Some p
   := Integer.narrowing.nat.retraction.
 
-Definition types_number_all_delivers_integer_narrowing_nat_specification
+Example types_number_all_delivers_integer_narrowing_nat_specification
   : forall (x : Integer) (p : Nat), Integer.convert.into.nat x = Some p <-> x = p
   := Integer.narrowing.nat.specification.
 
-Definition types_number_all_delivers_integer_narrowing_nat_failure
+Example types_number_all_delivers_integer_narrowing_nat_failure
   : forall (x : Integer), Integer.convert.into.nat x = None <-> (x <= Integer.Zero)%z
   := Integer.narrowing.nat.failure.
 
-Definition types_number_all_delivers_nat_literal
+Example types_number_all_delivers_nat_literal
   : 3%n = Nat.Successor (Nat.Successor Nat.One)
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat_literal_hexadecimal
+Example types_number_all_delivers_nat_literal_hexadecimal
   : 0x1F%n = 31%n
   := Identity.reflexivity _.
 
-Fail Definition types_number_all_refuses_nat_literal_zero
+Fail Example types_number_all_refuses_nat_literal_zero
   : Nat
   := 0%n.
 
-Definition types_number_all_delivers_nat0_literal
+Example types_number_all_delivers_nat0_literal
   : 3%n0 = Nat0.Positive 3%n
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_literal_zero
+Example types_number_all_delivers_nat0_literal_zero
   : 0%n0 = Nat0.Zero
   := Identity.reflexivity _.
 
 #[warnings="-abstract-large-number"]
-Definition types_number_all_delivers_nat0_literal_large
+Example types_number_all_delivers_nat0_literal_large
   : Nat0
   := 100000%n0.
 
-Definition types_number_all_delivers_integer_literal_negative
+Example types_number_all_delivers_integer_literal_negative
   : (-5)%z = Integer.Negative 5%n
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_integer_literal_hexadecimal
+Example types_number_all_delivers_integer_literal_hexadecimal
   : (-0x10)%z = (-16)%z
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_integer_literal_zero
+Example types_number_all_delivers_integer_literal_zero
   : (-0)%z = Integer.Zero
   := Identity.reflexivity _.
 
 #[warnings="-abstract-large-number"]
-Definition types_number_all_delivers_integer_literal_large
+Example types_number_all_delivers_integer_literal_large
   : Integer
   := (-100000)%z.
 
-Definition types_number_all_delivers_integer_minimum_computes
+Example types_number_all_delivers_integer_minimum_computes
   : Integer.min 3%z (-5)%z = (-5)%z
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_integer_maximum_computes
+Example types_number_all_delivers_integer_maximum_computes
   : Integer.max 3%z (-5)%z = 3%z
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_bare_numeral
+Example types_number_all_delivers_bare_numeral
   := 3.
 
-Definition types_number_all_delivers_bare_numeral_integer
+Example types_number_all_delivers_bare_numeral_integer
   : types_number_all_delivers_bare_numeral = Integer.Positive 3%n
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_numeral_expected_type
+Example types_number_all_delivers_numeral_expected_type
   : Nat0.add 3 4 = 7%n0
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_rational_narrowing_integer_retraction
+Example types_number_all_delivers_rational_narrowing_integer_retraction
   : forall (n : Integer), Rational.convert.into.integer n = Some n
   := Rational.narrowing.integer.retraction.
 
-Definition types_number_all_delivers_rational_narrowing_integer_specification
+Example types_number_all_delivers_rational_narrowing_integer_specification
   : forall (x : Rational) (n : Integer), Rational.convert.into.integer x = Some n <-> x = n
   := Rational.narrowing.integer.specification.
 
-Definition types_number_all_delivers_rational_narrowing_integer_failure
+Example types_number_all_delivers_rational_narrowing_integer_failure
   : forall (x : Rational),
       Rational.convert.into.integer x = None <-> ~ (Rational.denominator x = Nat.One)
   := Rational.narrowing.integer.failure.
 
-Definition types_number_all_delivers_rational_narrowing_nat0_retraction
+Example types_number_all_delivers_rational_narrowing_nat0_retraction
   : forall (n : Nat0), Rational.convert.into.nat0 n = Some n
   := Rational.narrowing.nat0.retraction.
 
-Definition types_number_all_delivers_rational_narrowing_nat0_specification
+Example types_number_all_delivers_rational_narrowing_nat0_specification
   : forall (x : Rational) (n : Nat0), Rational.convert.into.nat0 x = Some n <-> x = n
   := Rational.narrowing.nat0.specification.
 
-Definition types_number_all_delivers_rational_narrowing_nat0_failure
+Example types_number_all_delivers_rational_narrowing_nat0_failure
   : forall (x : Rational),
       Rational.convert.into.nat0 x = None
       <-> ~ (Rational.denominator x = Nat.One)
           \/ (Rational.numerator x < Integer.Zero)%z
   := Rational.narrowing.nat0.failure.
 
-Definition types_number_all_delivers_rational_narrowing_nat_retraction
+Example types_number_all_delivers_rational_narrowing_nat_retraction
   : forall (p : Nat), Rational.convert.into.nat p = Some p
   := Rational.narrowing.nat.retraction.
 
-Definition types_number_all_delivers_rational_narrowing_nat_specification
+Example types_number_all_delivers_rational_narrowing_nat_specification
   : forall (x : Rational) (p : Nat), Rational.convert.into.nat x = Some p <-> x = p
   := Rational.narrowing.nat.specification.
 
-Definition types_number_all_delivers_rational_narrowing_nat_failure
+Example types_number_all_delivers_rational_narrowing_nat_failure
   : forall (x : Rational),
       Rational.convert.into.nat x = None
       <-> ~ (Rational.denominator x = Nat.One)
@@ -1142,175 +1142,175 @@ Proof.
   quod idem est.
 Qed.
 
-Definition types_number_all_delivers_nat_fast_retraction
+Example types_number_all_delivers_nat_fast_retraction
   : forall (n : Nat), Nat.Fast.convert.into.nat (Nat.Fast.convert.from.nat n) = n
   := Nat.Fast.conversion.retraction.
 
-Definition types_number_all_delivers_nat_fast_section
+Example types_number_all_delivers_nat_fast_section
   : forall (b : Nat.Fast), Nat.Fast.convert.from.nat (Nat.Fast.convert.into.nat b) = b
   := Nat.Fast.conversion.section.
 
-Definition types_number_all_delivers_nat_fast_incrementation
+Example types_number_all_delivers_nat_fast_incrementation
   : forall (b : Nat.Fast), Nat.Fast.convert.into.nat (++ b)%nat_fast = Nat.Successor (Nat.Fast.convert.into.nat b)
   := Nat.Fast.conversion.incrementation.
 
-Definition types_number_all_delivers_nat_fast_addition
+Example types_number_all_delivers_nat_fast_addition
   : forall (a : Nat.Fast) (b : Nat.Fast),
       Nat.Fast.convert.into.nat (a + b)%nat_fast = (Nat.Fast.convert.into.nat a + Nat.Fast.convert.into.nat b)%n
   := Nat.Fast.conversion.addition.
 
-Definition types_number_all_delivers_nat_fast_multiplication
+Example types_number_all_delivers_nat_fast_multiplication
   : forall (a : Nat.Fast) (b : Nat.Fast),
       Nat.Fast.convert.into.nat (a * b)%nat_fast = (Nat.Fast.convert.into.nat a * Nat.Fast.convert.into.nat b)%n
   := Nat.Fast.conversion.multiplication.
 
-Definition types_number_all_delivers_nat_fast_exponentiation
+Example types_number_all_delivers_nat_fast_exponentiation
   : forall (a : Nat.Fast) (n : Nat.Fast),
       Nat.Fast.convert.into.nat (a ^ n)%nat_fast = (Nat.Fast.convert.into.nat a ^ Nat.Fast.convert.into.nat n)%n
   := Nat.Fast.conversion.exponentiation.
 
-Definition types_number_all_delivers_nat_fast_comparison
+Example types_number_all_delivers_nat_fast_comparison
   : forall (a : Nat.Fast) (b : Nat.Fast),
       Nat.Fast.compare a b = Nat.compare (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b)
   := Nat.Fast.conversion.comparison.
 
-Definition types_number_all_delivers_nat_fast_subtraction
+Example types_number_all_delivers_nat_fast_subtraction
   : forall (a : Nat.Fast) (b : Nat.Fast),
       Option.map Nat.Fast.convert.into.nat (Nat.Fast.sub a b) = Nat.sub (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b)
   := Nat.Fast.conversion.subtraction.
 
-Definition types_number_all_delivers_nat_fast_saturating_subtraction
+Example types_number_all_delivers_nat_fast_saturating_subtraction
   : forall (a : Nat.Fast) (b : Nat.Fast),
       Nat.Fast.convert.into.nat (Nat.Fast.sub.saturating a b)
       = Nat.sub.saturating (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b)
   := Nat.Fast.conversion.subtraction.saturating.
 
-Definition types_number_all_delivers_nat_fast_multiplication_computes
+Example types_number_all_delivers_nat_fast_multiplication_computes
   : ((Nat.Fast.Unity :: 1) * (Nat.Fast.Unity :: 1 :: 0))%nat_fast
     = (Nat.Fast.Unity :: 0 :: 0 :: 1 :: 0)%nat_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat_fast_comparison_computes
+Example types_number_all_delivers_nat_fast_comparison_computes
   : Nat.Fast.compare (Nat.Fast.Unity :: 1)%nat_fast
                   (Nat.Fast.Unity :: 1 :: 0)%nat_fast
     = Comparison.Less
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_retraction
+Example types_number_all_delivers_nat0_fast_retraction
   : forall (n : Nat0),
       Nat0.Fast.convert.into.nat0 (Nat0.Fast.convert.from.nat0 n) = n
   := Nat0.Fast.conversion.retraction.
 
-Definition types_number_all_delivers_nat0_fast_addition
+Example types_number_all_delivers_nat0_fast_addition
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (m + n)%nat0_fast
       = (Nat0.Fast.convert.into.nat0 m + Nat0.Fast.convert.into.nat0 n)%n0
   := Nat0.Fast.conversion.addition.
 
-Definition types_number_all_delivers_nat0_fast_subtraction
+Example types_number_all_delivers_nat0_fast_subtraction
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Option.map Nat0.Fast.convert.into.nat0 (Nat0.Fast.sub m n)
       = Nat0.sub (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
   := Nat0.Fast.conversion.subtraction.
 
-Definition types_number_all_delivers_nat0_fast_subtraction_computes
+Example types_number_all_delivers_nat0_fast_subtraction_computes
   : Nat0.Fast.sub (Nat.Fast.Unity :: 0)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast
     = Some Nat0.Fast.Zero
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_conjunction_commutativity
+Example types_number_all_delivers_nat0_fast_conjunction_commutativity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m && n)%nat0_fast = (n && m)%nat0_fast
   := Nat0.Fast.conjunction.commutativity.
 
-Definition types_number_all_delivers_nat0_fast_conversion_left_shifting
+Example types_number_all_delivers_nat0_fast_conversion_left_shifting
   : forall (n : Nat0.Fast) (k : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift.left n k)
       = Nat0.shift.left (Nat0.Fast.convert.into.nat0 n) (Nat0.Fast.convert.into.nat0 k)
   := Nat0.Fast.conversion.left.shifting.
 
-Definition types_number_all_delivers_nat0_fast_conjunction_computes
+Example types_number_all_delivers_nat0_fast_conjunction_computes
   : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
     && (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast)%nat0_fast
     = (Nat.Fast.Unity :: 0 :: 0 :: 0)%nat_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_disjunction_computes
+Example types_number_all_delivers_nat0_fast_disjunction_computes
   : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
     || (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast)%nat0_fast
     = (Nat.Fast.Unity :: 1 :: 1 :: 0)%nat_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_sejunction_computes
+Example types_number_all_delivers_nat0_fast_sejunction_computes
   : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
     ^^ (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast)%nat0_fast
     = (Nat.Fast.Unity :: 1 :: 0)%nat_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_shift_computes
+Example types_number_all_delivers_nat0_fast_shift_computes
   : Nat0.Fast.shift.left (Nat.Fast.Unity :: 1)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast
     = (Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_bit_computes
+Example types_number_all_delivers_nat0_fast_bit_computes
   : Nat0.Fast.test.bit (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast
                             Nat.Fast.Unity
     = true
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat_fast_addition_commutativity
+Example types_number_all_delivers_nat_fast_addition_commutativity
   : forall (a : Nat.Fast) (b : Nat.Fast), (a + b)%nat_fast = (b + a)%nat_fast
   := Nat.Fast.addition.commutativity.
 
-Definition types_number_all_delivers_nat_fast_order
+Example types_number_all_delivers_nat_fast_order
   : forall (a : Nat.Fast) (b : Nat.Fast),
       (a < b)%nat_fast <-> (Nat.Fast.convert.into.nat a < Nat.Fast.convert.into.nat b)%n
   := Nat.Fast.conversion.order.
 
-Definition types_number_all_delivers_nat_fast_well_founded
+Example types_number_all_delivers_nat_fast_well_founded
   : forall (b : Nat.Fast), Accessible Nat.Fast.LessThan b
   := fun (b : Nat.Fast) . WF.accessibility b.
 
-Definition types_number_all_delivers_nat_fast_maximum_computes
+Example types_number_all_delivers_nat_fast_maximum_computes
   : Nat.Fast.max (Nat.Fast.Unity :: 1)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast
     = (Nat.Fast.Unity :: 1)%nat_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_distributivity
+Example types_number_all_delivers_nat0_fast_distributivity
   : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast),
       ((x * (y + z)) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%nat0_fast
   := Nat0.Fast.multiplication.distributivity.over.addition.
 
-Definition types_number_all_delivers_nat0_fast_well_founded
+Example types_number_all_delivers_nat0_fast_well_founded
   : forall (n : Nat0.Fast), Accessible Nat0.Fast.LessThan n
   := fun (n : Nat0.Fast) . WF.accessibility n.
 
-Definition types_number_all_delivers_nat0_fast_narrowing_nat_fast_specification
+Example types_number_all_delivers_nat0_fast_narrowing_nat_fast_specification
   : forall (n : Nat0.Fast) (p : Nat.Fast), Nat0.Fast.convert.into.nat.fast n = Some p <-> n = p
   := Nat0.Fast.narrowing.nat.fast.specification.
 
-Definition types_number_all_delivers_nat0_fast_narrowing_nat_fast_failure
+Example types_number_all_delivers_nat0_fast_narrowing_nat_fast_failure
   : forall (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat.fast n = None <-> n = Nat0.Fast.Zero
   := Nat0.Fast.narrowing.nat.fast.failure.
 
-Definition types_number_all_delivers_nat0_fast_literal
+Example types_number_all_delivers_nat0_fast_literal
   : (1011 + 1)%nat0_fast = 1100%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_literal_zero
+Example types_number_all_delivers_nat0_fast_literal_zero
   : 0%nat0_fast = Nat0.Fast.Zero
   := Identity.reflexivity _.
 
-Fail Definition types_number_all_refuses_nat0_fast_literal_digit
+Fail Example types_number_all_refuses_nat0_fast_literal_digit
   : Nat0.Fast
   := 1021%nat0_fast.
 
-Definition types_number_all_delivers_nat0_fast_large_power
+Example types_number_all_delivers_nat0_fast_large_power
   : (10 ^ 11001000)%nat0_fast = (100 ^ 1100100)%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_large_product
+Example types_number_all_delivers_nat0_fast_large_product
   : (1111111111111111 * 1111111111111111)%nat0_fast
     = 11111111111111100000000000000001%nat0_fast
   := Identity.reflexivity _.
@@ -1322,66 +1322,66 @@ Proof.
   quod idem est.
 Qed.
 
-Definition types_number_all_delivers_nat_fast
+Example types_number_all_delivers_nat_fast
   : Bin.Signed -> Verum
   := fun (_ : Bin.Signed) . I.
 
-Definition types_number_all_delivers_bin_signed_addition
+Example types_number_all_delivers_bin_signed_addition
   : forall (x : Bin.Signed) (y : Bin.Signed),
       Bin.Signed.convert.into.integer (x + y)%b
       = (Bin.Signed.convert.into.integer x + Bin.Signed.convert.into.integer y)%z
   := Bin.Signed.conversion.addition.
 
-Definition types_number_all_delivers_bin_signed_difference
+Example types_number_all_delivers_bin_signed_difference
   : forall (p : Nat.Fast) (q : Nat.Fast),
       Bin.Signed.convert.into.integer (Bin.Signed.sub.nat.fast p q)
       = Integer.sub.nat (Nat.Fast.convert.into.nat p) (Nat.Fast.convert.into.nat q)
   := Bin.Signed.conversion.difference.
 
-Definition types_number_all_delivers_bin_signed_order
+Example types_number_all_delivers_bin_signed_order
   : forall (x : Bin.Signed) (y : Bin.Signed),
       (x < y)%b <-> (Bin.Signed.convert.into.integer x < Bin.Signed.convert.into.integer y)%z
   := Bin.Signed.conversion.order.
 
-Definition types_number_all_delivers_bin_signed_associativity
+Example types_number_all_delivers_bin_signed_associativity
   : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),
       ((x + y) + z = x + (y + z))%b
   := Bin.Signed.addition.associativity.
 
-Definition types_number_all_delivers_bin_signed_inverse
+Example types_number_all_delivers_bin_signed_inverse
   : forall (x : Bin.Signed),
       ((Bin.Signed.negate x + x = Bin.Signed.Zero)
         /\ (x + Bin.Signed.negate x = Bin.Signed.Zero))%b
   := Bin.Signed.addition.inverse.
 
-Definition types_number_all_delivers_bin_signed_comparison
+Example types_number_all_delivers_bin_signed_comparison
   : forall (x : Bin.Signed) (y : Bin.Signed),
       (Bin.Signed.compare x y = Comparison.Less <-> (x < y)%b)
       /\ (Bin.Signed.compare x y = Comparison.Equal <-> x = y)
   := Bin.Signed.comparison.specification.
 
-Definition types_number_all_delivers_bin_signed_literal
+Example types_number_all_delivers_bin_signed_literal
   : (1011 + 1)%b = 1100%b
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_bin_signed_literal_negative
+Example types_number_all_delivers_bin_signed_literal_negative
   : ((-1011) + 1011)%b = 0%b
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_bin_signed_literal_zero
+Example types_number_all_delivers_bin_signed_literal_zero
   : (-0)%b = Bin.Signed.Zero
   := Identity.reflexivity _.
 
-Fail Definition types_number_all_refuses_bin_signed_literal_digit
+Fail Example types_number_all_refuses_bin_signed_literal_digit
   : Bin.Signed
   := 1021%b.
 
-Definition types_number_all_delivers_bin_signed_well_founded_magnitude
+Example types_number_all_delivers_bin_signed_well_founded_magnitude
   : forall (x : Bin.Signed),
       Accessible (Induced Nat0.Fast.LessThan Bin.Signed.abs) x
   := fun (x : Bin.Signed) . WF.accessibility x.
 
-Definition types_number_all_delivers_bin_signed_maximum_computes
+Example types_number_all_delivers_bin_signed_maximum_computes
   : Bin.Signed.max 1011%b (-1011)%b = 1011%b
   := Identity.reflexivity _.
 
@@ -1397,50 +1397,50 @@ Qed.
  * client who cannot write [Comparison] cannot state anything about [compare],
  * and every guard here would still have passed while that was true.
  *)
-Definition types_number_all_delivers_comparison
+Example types_number_all_delivers_comparison
   : Comparison
   := Nat.Fast.compare Nat.Fast.Unity Nat.Fast.Unity.
 
-Definition types_number_all_delivers_bool
+Example types_number_all_delivers_bool
   : Bool
   := Nat.Fast.equal_to Nat.Fast.Unity Nat.Fast.Unity.
 
-Definition types_number_all_delivers_option
+Example types_number_all_delivers_option
   : Option Nat.Fast
   := Nat.Fast.sub (Nat.Fast.Unity :: 0)%nat_fast Nat.Fast.Unity.
 
-Definition types_number_all_delivers_numeral
+Example types_number_all_delivers_numeral
   : Literal.Unsigned
   := Nat0.Fast.convert.into.numeral 1011%nat0_fast.
 
-Definition types_number_all_delivers_nat_fast_notation
+Example types_number_all_delivers_nat_fast_notation
   : forall (a : Nat.Fast) (b : Nat.Fast), (a + b)%nat_fast = (b + a)%nat_fast
   := Nat.Fast.addition.commutativity.
 
-Definition types_number_all_delivers_nat0_fast_notation
+Example types_number_all_delivers_nat0_fast_notation
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m && n)%nat0_fast = (n && m)%nat0_fast
   := Nat0.Fast.conjunction.commutativity.
 
-Definition types_number_all_delivers_nat0_fast_addition_conicality
+Example types_number_all_delivers_nat0_fast_addition_conicality
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m + n)%nat0_fast = Nat0.Fast.Zero -> m = Nat0.Fast.Zero /\ n = Nat0.Fast.Zero
   := Nat0.Fast.addition.conicality.
 
-Definition types_number_all_delivers_nat0_fast_multiplication_integrality
+Example types_number_all_delivers_nat0_fast_multiplication_integrality
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m * n)%nat0_fast = Nat0.Fast.Zero -> m = Nat0.Fast.Zero \/ n = Nat0.Fast.Zero
   := Nat0.Fast.multiplication.integrality.
 
-Definition types_number_all_delivers_nat_fast_literal
+Example types_number_all_delivers_nat_fast_literal
   : (1011 + 1)%nat_fast = 1100%nat_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat_fast_decimal_literal
+Example types_number_all_delivers_nat_fast_decimal_literal
   : 2024%nat_fast_decimal = 11111101000%nat_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat_fast_decimal_digits
+Example types_number_all_delivers_nat_fast_decimal_digits
   : Nat.Fast.convert.into.dec 11111101000%nat_fast
     = Literal.DEC.Unsigned.Two
         (Literal.DEC.Unsigned.Zero
@@ -1448,44 +1448,44 @@ Definition types_number_all_delivers_nat_fast_decimal_digits
             (Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.End)))
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_decimal_literal
+Example types_number_all_delivers_nat0_fast_decimal_literal
   : 738944%nat0_fast_decimal = 10110100011010000000%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_decimal_zero
+Example types_number_all_delivers_nat0_fast_decimal_zero
   : 0%nat0_fast_decimal = 0%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_division_computes
+Example types_number_all_delivers_nat0_fast_division_computes
   : (1011 /. 11%nat_fast)%nat0_fast = 11%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_modulo_computes
+Example types_number_all_delivers_nat0_fast_modulo_computes
   : (1011 %. 11%nat_fast)%nat0_fast = 10%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_fast_gcd_computes
+Example types_number_all_delivers_nat0_fast_gcd_computes
   : Nat0.Fast.gcd 1100%nat0_fast 10010%nat0_fast = 110%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_large_division_computes
+Example types_number_all_delivers_large_division_computes
   : (1111111111111111111111111111111111111111111111111111111111111111
       /. 100000000000000000000000000000001%nat_fast)%nat0_fast
     = 11111111111111111111111111111111%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_large_gcd_computes
+Example types_number_all_delivers_large_gcd_computes
   : Nat0.Fast.gcd
       1111111111111111111111111111111111111111111111111111111111111111%nat0_fast
       100000000000000000000000000000001%nat0_fast
     = 100000000000000000000000000000001%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_computes_nat_fast_comparison
+Example types_number_all_computes_nat_fast_comparison
   : Nat.Fast.compare (Nat.Fast.Unity :: 1)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast = Comparison.Greater
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_decimal_reading_computes
+Example types_number_all_delivers_decimal_reading_computes
   : Nat0.Fast.convert.from.dec 0%nat0_fast
       (Literal.DEC.Unsigned.Two
         (Literal.DEC.Unsigned.Five
@@ -1493,7 +1493,7 @@ Definition types_number_all_delivers_decimal_reading_computes
     = 11111111%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_decimal_printing_computes
+Example types_number_all_delivers_decimal_printing_computes
   : Nat0.Fast.convert.into.dec 11111111%nat0_fast
     = Literal.DEC.Unsigned.Two
         (Literal.DEC.Unsigned.Five
@@ -1503,23 +1503,23 @@ Definition types_number_all_delivers_decimal_printing_computes
 (* The types the operations above take and return, named rather than merely
  * produced: a client who cannot write them cannot state anything about them.
  *)
-Definition types_number_all_delivers_product
+Example types_number_all_delivers_product
   : Product Nat0.Fast Nat0.Fast
   := Nat0.Fast.div 1011%nat0_fast 11%nat_fast.
 
-Definition types_number_all_delivers_nat
+Example types_number_all_delivers_nat
   : Nat
   := Nat.Fast.convert.into.nat Nat.Fast.Unity.
 
-Definition types_number_all_delivers_nat0
+Example types_number_all_delivers_nat0
   : Nat0
   := Nat0.Fast.convert.into.nat0 1011%nat0_fast.
 
-Definition types_number_all_delivers_nat0_fast_dec_section
+Example types_number_all_delivers_nat0_fast_dec_section
   : forall (n : Nat0.Fast), Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec n) = n
   := Nat0.Fast.dec.section.
 
-Definition types_number_all_delivers_nat_fast_dec_leading_positivity
+Example types_number_all_delivers_nat_fast_dec_leading_positivity
   : forall (b : Nat.Fast),
       match Nat.Fast.convert.into.dec b with
       | Literal.DEC.Unsigned.End    => Falsum
@@ -1528,252 +1528,252 @@ Definition types_number_all_delivers_nat_fast_dec_leading_positivity
       end
   := Nat.Fast.dec.leading.positivity.
 
-Definition types_number_all_computes_nat0_fast_dec_section
+Example types_number_all_computes_nat0_fast_dec_section
   : Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec 1111101000%nat0_fast) = 1111101000%nat0_fast
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_nat0_subtraction_saturating_zero_specification
+Example types_number_all_delivers_nat0_subtraction_saturating_zero_specification
   : forall (m : Nat0) (n : Nat0), Nat0.sub.saturating m n = Nat0.Zero <-> (m <= n)%n0
   := Nat0.subtraction.saturating.zero.specification.
 
-Definition types_number_all_computes_nat0_increment
+Example types_number_all_computes_nat0_increment
   : Nat0.increment 4%n0 = 5%n0 /\ Nat.increment 4%n = 5%n
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_nat_square
+Example types_number_all_computes_nat_square
   : Nat.square 3%n = 9%n
   := Identity.reflexivity _.
 
-Definition types_number_all_computes_nat_append_bit
+Example types_number_all_computes_nat_append_bit
   : Nat.append.bit true 2%n = 5%n /\ Nat.append.bit false 2%n = 4%n
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_nat0_successor
+Example types_number_all_computes_nat0_successor
   : Nat0.successor 0%n0 = 1%n /\ Nat0.successor 4%n0 = 5%n
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_nat0_append_bit
+Example types_number_all_computes_nat0_append_bit
   : Nat0.append.bit true 5%n0 = 11%n0 /\ Nat0.append.bit false 0%n0 = 0%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_nat0_halve
+Example types_number_all_computes_nat0_halve
   : Nat0.halve 7%n0 = 3%n0 /\ Nat0.halve 0%n0 = 0%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_nat0_and
+Example types_number_all_computes_nat0_and
   : (12 && 10)%n0 = 8%n0 /\ (0 && 5)%n0 = 0%n0 /\ (5 && 0)%n0 = 0%n0
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_computes_nat0_or
+Example types_number_all_computes_nat0_or
   : (12 || 10)%n0 = 14%n0 /\ (1 || 12)%n0 = 13%n0 /\ (5 || 0)%n0 = 5%n0
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_computes_nat0_xor
+Example types_number_all_computes_nat0_xor
   : (12 ^^ 10)%n0 = 6%n0 /\ (7 ^^ 7)%n0 = 0%n0 /\ (0 ^^ 5)%n0 = 5%n0
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_computes_nat0_shift_left
+Example types_number_all_computes_nat0_shift_left
   : Nat0.shift.left 3%n0 2%n0 = 12%n0 /\ Nat0.shift.left 3%n0 0%n0 = 3%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_nat0_shift_right
+Example types_number_all_computes_nat0_shift_right
   : Nat0.shift.right 13%n0 2%n0 = 3%n0 /\ Nat0.shift.right 13%n0 0%n0 = 13%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_nat0_test_bit
+Example types_number_all_computes_nat0_test_bit
   : Nat0.test.bit 6%n0 1%n0 = true /\ Nat0.test.bit 6%n0 0%n0 = false
     /\ Nat0.test.bit 6%n0 3%n0 = false
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_delivers_nat0_successor_specification
+Example types_number_all_delivers_nat0_successor_specification
   : forall (n : Nat0), Nat0.Positive (Nat0.successor n) = (n + 1)%n0
   := Nat0.successor.specification.
 
-Definition types_number_all_delivers_nat0_halving_retraction
+Example types_number_all_delivers_nat0_halving_retraction
   : forall (bit : Bool) (n : Nat0), Nat0.halve (Nat0.append.bit bit n) = n
   := Nat0.halving.retraction.
 
-Definition types_number_all_delivers_nat0_halving_strict_boundedness
+Example types_number_all_delivers_nat0_halving_strict_boundedness
   : forall (p : Nat), (Nat0.halve (Nat0.Positive p) < Nat0.Positive p)%n0
   := Nat0.halving.strict.boundedness.
 
-Definition types_number_all_delivers_nat0_shifting_retraction
+Example types_number_all_delivers_nat0_shifting_retraction
   : forall (n : Nat0) (k : Nat0), Nat0.shift.right (Nat0.shift.left n k) k = n
   := Nat0.shifting.retraction.
 
-Definition types_number_all_delivers_nat0_shifting_left_doubling
+Example types_number_all_delivers_nat0_shifting_left_doubling
   : forall (n : Nat0), Nat0.shift.left n 1%n0 = (2 * n)%n0
   := Nat0.shifting.left.doubling.
 
-Definition types_number_all_delivers_nat0_shifting_left_successor
+Example types_number_all_delivers_nat0_shifting_left_successor
   : forall (n : Nat0) (k : Nat),
       Nat0.shift.left n (Nat0.Positive (Nat.Successor k))
       = Nat0.shift.left (2 * n)%n0 (Nat0.Positive k)
   := Nat0.shifting.left.successor.
 
-Definition types_number_all_delivers_nat0_shifting_left_multiplication
+Example types_number_all_delivers_nat0_shifting_left_multiplication
   : forall (n : Nat0) (k : Nat0), Nat0.shift.left n k = (n * Nat0.shift.left 1 k)%n0
   := Nat0.shifting.left.multiplication.
 
-Definition types_number_all_delivers_nat0_shifting_left_additivity
+Example types_number_all_delivers_nat0_shifting_left_additivity
   : forall (n : Nat0) (a : Nat0) (b : Nat0),
       Nat0.shift.left n (a + b)%n0 = Nat0.shift.left (Nat0.shift.left n a) b
   := Nat0.shifting.left.additivity.
 
-Definition types_number_all_delivers_nat0_shifting_right_successor
+Example types_number_all_delivers_nat0_shifting_right_successor
   : forall (n : Nat0) (i : Nat0),
       Nat0.shift.right n (Nat0.increment i) = Nat0.shift.right (Nat0.halve n) i
   := Nat0.shifting.right.successor.
 
-Definition types_number_all_delivers_nat0_shifting_right_quotient
+Example types_number_all_delivers_nat0_shifting_right_quotient
   : forall (n : Nat0) (k : Nat), Nat0.shift.right n (Nat0.Positive k) = (n /. (2 ^ k)%n)%n0
   := Nat0.shifting.right.quotient.
 
-Definition types_number_all_delivers_nat0_shifting_right_additivity
+Example types_number_all_delivers_nat0_shifting_right_additivity
   : forall (n : Nat0) (a : Nat0) (b : Nat0),
       Nat0.shift.right n (a + b)%n0 = Nat0.shift.right (Nat0.shift.right n a) b
   := Nat0.shifting.right.additivity.
 
-Definition types_number_all_delivers_nat0_bit_absence
+Example types_number_all_delivers_nat0_bit_absence
   : forall (i : Nat0), Nat0.test.bit 0%n0 i = false
   := Nat0.bit.absence.
 
-Definition types_number_all_delivers_nat0_bit_parity
+Example types_number_all_delivers_nat0_bit_parity
   : forall (bit : Bool) (n : Nat0), Nat0.test.bit (Nat0.append.bit bit n) 0%n0 = bit
   := Nat0.bit.parity.
 
-Definition types_number_all_delivers_nat0_bit_successor
+Example types_number_all_delivers_nat0_bit_successor
   : forall (bit : Bool) (n : Nat0) (i : Nat0),
       Nat0.test.bit (Nat0.append.bit bit n) (Nat0.increment i) = Nat0.test.bit n i
   := Nat0.bit.successor.
 
-Definition types_number_all_delivers_nat0_appending_induction
+Example types_number_all_delivers_nat0_appending_induction
   : forall (P : Nat0 -> Prop),
       P 0%n0 ->
       (forall (bit : Bool) (n : Nat0), P n -> P (Nat0.append.bit bit n)) ->
       forall (n : Nat0), P n
   := Nat0.appending.induction.
 
-Definition types_number_all_delivers_nat0_appending_distributivity_over_conjunction
+Example types_number_all_delivers_nat0_appending_distributivity_over_conjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       Nat0.append.bit (b && c)%bool (m && n)%n0 = (Nat0.append.bit b m && Nat0.append.bit c n)%n0
   := Nat0.appending.distributivity.over.conjunction.
 
-Definition types_number_all_delivers_nat0_appending_distributivity_over_disjunction
+Example types_number_all_delivers_nat0_appending_distributivity_over_disjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       Nat0.append.bit (b || c)%bool (m || n)%n0 = (Nat0.append.bit b m || Nat0.append.bit c n)%n0
   := Nat0.appending.distributivity.over.disjunction.
 
-Definition types_number_all_delivers_nat0_appending_distributivity_over_sejunction
+Example types_number_all_delivers_nat0_appending_distributivity_over_sejunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       Nat0.append.bit (b ^^ c)%bool (m ^^ n)%n0 = (Nat0.append.bit b m ^^ Nat0.append.bit c n)%n0
   := Nat0.appending.distributivity.over.sejunction.
 
-Definition types_number_all_delivers_nat0_conjunction_annihilation
+Example types_number_all_delivers_nat0_conjunction_annihilation
   : forall (n : Nat0), (0 && n = 0)%n0 /\ (n && 0 = 0)%n0
   := Nat0.conjunction.annihilation.
 
-Definition types_number_all_delivers_nat0_conjunction_commutativity
+Example types_number_all_delivers_nat0_conjunction_commutativity
   : forall (m : Nat0) (n : Nat0), (m && n)%n0 = (n && m)%n0
   := Nat0.conjunction.commutativity.
 
-Definition types_number_all_delivers_nat0_conjunction_associativity
+Example types_number_all_delivers_nat0_conjunction_associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m && n) && o)%n0 = (m && (n && o))%n0
   := Nat0.conjunction.associativity.
 
-Definition types_number_all_delivers_nat0_conjunction_idempotence
+Example types_number_all_delivers_nat0_conjunction_idempotence
   : forall (n : Nat0), (n && n)%n0 = n
   := Nat0.conjunction.idempotence.
 
-Definition types_number_all_delivers_nat0_disjunction_identity
+Example types_number_all_delivers_nat0_disjunction_identity
   : forall (n : Nat0), (0 || n = n)%n0 /\ (n || 0 = n)%n0
   := Nat0.disjunction.identity.
 
-Definition types_number_all_delivers_nat0_disjunction_commutativity
+Example types_number_all_delivers_nat0_disjunction_commutativity
   : forall (m : Nat0) (n : Nat0), (m || n)%n0 = (n || m)%n0
   := Nat0.disjunction.commutativity.
 
-Definition types_number_all_delivers_nat0_disjunction_associativity
+Example types_number_all_delivers_nat0_disjunction_associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m || n) || o)%n0 = (m || (n || o))%n0
   := Nat0.disjunction.associativity.
 
-Definition types_number_all_delivers_nat0_disjunction_idempotence
+Example types_number_all_delivers_nat0_disjunction_idempotence
   : forall (n : Nat0), (n || n)%n0 = n
   := Nat0.disjunction.idempotence.
 
-Definition types_number_all_delivers_nat0_sejunction_identity
+Example types_number_all_delivers_nat0_sejunction_identity
   : forall (n : Nat0), (0 ^^ n = n)%n0 /\ (n ^^ 0 = n)%n0
   := Nat0.sejunction.identity.
 
-Definition types_number_all_delivers_nat0_sejunction_commutativity
+Example types_number_all_delivers_nat0_sejunction_commutativity
   : forall (m : Nat0) (n : Nat0), (m ^^ n)%n0 = (n ^^ m)%n0
   := Nat0.sejunction.commutativity.
 
-Definition types_number_all_delivers_nat0_sejunction_associativity
+Example types_number_all_delivers_nat0_sejunction_associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m ^^ n) ^^ o)%n0 = (m ^^ (n ^^ o))%n0
   := Nat0.sejunction.associativity.
 
-Definition types_number_all_delivers_nat0_sejunction_irreflexivity
+Example types_number_all_delivers_nat0_sejunction_irreflexivity
   : forall (n : Nat0), (n ^^ n)%n0 = 0%n0
   := Nat0.sejunction.irreflexivity.
 
-Definition types_number_all_delivers_nat0_sejunction_inverse
+Example types_number_all_delivers_nat0_sejunction_inverse
   : forall (n : Nat0), (n ^^ n = 0)%n0 /\ (n ^^ n = 0)%n0
   := Nat0.sejunction.inverse.
 
-Definition types_number_all_delivers_nat0_fast_conversion_conjunction
+Example types_number_all_delivers_nat0_fast_conversion_conjunction
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (m && n)%nat0_fast
       = (Nat0.Fast.convert.into.nat0 m && Nat0.Fast.convert.into.nat0 n)%n0
   := Nat0.Fast.conversion.conjunction.
 
-Definition types_number_all_delivers_nat0_fast_conversion_disjunction
+Example types_number_all_delivers_nat0_fast_conversion_disjunction
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (m || n)%nat0_fast
       = (Nat0.Fast.convert.into.nat0 m || Nat0.Fast.convert.into.nat0 n)%n0
   := Nat0.Fast.conversion.disjunction.
 
-Definition types_number_all_delivers_nat0_fast_conversion_sejunction
+Example types_number_all_delivers_nat0_fast_conversion_sejunction
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (m ^^ n)%nat0_fast
       = (Nat0.Fast.convert.into.nat0 m ^^ Nat0.Fast.convert.into.nat0 n)%n0
   := Nat0.Fast.conversion.sejunction.
 
-Definition types_number_all_delivers_nat0_fast_conversion_bit
+Example types_number_all_delivers_nat0_fast_conversion_bit
   : forall (n : Nat0.Fast) (i : Nat0.Fast),
       Nat0.Fast.test.bit n i
       = Nat0.test.bit (Nat0.Fast.convert.into.nat0 n) (Nat0.Fast.convert.into.nat0 i)
   := Nat0.Fast.conversion.bit.
 
-Definition types_number_all_delivers_nat0_fast_conversion_reflexive_order
+Example types_number_all_delivers_nat0_fast_conversion_reflexive_order
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m <= n)%nat0_fast <-> (Nat0.Fast.convert.into.nat0 m <= Nat0.Fast.convert.into.nat0 n)%n0
   := Nat0.Fast.conversion.reflexive.order.
 
-Definition types_number_all_delivers_nat0_fast_conversion_primality
+Example types_number_all_delivers_nat0_fast_conversion_primality
   : forall (n : Nat0.Fast),
       Nat0.Fast.test.prime n = Nat0.test.prime (Nat0.Fast.convert.into.nat0 n)
   := Nat0.Fast.conversion.primality.
 
-Definition types_number_all_delivers_nat0_fast_conversion_comparison_equality
+Example types_number_all_delivers_nat0_fast_conversion_comparison_equality
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.equal_to m n
       = Nat0.equal_to (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
   := Nat0.Fast.conversion.comparison.equality.
 
-Definition types_number_all_delivers_nat0_fast_conversion_minimum
+Example types_number_all_delivers_nat0_fast_conversion_minimum
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (Nat0.Fast.min m n)
       = Nat0.min (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
   := Nat0.Fast.conversion.minimum.
 
-Definition types_number_all_delivers_nat0_fast_conversion_maximum
+Example types_number_all_delivers_nat0_fast_conversion_maximum
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (Nat0.Fast.max m n)
       = Nat0.max (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
   := Nat0.Fast.conversion.maximum.
 
-Definition types_number_all_computes_nat0_fast_test_prime
+Example types_number_all_computes_nat0_fast_test_prime
   : Nat0.Fast.test.prime 0%nat0_fast_decimal = false
     /\ Nat0.Fast.test.prime 1%nat0_fast_decimal = false
     /\ Nat0.Fast.test.prime 91%nat0_fast_decimal = false
@@ -1786,39 +1786,39 @@ Definition types_number_all_computes_nat0_fast_test_prime
         (conjoin (Identity.reflexivity _),
           (conjoin (Identity.reflexivity _), (Identity.reflexivity _))))).
 
-Definition types_number_all_delivers_nat_fast_conversion_squaring
+Example types_number_all_delivers_nat_fast_conversion_squaring
   : forall (b : Nat.Fast),
       Nat.Fast.convert.into.nat (Nat.Fast.square b) = Nat.square (Nat.Fast.convert.into.nat b)
   := Nat.Fast.conversion.squaring.
 
-Definition types_number_all_delivers_nat_fast_conversion_appending
+Example types_number_all_delivers_nat_fast_conversion_appending
   : forall (bit : Bool) (b : Nat.Fast),
       Nat.Fast.convert.into.nat (Nat.Fast.append.bit bit b)
       = Nat.append.bit bit (Nat.Fast.convert.into.nat b)
   := Nat.Fast.conversion.appending.
 
-Definition types_number_all_delivers_nat_fast_conversion_reflexive_order
+Example types_number_all_delivers_nat_fast_conversion_reflexive_order
   : forall (a : Nat.Fast) (b : Nat.Fast),
       (a <= b)%nat_fast <-> (Nat.Fast.convert.into.nat a <= Nat.Fast.convert.into.nat b)%n
   := Nat.Fast.conversion.reflexive.order.
 
-Definition types_number_all_computes_nat0_fast_coprime
+Example types_number_all_computes_nat0_fast_coprime
   : Nat0.Fast.coprime 4%nat0_fast_decimal 9%nat0_fast_decimal = true
     /\ Nat0.Fast.coprime 4%nat0_fast_decimal 6%nat0_fast_decimal = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_nat0_fast_conversion_coprime
+Example types_number_all_delivers_nat0_fast_conversion_coprime
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       Nat0.Fast.coprime a b
       = Nat0.coprime (Nat0.Fast.convert.into.nat0 a) (Nat0.Fast.convert.into.nat0 b)
   := Nat0.Fast.conversion.coprime.
 
-Definition types_number_all_delivers_rational_fast
+Example types_number_all_delivers_rational_fast
   : forall (n : Bin.Signed) (d : Nat.Fast),
       Assert (Nat0.Fast.coprime (Bin.Signed.abs n) (Nat0.Fast.Positive d)) -> Rational.Fast
   := Rational.Fast.introduction.
 
-Definition types_number_all_computes_rational_fast_make
+Example types_number_all_computes_rational_fast_make
   : Rational.Fast.numerator
       (Rational.Fast.make (Bin.Signed.Positive 4%nat_fast_decimal) 6%nat_fast_decimal)
     = Bin.Signed.Positive 2%nat_fast_decimal
@@ -1831,11 +1831,11 @@ Definition types_number_all_computes_rational_fast_make
   := conjoin (Identity.reflexivity _),
        (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_computes_rational_fast_make_zero
+Example types_number_all_computes_rational_fast_make_zero
   : Rational.Fast.make Bin.Signed.Zero 5%nat_fast_decimal = Rational.Fast.Zero
   := Identity.reflexivity _.
 
-Definition types_number_all_computes_rational_fast_constants
+Example types_number_all_computes_rational_fast_constants
   : Rational.Fast.numerator Rational.Fast.Zero = Bin.Signed.Zero
     /\ Rational.Fast.denominator Rational.Fast.Zero = Nat.Fast.Unity
     /\ Rational.Fast.numerator Rational.Fast.One = Bin.Signed.Positive Nat.Fast.Unity
@@ -1844,7 +1844,7 @@ Definition types_number_all_computes_rational_fast_constants
        (conjoin (Identity.reflexivity _),
          (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
-Definition types_number_all_computes_rational_fast_convert_into_bin_signed
+Example types_number_all_computes_rational_fast_convert_into_bin_signed
   : Rational.Fast.convert.into.bin.signed
       (Rational.Fast.make (Bin.Signed.Positive 6%nat_fast_decimal) 3%nat_fast_decimal)
     = Some (Bin.Signed.Positive 2%nat_fast_decimal)
@@ -1853,7 +1853,7 @@ Definition types_number_all_computes_rational_fast_convert_into_bin_signed
       = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_rational_fast_convert_from_bin_signed
+Example types_number_all_computes_rational_fast_convert_from_bin_signed
   : Rational.Fast.numerator
       (Rational.Fast.convert.from.bin.signed (Bin.Signed.Negative 5%nat_fast_decimal))
     = Bin.Signed.Negative 5%nat_fast_decimal
@@ -1862,7 +1862,7 @@ Definition types_number_all_computes_rational_fast_convert_from_bin_signed
       = Nat.Fast.Unity
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_rational_fast_convert_into_rational
+Example types_number_all_computes_rational_fast_convert_into_rational
   : Rational.numerator
       (Rational.Fast.convert.into.rational
         (Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal))
@@ -1873,59 +1873,59 @@ Definition types_number_all_computes_rational_fast_convert_into_rational
       = 3%n
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_rational_fast_making_irreducibility
+Example types_number_all_delivers_rational_fast_making_irreducibility
   : forall (n : Bin.Signed) (d : Nat.Fast) (g : Nat.Fast) (d' : Nat.Fast),
       Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g ->
       (Nat0.Fast.Positive d /. g)%nat0_fast = Nat0.Fast.Positive d' ->
       Assert (Nat0.Fast.coprime (Bin.Signed.abs (n /. g)%b) (Nat0.Fast.Positive d'))
   := Rational.Fast.making.irreducibility.
 
-Definition types_number_all_delivers_rational_fast_conversion_numerator
+Example types_number_all_delivers_rational_fast_conversion_numerator
   : forall (x : Rational.Fast),
       Bin.Signed.convert.into.integer (Rational.Fast.numerator x)
       = Rational.numerator (Rational.Fast.convert.into.rational x)
   := Rational.Fast.conversion.numerator.
 
-Definition types_number_all_delivers_rational_fast_conversion_denominator
+Example types_number_all_delivers_rational_fast_conversion_denominator
   : forall (x : Rational.Fast),
       Nat.Fast.convert.into.nat (Rational.Fast.denominator x)
       = Rational.denominator (Rational.Fast.convert.into.rational x)
   := Rational.Fast.conversion.denominator.
 
-Definition types_number_all_delivers_rational_fast_conversion_injectivity
+Example types_number_all_delivers_rational_fast_conversion_injectivity
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.convert.into.rational x = Rational.Fast.convert.into.rational y -> x = y
   := @Rational.Fast.conversion.injectivity.
 
-Definition types_number_all_delivers_rational_fast_conversion_making
+Example types_number_all_delivers_rational_fast_conversion_making
   : forall (n : Bin.Signed) (d : Nat.Fast),
       Rational.Fast.convert.into.rational (Rational.Fast.make n d)
       = Rational.make (Bin.Signed.convert.into.integer n) (Nat.Fast.convert.into.nat d)
   := Rational.Fast.conversion.making.
 
-Definition types_number_all_delivers_rational_fast_conversion_embedding
+Example types_number_all_delivers_rational_fast_conversion_embedding
   : forall (n : Bin.Signed),
       Rational.Fast.convert.into.rational (Rational.Fast.convert.from.bin.signed n)
       = Rational.convert.from.integer (Bin.Signed.convert.into.integer n)
   := Rational.Fast.conversion.embedding.
 
-Definition types_number_all_delivers_rational_fast_conversion_zero
+Example types_number_all_delivers_rational_fast_conversion_zero
   : Rational.Fast.convert.into.rational Rational.Fast.Zero = Rational.Zero
   := Rational.Fast.conversion.zero.
 
-Definition types_number_all_delivers_rational_fast_conversion_one
+Example types_number_all_delivers_rational_fast_conversion_one
   : Rational.Fast.convert.into.rational Rational.Fast.One = Rational.One
   := Rational.Fast.conversion.one.
 
-Definition types_number_all_rational_fast_half
+Example types_number_all_rational_fast_half
   : Rational.Fast
   := Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 2%nat_fast_decimal.
 
-Definition types_number_all_rational_fast_third
+Example types_number_all_rational_fast_third
   : Rational.Fast
   := Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 3%nat_fast_decimal.
 
-Definition types_number_all_computes_rational_fast_addition
+Example types_number_all_computes_rational_fast_addition
   : Rational.Fast.numerator
       (types_number_all_rational_fast_half + types_number_all_rational_fast_third)%q_fast
     = Bin.Signed.Positive 5%nat_fast_decimal
@@ -1934,7 +1934,7 @@ Definition types_number_all_computes_rational_fast_addition
       = 6%nat_fast_decimal
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_rational_fast_subtraction
+Example types_number_all_computes_rational_fast_subtraction
   : Rational.Fast.numerator
       (types_number_all_rational_fast_half - types_number_all_rational_fast_third)%q_fast
     = Bin.Signed.Positive 1%nat_fast_decimal
@@ -1943,7 +1943,7 @@ Definition types_number_all_computes_rational_fast_subtraction
       = 6%nat_fast_decimal
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_rational_fast_multiplication
+Example types_number_all_computes_rational_fast_multiplication
   : Rational.Fast.numerator
       (Rational.Fast.make (Bin.Signed.Positive 2%nat_fast_decimal) 3%nat_fast_decimal
         * Rational.Fast.make (Bin.Signed.Positive 3%nat_fast_decimal) 4%nat_fast_decimal)%q_fast
@@ -1954,14 +1954,14 @@ Definition types_number_all_computes_rational_fast_multiplication
       = 2%nat_fast_decimal
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_rational_fast_negation
+Example types_number_all_computes_rational_fast_negation
   : Rational.Fast.numerator (- types_number_all_rational_fast_half)%q_fast
     = Bin.Signed.Negative 1%nat_fast_decimal
     /\ Rational.Fast.denominator (- types_number_all_rational_fast_half)%q_fast
       = 2%nat_fast_decimal
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_computes_rational_fast_inverse
+Example types_number_all_computes_rational_fast_inverse
   : Option.map Rational.Fast.numerator
       (Rational.Fast.inverse
         (Rational.Fast.make (Bin.Signed.Negative 2%nat_fast_decimal) 3%nat_fast_decimal))
@@ -1973,7 +1973,7 @@ Definition types_number_all_computes_rational_fast_inverse
     /\ Rational.Fast.inverse Rational.Fast.Zero = None
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_computes_rational_fast_comparison
+Example types_number_all_computes_rational_fast_comparison
   : Rational.Fast.compare types_number_all_rational_fast_third types_number_all_rational_fast_half
     = Comparison.Less
     /\ Rational.Fast.compare
@@ -1990,131 +1990,131 @@ Definition types_number_all_computes_rational_fast_comparison
        (conjoin (Identity.reflexivity _),
          (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
-Definition types_number_all_delivers_rational_fast_conversion_negation
+Example types_number_all_delivers_rational_fast_conversion_negation
   : forall (x : Rational.Fast),
       Rational.Fast.convert.into.rational (- x)%q_fast
       = Rational.negate (Rational.Fast.convert.into.rational x)
   := Rational.Fast.conversion.negation.
 
-Definition types_number_all_delivers_rational_fast_conversion_addition
+Example types_number_all_delivers_rational_fast_conversion_addition
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.convert.into.rational (x + y)%q_fast
       = Rational.add (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
   := Rational.Fast.conversion.addition.
 
-Definition types_number_all_delivers_rational_fast_conversion_subtraction
+Example types_number_all_delivers_rational_fast_conversion_subtraction
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.convert.into.rational (x - y)%q_fast
       = Rational.sub (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
   := Rational.Fast.conversion.subtraction.
 
-Definition types_number_all_delivers_rational_fast_conversion_multiplication
+Example types_number_all_delivers_rational_fast_conversion_multiplication
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.convert.into.rational (x * y)%q_fast
       = Rational.mul (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
   := Rational.Fast.conversion.multiplication.
 
-Definition types_number_all_delivers_rational_fast_conversion_inverse
+Example types_number_all_delivers_rational_fast_conversion_inverse
   : forall (x : Rational.Fast),
       Option.map Rational.Fast.convert.into.rational (Rational.Fast.inverse x)
       = Rational.inverse (Rational.Fast.convert.into.rational x)
   := Rational.Fast.conversion.inverse.
 
-Definition types_number_all_delivers_rational_fast_conversion_comparison
+Example types_number_all_delivers_rational_fast_conversion_comparison
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.compare x y
       = Rational.compare
           (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
   := Rational.Fast.conversion.comparison.
 
-Definition types_number_all_delivers_rational_fast_conversion_comparison_equality
+Example types_number_all_delivers_rational_fast_conversion_comparison_equality
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.equal_to x y
       = Rational.equal_to
           (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
   := Rational.Fast.conversion.comparison.equality.
 
-Definition types_number_all_delivers_rational_fast_conversion_minimum
+Example types_number_all_delivers_rational_fast_conversion_minimum
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.convert.into.rational (Rational.Fast.min x y)
       = Rational.min (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
   := Rational.Fast.conversion.minimum.
 
-Definition types_number_all_delivers_rational_fast_conversion_maximum
+Example types_number_all_delivers_rational_fast_conversion_maximum
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.convert.into.rational (Rational.Fast.max x y)
       = Rational.max (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
   := Rational.Fast.conversion.maximum.
 
-Definition types_number_all_delivers_rational_fast_conversion_order
+Example types_number_all_delivers_rational_fast_conversion_order
   : forall (x : Rational.Fast) (y : Rational.Fast),
       (x < y)%q_fast
       <-> Rational.LessThan
             (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
   := Rational.Fast.conversion.order.
 
-Definition types_number_all_delivers_rational_fast_conversion_reflexive_order
+Example types_number_all_delivers_rational_fast_conversion_reflexive_order
   : forall (x : Rational.Fast) (y : Rational.Fast),
       (x <= y)%q_fast
       <-> Rational.LessThanOrEqualTo
             (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
   := Rational.Fast.conversion.reflexive.order.
 
-Definition types_number_all_delivers_rational_fast_addition_associativity
+Example types_number_all_delivers_rational_fast_addition_associativity
   : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
       ((x + y) + z = x + (y + z))%q_fast
   := Rational.Fast.addition.associativity.
 
-Definition types_number_all_delivers_rational_fast_addition_commutativity
+Example types_number_all_delivers_rational_fast_addition_commutativity
   : forall (x : Rational.Fast) (y : Rational.Fast), (x + y = y + x)%q_fast
   := Rational.Fast.addition.commutativity.
 
-Definition types_number_all_delivers_rational_fast_addition_identity
+Example types_number_all_delivers_rational_fast_addition_identity
   : forall (x : Rational.Fast),
       (Rational.Fast.Zero + x = x)%q_fast /\ (x + Rational.Fast.Zero = x)%q_fast
   := Rational.Fast.addition.identity.
 
-Definition types_number_all_delivers_rational_fast_addition_inverse
+Example types_number_all_delivers_rational_fast_addition_inverse
   : forall (x : Rational.Fast),
       ((- x) + x = Rational.Fast.Zero)%q_fast /\ (x + (- x) = Rational.Fast.Zero)%q_fast
   := Rational.Fast.addition.inverse.
 
-Definition types_number_all_delivers_rational_fast_multiplication_associativity
+Example types_number_all_delivers_rational_fast_multiplication_associativity
   : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
       ((x * y) * z = x * (y * z))%q_fast
   := Rational.Fast.multiplication.associativity.
 
-Definition types_number_all_delivers_rational_fast_multiplication_commutativity
+Example types_number_all_delivers_rational_fast_multiplication_commutativity
   : forall (x : Rational.Fast) (y : Rational.Fast), (x * y = y * x)%q_fast
   := Rational.Fast.multiplication.commutativity.
 
-Definition types_number_all_delivers_rational_fast_multiplication_identity
+Example types_number_all_delivers_rational_fast_multiplication_identity
   : forall (x : Rational.Fast),
       (Rational.Fast.One * x = x)%q_fast /\ (x * Rational.Fast.One = x)%q_fast
   := Rational.Fast.multiplication.identity.
 
-Definition types_number_all_delivers_rational_fast_multiplication_distributivity_over_addition
+Example types_number_all_delivers_rational_fast_multiplication_distributivity_over_addition
   : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
       (x * (y + z) = (x * y) + (x * z))%q_fast /\ ((y + z) * x = (y * x) + (z * x))%q_fast
   := Rational.Fast.multiplication.distributivity.over.addition.
 
-Definition types_number_all_delivers_rational_fast_order_strict_transitivity
+Example types_number_all_delivers_rational_fast_order_strict_transitivity
   : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
       (x < y)%q_fast -> (y < z)%q_fast -> (x < z)%q_fast
   := Rational.Fast.order.strict.transitivity.
 
-Definition types_number_all_delivers_rational_fast_comparison_specification
+Example types_number_all_delivers_rational_fast_comparison_specification
   : forall (x : Rational.Fast) (y : Rational.Fast),
       (Rational.Fast.compare x y = Comparison.Less <-> (x < y)%q_fast)
       /\ (Rational.Fast.compare x y = Comparison.Equal <-> x = y)
   := Rational.Fast.comparison.specification.
 
-Definition types_number_all_delivers_rational_fast_comparison_antisymmetry
+Example types_number_all_delivers_rational_fast_comparison_antisymmetry
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.compare x y = Comparison.transpose (Rational.Fast.compare y x)
   := Rational.Fast.comparison.antisymmetry.
 
-Definition types_number_all_computes_rational_fast_literal
+Example types_number_all_computes_rational_fast_literal
   : 1.5%q_fast
     = Rational.Fast.make (Bin.Signed.Positive 3%nat_fast_decimal) 2%nat_fast_decimal
     /\ (-0.25)%q_fast
@@ -2125,19 +2125,19 @@ Definition types_number_all_computes_rational_fast_literal
        (conjoin (Identity.reflexivity _),
          (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
-Definition types_number_all_computes_rational_fast_convert_from_scientific
+Example types_number_all_computes_rational_fast_convert_from_scientific
   : Rational.Fast.convert.from.scientific 1111%b (-1)%b = 1.5%q_fast
     /\ Rational.Fast.convert.from.scientific 101%b 10%b = 500%q_fast
     /\ Rational.Fast.convert.from.scientific 111%b 0%b = 7%q_fast
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_computes_rational_fast_literal_arithmetic
+Example types_number_all_computes_rational_fast_literal_arithmetic
   : (0.5 + 0.25)%q_fast = 0.75%q_fast
     /\ (0.1 * 0.1)%q_fast = 0.01%q_fast
     /\ (1 - 2.5)%q_fast = (-1.5)%q_fast
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_number_all_computes_rational_fast_convert_into_numeral
+Example types_number_all_computes_rational_fast_convert_into_numeral
   : Rational.Fast.convert.into.numeral 0.05%q_fast
     = Some
         (Literal.Fractional.DEC
@@ -2149,74 +2149,74 @@ Definition types_number_all_computes_rational_fast_convert_into_numeral
       = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_nat_exponentiation_order_extensivity
+Example types_number_all_delivers_nat_exponentiation_order_extensivity
   : forall (m : Nat) (n : Nat), (m <= m ^ n)%n
   := Nat.exponentiation.order.extensivity.
 
-Definition types_number_all_delivers_nat_fast_length
+Example types_number_all_delivers_nat_fast_length
   : Nat.Fast -> Nat.Fast
   := Nat.Fast.length.
 
-Definition types_number_all_computes_nat_fast_length
+Example types_number_all_computes_nat_fast_length
   : Nat.Fast.length 1%nat_fast = 1%nat_fast /\ Nat.Fast.length 1011%nat_fast = 100%nat_fast
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_nat_fast_length_boundedness
+Example types_number_all_delivers_nat_fast_length_boundedness
   : forall (b : Nat.Fast),
       (b < 10 ^ Nat.Fast.length b)%nat_fast /\ (10 ^ Nat.Fast.length b <= (b :: 0))%nat_fast
   := Nat.Fast.length.boundedness.
 
-Definition types_number_all_delivers_nat0_positive_order_positivity
+Example types_number_all_delivers_nat0_positive_order_positivity
   : forall (n : Nat), (0 < Nat0.Positive n)%n0
   := Nat0.positive.order.positivity.
 
-Definition types_number_all_delivers_nat0_multiplication_interchange
+Example types_number_all_delivers_nat0_multiplication_interchange
   : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0), ((a * b) * (c * d) = (a * c) * (b * d))%n0
   := Nat0.multiplication.interchange.
 
-Definition types_number_all_delivers_nat0_multiplication_left_commutativity
+Example types_number_all_delivers_nat0_multiplication_left_commutativity
   : forall (a : Nat0) (b : Nat0) (c : Nat0), (a * (b * c) = b * (a * c))%n0
   := Nat0.multiplication.left.commutativity.
 
-Definition types_number_all_delivers_nat0_multiplication_left_cancellation
+Example types_number_all_delivers_nat0_multiplication_left_cancellation
   : forall (k : Nat0) (m : Nat0) (n : Nat0), (0 < k)%n0 -> (k * m = k * n)%n0 -> m = n
   := Nat0.multiplication.left.cancellation.
 
-Definition types_number_all_delivers_nat0_multiplication_left_doubling
+Example types_number_all_delivers_nat0_multiplication_left_doubling
   : forall (n : Nat0), (2 * n = n + n)%n0
   := Nat0.multiplication.left.doubling.
 
-Definition types_number_all_delivers_nat0_multiplication_left_order_strict_cancellation
+Example types_number_all_delivers_nat0_multiplication_left_order_strict_cancellation
   : forall (k : Nat0) (m : Nat0) (n : Nat0), (k * m < k * n -> m < n)%n0
   := Nat0.multiplication.left.order.strict.cancellation.
 
-Definition types_number_all_delivers_nat0_multiplication_left_order_cancellation
+Example types_number_all_delivers_nat0_multiplication_left_order_cancellation
   : forall (k : Nat0) (m : Nat0) (n : Nat0), (0 < k -> k * m <= k * n -> m <= n)%n0
   := Nat0.multiplication.left.order.cancellation.
 
-Definition types_number_all_delivers_nat0_comparison_right_scaling
+Example types_number_all_delivers_nat0_comparison_right_scaling
   : forall (a : Nat0) (b : Nat0) (c : Nat),
       Nat0.compare (a * Nat0.Positive c)%n0 (b * Nat0.Positive c)%n0 = Nat0.compare a b
   := Nat0.comparison.right.scaling.
 
-Definition types_number_all_delivers_nat0_fast_root_square_step
+Example types_number_all_delivers_nat0_fast_root_square_step
   : Product Nat0.Fast Nat0.Fast -> Nat0.Fast -> Product Nat0.Fast Nat0.Fast
   := Nat0.Fast.root.square.step.
 
-Definition types_number_all_delivers_nat0_fast_root_square_nat_fast
+Example types_number_all_delivers_nat0_fast_root_square_nat_fast
   : Nat.Fast -> Product Nat0.Fast Nat0.Fast
   := Nat0.Fast.root.square.nat.fast.
 
-Definition types_number_all_delivers_nat0_fast_root_square
+Example types_number_all_delivers_nat0_fast_root_square
   : Nat0.Fast -> Product Nat0.Fast Nat0.Fast
   := Nat0.Fast.root.square.
 
-Definition types_number_all_computes_nat0_fast_root_square
+Example types_number_all_computes_nat0_fast_root_square
   : Nat0.Fast.root.square 0%nat0_fast = Product.introduction 0%nat0_fast 0%nat0_fast
     /\ Nat0.Fast.root.square 1010%nat0_fast = Product.introduction 11%nat0_fast 1%nat0_fast
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_nat0_fast_radication_square_step
+Example types_number_all_delivers_nat0_fast_radication_square_step
   : forall (q : Nat0.Fast) (rho : Nat0.Fast) (n : Nat0.Fast) (b : Nat0.Fast) (q' : Nat0.Fast)
       (rho' : Nat0.Fast),
       (q * q + rho = n)%nat0_fast
@@ -2226,67 +2226,67 @@ Definition types_number_all_delivers_nat0_fast_radication_square_step
       -> (q' * q' + rho' = 100 * n + b)%nat0_fast /\ (rho' <= q' + q')%nat0_fast
   := Nat0.Fast.radication.square.step.
 
-Definition types_number_all_delivers_nat0_fast_radication_square_nat_fast_specification
+Example types_number_all_delivers_nat0_fast_radication_square_nat_fast_specification
   : forall (n : Nat.Fast) (q : Nat0.Fast) (rho : Nat0.Fast),
       Nat0.Fast.root.square.nat.fast n = Product.introduction q rho
       -> (q * q + rho = n)%nat0_fast /\ (rho <= q + q)%nat0_fast
   := Nat0.Fast.radication.square.nat.fast.specification.
 
-Definition types_number_all_delivers_nat0_fast_radication_square_characterization
+Example types_number_all_delivers_nat0_fast_radication_square_characterization
   : forall (n : Nat0.Fast) (q : Nat0.Fast) (rho : Nat0.Fast) (u : Nat0.Fast),
       Nat0.Fast.root.square n = Product.introduction q rho -> (u * u <= n <-> u <= q)%nat0_fast
   := Nat0.Fast.radication.square.characterization.
 
-Definition types_number_all_delivers_integer_subtraction_anticommutativity
+Example types_number_all_delivers_integer_subtraction_anticommutativity
   : forall (x : Integer) (y : Integer), Integer.negate (x - y)%z = (y - x)%z
   := Integer.subtraction.anticommutativity.
 
-Definition types_number_all_delivers_integer_order_subtraction_nonnegativity
+Example types_number_all_delivers_integer_order_subtraction_nonnegativity
   : forall (x : Integer) (y : Integer), (x <= y <-> 0 <= y - x)%z
   := Integer.order.subtraction.nonnegativity.
 
-Definition types_number_all_delivers_integer_comparison_right_translation
+Example types_number_all_delivers_integer_comparison_right_translation
   : forall (x : Integer) (y : Integer) (z : Integer),
       Integer.compare (x + z)%z (y + z)%z = Integer.compare x y
   := Integer.comparison.right.translation.
 
-Definition types_number_all_delivers_rational_abs
+Example types_number_all_delivers_rational_abs
   : Rational -> Rational
   := Rational.abs.
 
-Definition types_number_all_computes_rational_abs
+Example types_number_all_computes_rational_abs
   : Rational.numerator (Rational.abs (Rational.make (-3)%z 4%n)) = 3%z
     /\ Rational.numerator (Rational.abs (Rational.make 3%z 4%n)) = 3%z
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_number_all_delivers_rational_subtraction_anticommutativity
+Example types_number_all_delivers_rational_subtraction_anticommutativity
   : forall (a : Rational) (b : Rational), Rational.negate (b - a)%q = (a - b)%q
   := Rational.subtraction.anticommutativity.
 
-Definition types_number_all_delivers_rational_order_negation_strict_reversal
+Example types_number_all_delivers_rational_order_negation_strict_reversal
   : forall (x : Rational) (y : Rational), (x < y -> - y < - x)%q
   := Rational.order.negation.strict.reversal.
 
-Definition types_number_all_delivers_rational_order_subtraction_left_monotonicity
+Example types_number_all_delivers_rational_order_subtraction_left_monotonicity
   : forall (x : Rational) (y : Rational) (z : Rational), (x < y -> x - z < y - z)%q
   := Rational.order.subtraction.left.monotonicity.
 
-Definition types_number_all_delivers_rational_order_subtraction_right_antitonicity
+Example types_number_all_delivers_rational_order_subtraction_right_antitonicity
   : forall (x : Rational) (y : Rational) (z : Rational), (x < y -> z - y < z - x)%q
   := Rational.order.subtraction.right.antitonicity.
 
-Definition types_number_all_delivers_rational_order_subtraction_positivity
+Example types_number_all_delivers_rational_order_subtraction_positivity
   : forall (a : Rational) (b : Rational), (a < b <-> Rational.Zero < b - a)%q
   := Rational.order.subtraction.positivity.
 
-Definition types_number_all_delivers_rational_magnitude_identity
+Example types_number_all_delivers_rational_magnitude_identity
   : forall (c : Rational), (Rational.Zero <= c)%q -> Rational.abs c = c
   := Rational.magnitude.identity.
 
-Definition types_number_all_delivers_rational_magnitude_nonnegativity
+Example types_number_all_delivers_rational_magnitude_nonnegativity
   : forall (w : Rational), (Rational.Zero <= Rational.abs w)%q
   := Rational.magnitude.nonnegativity.
 
-Definition types_number_all_delivers_rational_negation_magnitude
+Example types_number_all_delivers_rational_negation_magnitude
   : forall (w : Rational), Rational.abs (Rational.negate w) = Rational.abs w
   := Rational.negation.magnitude.

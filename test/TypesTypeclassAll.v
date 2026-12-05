@@ -7,73 +7,73 @@
  *)
 From Principia Require Import Types.Typeclass.All.
 
-Definition types_typeclass_all_delivers_container_classes
+Example types_typeclass_all_delivers_container_classes
   : forall (F : Type -> Type) (C : Type) (A : Type),
       Functor F -> Monad F -> Container C A -> Sized C -> Verum
   := fun (F : Type -> Type) (C : Type) (A : Type) (_ : Functor F) (_ : Monad F)
        (_ : Container C A) (_ : Sized C) . I.
 
-Definition types_typeclass_all_delivers_order_classes
+Example types_typeclass_all_delivers_order_classes
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered compare lt -> Comparable A -> Verum
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
        (_ : Ordered compare lt) (_ : Comparable A) . I.
 
-Definition types_typeclass_all_delivers_comparison_reflection
+Example types_typeclass_all_delivers_comparison_reflection
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered compare lt) (m : A) (n : A),
       Ordered.equal_to compare m n = true <-> m = n
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
        (C : Ordered compare lt) . Ordered.comparison.equality.reflection.
 
-Definition types_typeclass_all_computes_nat0_equal_to
+Example types_typeclass_all_computes_nat0_equal_to
   : Ordered.equal_to Nat0.compare Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
-Definition types_typeclass_all_delivers_bool_comparable
+Example types_typeclass_all_delivers_bool_comparable
   : Bool
   := Comparable.equal_to true false.
 
-Definition types_typeclass_all_delivers_container_membership_notation
+Example types_typeclass_all_delivers_container_membership_notation
   : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),
       (c contains_member a)%container <-> (a belongs_to c)%container
   := fun (C : Type) (A : Type) (T : Container C A) (a : A) (c : C) .
       Biconditional.reflexivity (Container.Contains a c).
 
-Definition types_typeclass_all_delivers_container_non_membership_notation
+Example types_typeclass_all_delivers_container_non_membership_notation
   : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),
       (c does_not_contain_member a)%container <-> (a does_not_belong_to c)%container
   := fun (C : Type) (A : Type) (T : Container C A) (a : A) (c : C) .
       Biconditional.reflexivity (~ (Container.Contains a c)).
 
-Definition types_typeclass_all_delivers_sized_test_empty
+Example types_typeclass_all_delivers_sized_test_empty
   : forall (C : Type) (S : Sized C), C -> Bool
   := fun (C : Type) (S : Sized C) . @Sized.test.empty C S.
 
-Definition types_typeclass_all_delivers_sized_test_not_empty
+Example types_typeclass_all_delivers_sized_test_not_empty
   : forall (C : Type) (S : Sized C), C -> Bool
   := fun (C : Type) (S : Sized C) . @Sized.test.not.empty C S.
 
-Definition types_typeclass_all_delivers_sized_emptiness_reflection
+Example types_typeclass_all_delivers_sized_emptiness_reflection
   : forall (C : Type) (S : Sized C) (x : C),
       Assert (Sized.test.empty x) <-> Sized.cardinality x = Nat0.Fast.Zero
   := fun (C : Type) (S : Sized C) . @Sized.emptiness.reflection C S.
 
-Definition types_typeclass_all_delivers_sized_inhabitation_reflection
+Example types_typeclass_all_delivers_sized_inhabitation_reflection
   : forall (C : Type) (S : Sized C) (x : C),
       Assert (Sized.test.not.empty x) <-> ~ (Sized.cardinality x = Nat0.Fast.Zero)
   := fun (C : Type) (S : Sized C) . @Sized.inhabitation.reflection C S.
 
-Definition types_typeclass_all_delivers_iterator_classes
+Example types_typeclass_all_delivers_iterator_classes
   : forall (S : Type) (C : Type) (A : Type), Iterator S A -> Iterable C A -> Verum
   := fun (S : Type) (C : Type) (A : Type) (_ : Iterator S A) (_ : Iterable C A) . I.
 
-Definition types_typeclass_all_delivers_iterable_iterator
+Example types_typeclass_all_delivers_iterable_iterator
   : forall (C : Type) (A : Type) (T : Iterable C A) (c : C),
       Option (A * @Iterable.State C A T)
   := fun (C : Type) (A : Type) (T : Iterable C A) (c : C) . Iterator.next (Iterable.seed c).
 
-Definition types_typeclass_all_countdown_next
+Example types_typeclass_all_countdown_next
   : Nat0 -> Option (Nat0 * Nat0)
   := fun (n : Nat0) .
       match n with
@@ -140,24 +140,24 @@ Proof.
               end |}.
 Defined.
 
-Definition types_typeclass_all_countdown
+Example types_typeclass_all_countdown
   : Iterator Nat0 Nat0
   := {| Iterator.next := types_typeclass_all_countdown_next;
         Iterator.wf := types_typeclass_all_countdown_wf |}.
 
-Definition types_typeclass_all_delivers_iterator_fold_step
+Example types_typeclass_all_delivers_iterator_fold_step
   : forall (S : Type) (A : Type) (I : Iterator S A) (P : Type),
       P -> (A -> P -> P) -> forall (s : S),
       (forall (s' : S), (forsome (a : A), Iterator.next s = Some (a, s')%prod) -> P) -> P
   := @Iterator.fold.step.
 
-Definition types_typeclass_all_computes_iterator_fold
+Example types_typeclass_all_computes_iterator_fold
   : Iterator.fold (I := types_typeclass_all_countdown)
       (fun (acc : Nat0) (a : Nat0) . Nat0.add (Nat0.mul acc 10%n0) a) 0%n0 3%n0
     = 321%n0
   := Identity.reflexivity _.
 
-Definition types_typeclass_all_computes_iterator_fold_with_fuel
+Example types_typeclass_all_computes_iterator_fold_with_fuel
   : Iterator.fold.with'.fuel (I := types_typeclass_all_countdown) 4%nat_fast_decimal
       Nat0.add 0%n0 3%n0
     = (6%n0, None)%prod
@@ -166,7 +166,7 @@ Definition types_typeclass_all_computes_iterator_fold_with_fuel
       = (5%n0, Some 1%n0)%prod
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_typeclass_all_delivers_iterator_unfolding
+Example types_typeclass_all_delivers_iterator_unfolding
   : forall (S : Type) (A : Type) (I : Iterator S A) (P : Type)
       (base : P) (combine : A -> P -> P) (s : S),
       WF.recursion (W := Iterator.wf) (Iterator.fold.step base combine) s
@@ -177,18 +177,18 @@ Definition types_typeclass_all_delivers_iterator_unfolding
         end
   := @Iterator.unfolding.
 
-Definition types_typeclass_all_delivers_iterator_folding_exhaustion
+Example types_typeclass_all_delivers_iterator_folding_exhaustion
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type) (f : B -> A -> B) (z : B) (s : S),
       Iterator.next s = None -> Iterator.fold f z s = z
   := @Iterator.folding.exhaustion.
 
-Definition types_typeclass_all_delivers_iterator_folding_recurrence
+Example types_typeclass_all_delivers_iterator_folding_recurrence
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
       Iterator.next s = Some (a, s')%prod -> Iterator.fold f z s = Iterator.fold f (f z a) s'
   := @Iterator.folding.recurrence.
 
-Definition types_typeclass_all_delivers_iterator_folding_fuel_resumption
+Example types_typeclass_all_delivers_iterator_folding_fuel_resumption
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       Iterator.fold f z s
