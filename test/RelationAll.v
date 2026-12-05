@@ -409,3 +409,98 @@ Example relation_all_delivers_lattice_complete_knaster_tarski
       conjoin
         (Lattice.Complete.Knaster.Tarski.minimum f monotone),
         (Lattice.Complete.Knaster.Tarski.maximum f monotone).
+
+Example relation_all_delivers_euclid_below
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A) (d : A),
+      (a [= b)%lattice -> b = c -> (c [= d)%lattice -> (a [= d)%lattice.
+Proof.
+  intros A le meet join L a b c d h e k.
+  euclid &a
+    [= &b   per &h
+    =  &c   per &e
+    [= &d   per &k.
+Qed.
+
+Example relation_all_delivers_euclid_below_by_laws
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A),
+      (meet (meet a b) c [= a)%lattice.
+Proof.
+  intros A le meet join L a b c.
+  euclid &meet (&meet &a &b) &c
+    [= &meet &a &b   per Lattice.meeting.left.intensivity (&meet &a &b) &c
+    [= &a            per Lattice.meeting.left.intensivity &a &b.
+Qed.
+
+Example relation_all_delivers_euclid_strictly_below
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A),
+      a = b -> (b [[ c)%lattice -> (a [[ c)%lattice.
+Proof.
+  intros A le meet join L a b c e h.
+  euclid &a
+    =  &b   per &e
+    [[ &c   per &h
+    |- s.
+  ipso &s.
+Qed.
+
+Example relation_all_delivers_euclid_strictly_below_chain
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A),
+      (a [[ b)%lattice -> (b [[ c)%lattice -> (a [[ c)%lattice.
+Proof.
+  intros A le meet join L a b c s t.
+  euclid &a
+    [[ &b   per &s
+    [[ &c   per &t.
+Qed.
+
+Example relation_all_delivers_euclid_strictly_below_with_below
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A) (d : A),
+      (a [= b)%lattice -> (b [[ c)%lattice -> (c [= d)%lattice -> (a [[ d)%lattice.
+Proof.
+  intros A le meet join L a b c d u s w.
+  euclid &a
+    [= &b   per &u
+    [[ &c   per &s
+    [= &d   per &w.
+Qed.
+
+Example relation_all_delivers_euclid_lattice_refusing
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A),
+      (a [[ b)%lattice -> (b [= c)%lattice -> (b [= c)%lattice.
+Proof.
+  intros A le meet join L a b c s w.
+  Fail euclid &a
+    [= &b   per &s
+    |- h.
+  Fail euclid &a
+    [[ &b   per &w
+    |- h.
+  Fail euclid &a
+    < &b   per &s
+    |- h.
+  Fail euclid &b
+    <= &c   per &w
+    |- h.
+  euclid &b
+    [= &c   per &w.
+Qed.
+
+Example relation_all_delivers_lattice_order_strict_laws
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A),
+      ((a [[ b)%lattice -> (b [[ c)%lattice -> (a [[ c)%lattice)
+      /\ ((a [= b)%lattice -> (b [[ c)%lattice -> (a [[ c)%lattice)
+      /\ ((a [[ b)%lattice -> (b [= c)%lattice -> (a [[ c)%lattice)
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A) .
+      conjoin
+        (Lattice.order.strict.transitivity a b c),
+        (conjoin
+          Lattice.order.strict.left.absorption,
+          Lattice.order.strict.right.absorption).

@@ -2103,6 +2103,95 @@ Proof.
     <= &c   per &le.
 Qed.
 
+Example core_tactic_all_delivers_euclid_conditional
+  : forall (A : Prop) (B : Prop) (C : Prop) (D : Prop),
+      (A -> B) -> (B -> C) -> (C -> D) -> A -> D.
+Proof.
+  intros A B C D f g h.
+  euclid &A
+    -> &B   per &f
+    -> &C   per &g
+    -> &D   per &h.
+Qed.
+
+Example core_tactic_all_delivers_euclid_biconditional
+  : forall (A : Prop) (B : Prop) (C : Prop), (A <-> B) -> (B <-> C) -> (A <-> C).
+Proof.
+  intros A B C f g.
+  euclid &A
+    <-> &B   per &f
+    <-> &C   per &g.
+Qed.
+
+Example core_tactic_all_delivers_euclid_conditional_with_biconditional
+  : forall (A : Prop) (B : Prop) (C : Prop) (D : Prop),
+      (A <-> B) -> (B -> C) -> (C <-> D) -> A -> D.
+Proof.
+  intros A B C D f g h.
+  euclid &A
+    <-> &B   per &f
+    ->  &C   per &g
+    <-> &D   per &h.
+Qed.
+
+Example core_tactic_all_delivers_euclid_biconditional_weakened
+  : forall (A : Prop) (B : Prop) (C : Prop), (A <-> B) -> (B <-> C) -> A -> C.
+Proof.
+  intros A B C f g.
+  euclid &A
+    <-> &B   per &f
+    <-> &C   per &g.
+Qed.
+
+Example core_tactic_all_delivers_euclid_conditional_of_relations
+  : forall (m : Nat0) (n : Nat0),
+      (m = n -> (m <= n)%n0) -> ((m <= n)%n0 -> n = n) -> m = n -> n = n.
+Proof.
+  intros m n f g.
+  euclid &m = &n
+    -> (&m <= &n)%n0   per &f
+    -> (&n = &n)       per &g
+    |- h.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_euclid_conditional_as_a_term
+  : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
+Proof.
+  intros A B C f g.
+  let proof h : &A -> &C := euclid &A
+    -> &B   per &f
+    -> &C   per &g.
+  ipso (euclid &A
+    -> &B   per &f
+    -> &C   per &g).
+Qed.
+
+Example core_tactic_all_delivers_euclid_conditional_refusing
+  : forall (A : Prop) (B : Prop) (C : Prop) (m : Nat0) (n : Nat0),
+      (A -> B) -> (B <-> C) -> (m < n)%n0 -> A -> C.
+Proof.
+  intros A B C m n f g lt.
+  Fail euclid &A
+    -> &B   per &g.
+  Fail euclid &A
+    <-> &B   per &f.
+  Fail euclid &A
+    -> &B   per &f, &g.
+  Fail euclid &A
+    ->  &B   per &f
+    <-> &C   per &g
+    ->  &A   per &f.
+  Fail euclid &m
+    -> &n   per &lt.
+  Fail euclid &B
+    < &C   per &g
+    |- h.
+  euclid &A
+    ->  &B   per &f
+    <-> &C   per &g.
+Qed.
+
 Module strict.
 
 Ltac2 Set Local.checking := Strict.
