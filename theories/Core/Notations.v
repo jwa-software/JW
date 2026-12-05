@@ -405,6 +405,14 @@ Reserved Notation "'euclid' c"
   (at level 10, c at level 70).
 Reserved Notation "x = y 'per' t"
   (at level 70, no associativity, t custom euclid_tail at level 100).
+Reserved Notation "x < y 'per' t"
+  (at level 70, no associativity, t custom euclid_tail at level 100).
+Reserved Notation "x <= y 'per' t"
+  (at level 70, no associativity, t custom euclid_tail at level 100).
+Reserved Notation "x > y 'per' t"
+  (at level 70, no associativity, t custom euclid_tail at level 100).
+Reserved Notation "x >= y 'per' t"
+  (at level 70, no associativity, t custom euclid_tail at level 100).
 
 (* [x binder] is what lets [x] be written with or without its type, and the
   [..] is what lets one [forsome] carry several of them. *)

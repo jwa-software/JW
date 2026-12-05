@@ -13,21 +13,28 @@ From Ltac2 Require Array Bool Constr Control Int List Message Std.
 Local Unset Elimination Schemes.
 
 (* Things equal to the same thing are equal to one another: a chain of
- * equations, each step written with the formula it reaches and its reason.
+ * relations, each step written with the formula it reaches and its reason.
  *
  *   euclid <a>
  *     = <b>   per <reasons>
- *     = <c>   per <reasons>          closes the goal <a> = <c>
+ *     < <c>   per <reasons>          closes the goal <a> < <c>
  *
  *   euclid <a>
  *     = <b>   per <reasons>
- *     = <c>   per <reasons>
- *     |- <p>                         adds <a> = <c> to the context as <p>
+ *     < <c>   per <reasons>
+ *     |- <p>                         adds <a> < <c> to the context as <p>
  *
- * Inside a term it is a term, the proof of <a> = <c>:
+ * Inside a term it is a term, the proof of what the chain states:
  * [let proof h : a = c := euclid a = b per j = c per k], [ipso (euclid ...)].
  *
- * <reasons> is one reason, or several separated by commas and used in turn:
+ * A step opens with [=], [<], [<=], [>] or [>=]. A chain goes one way: [<]
+ * and [<=] stand together, and so do [>] and [>=]; [=] stands with either.
+ * It states [=] when every step does, the strict order when one step does,
+ * and the order with equality otherwise. A chain that states [a < c] also
+ * closes the goal [a <= c].
+ *
+ * <reasons> of a step with [=] is one reason, or several separated by commas
+ * and used in turn:
  *
  *   <j>             the equation <j> proves, its left side replaced by its
  *                   right side in the formula before
@@ -35,30 +42,37 @@ Local Unset Elimination Schemes.
  *   definitionem    the two formulas are the same by computation; it stands
  *                   alone
  *
- * A step holds when the formula before it, rewritten by its reasons, is the
- * formula written: the two are compared as written, nothing reduced. A
+ * Such a step holds when the formula before it, rewritten by its reasons, is
+ * the formula written: the two are compared as written, nothing reduced. A
  * single <j> that proves the step itself, up to computation, holds as well.
+ * A step with an order takes that one form only: its reason is the proof of
+ * the step.
  *
  * No parentheses are needed: a formula ends at [per], a reason at the next
- * [=], [,] or [|-]. A formula that holds a relation or a connective of its
- * own takes them.
+ * relation, [,] or [|-]. A formula that holds a relation or a connective of
+ * its own takes them.
  *
- * Refused: a reason that is no equation, or whose side does not occur; a
- * step its reasons do not give; a formula that is the one before it; a <p>
- * already in the context; a chain whose two ends are not the goal's.
+ * Refused: a reason that does not give its step; a formula that is the one
+ * before it; a step that turns the chain around; two orders that do not
+ * join, the order being read off each reason; a <p> already in the context;
+ * a chain that does not state the goal.
  *
  * Nothing anywhere may be named [euclid], [per] or [definitionem].
  *)
 
-Module Euclid. (* Euclid *)
+Module EUCLID. (* EUCLID *)
 
 (* The relation a step opens with. *)
-(* Euclid.Relation *)
+(* EUCLID.Relation *)
 Inductive Relation : Type :=
-  | Equal : Relation.
+  | Equal        : Relation
+  | Less         : Relation
+  | LessEqual    : Relation
+  | Greater      : Relation
+  | GreaterEqual : Relation.
 
 (* One reason of a step, as it was written. *)
-(* Euclid.Reason *)
+(* EUCLID.Reason *)
 Inductive Reason : Type :=
   | forward    : forall {P : Prop} (_ : P), Reason
   | backward   : forall {P : Prop} (_ : P), Reason
@@ -67,7 +81,7 @@ Inductive Reason : Type :=
 (* What follows a [per]: the reasons of the step it closes, then the steps
  * after it, each with its relation and its formula.
  *)
-(* Euclid.Tail *)
+(* EUCLID.Tail *)
 Inductive Tail (A : Type) : Type :=
   | last : forall (_ : Reason), Tail A
   | more : forall (_ : Reason) (_ : Tail A), Tail A
@@ -80,38 +94,76 @@ Arguments step {A} _ _ _ _.
 (* A chain as it was written, before any proof: the first formula, the
  * first step, and the rest. Every formula has the one type [A].
  *)
-(* Euclid.Chain *)
+(* EUCLID.Chain *)
 Inductive Chain : Type :=
   | start : forall {A : Type} (_ : A) (_ : Relation) (_ : A) (_ : Tail A), Chain.
 
-End Euclid. (* Euclid *)
+End EUCLID. (* EUCLID *)
 
-Notation "j" := (Euclid.forward j)
+Notation "j" := (EUCLID.forward j)
   (in custom euclid_reason at level 69, j constr at level 69, only parsing).
-Notation "<- j" := (Euclid.backward j)
+Notation "<- j" := (EUCLID.backward j)
   (in custom euclid_reason at level 69, j constr at level 69, only parsing).
 (* At the level of the two above, so that the word is read before a term is
  * tried.
  *)
 #[warnings="-closed-notation-not-level-0"]
-Notation "'definitionem'" := Euclid.definition
+Notation "'definitionem'" := EUCLID.definition
   (in custom euclid_reason at level 69, only parsing).
 
-Notation "r" := (Euclid.last r)
+Notation "r" := (EUCLID.last r)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69, only parsing).
-Notation "r , t" := (Euclid.more r t)
+Notation "r , t" := (EUCLID.more r t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
    t custom euclid_tail at level 100, only parsing).
-Notation "r = b 'per' t" := (Euclid.step r Euclid.Equal b t)
+Notation "r = b 'per' t" := (EUCLID.step r EUCLID.Equal b t)
+  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
+   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+Notation "r < b 'per' t" := (EUCLID.step r EUCLID.Less b t)
+  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
+   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+Notation "r <= b 'per' t" := (EUCLID.step r EUCLID.LessEqual b t)
+  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
+   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+Notation "r > b 'per' t" := (EUCLID.step r EUCLID.Greater b t)
+  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
+   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+Notation "r >= b 'per' t" := (EUCLID.step r EUCLID.GreaterEqual b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
    b constr at level 69, t custom euclid_tail at level 100, only parsing).
 
-Notation "x = y 'per' t" := (Euclid.start x Euclid.Equal y t)
+Notation "x = y 'per' t" := (EUCLID.start x EUCLID.Equal y t)
   (only parsing).
+Notation "x < y 'per' t" := (EUCLID.start x EUCLID.Less y t)
+  (only parsing).
+Notation "x <= y 'per' t" := (EUCLID.start x EUCLID.LessEqual y t)
+  (only parsing).
+Notation "x > y 'per' t" := (EUCLID.start x EUCLID.Greater y t)
+  (only parsing).
+Notation "x >= y 'per' t" := (EUCLID.start x EUCLID.GreaterEqual y t)
+  (only parsing).
+
+(* The laws that join two steps of an order: the reflexive closure, the
+ * transitivity of a relation and of its closure, the two laws by which a
+ * strict step absorbs one with equality, and the law that weakens a strict
+ * statement.
+ *)
+Ltac2 Type order_laws := {
+  closure : constr;
+  transitivity : constr;
+  closed_transitivity : constr;
+  left_absorption : constr;
+  right_absorption : constr;
+  inclusion : constr }.
+
+(* Set by the file that proves them; until then a step with an order is
+ * refused.
+ *)
+Ltac2 mutable orders : unit -> order_laws option := fun () => None.
 
 Ltac2 says (s : string) : message := Message.of_string s.
 
-Ltac2 Type relation := [ Equal ].
+Ltac2 Type relation := [ Equal | Less | LessEqual | Greater | GreaterEqual ].
 
 Ltac2 Type reason := [ Forward (constr) | Backward (constr) | Computation ].
 
@@ -126,13 +178,18 @@ Ltac2 taken_apart (c : constr) : constr * constr array :=
   end.
 
 Ltac2 read_relation (c : constr) : relation :=
-  if Constr.equal c constr:(Euclid.Equal) then Equal else malformed c.
+  if Constr.equal c constr:(EUCLID.Equal) then Equal
+  else if Constr.equal c constr:(EUCLID.Less) then Less
+  else if Constr.equal c constr:(EUCLID.LessEqual) then LessEqual
+  else if Constr.equal c constr:(EUCLID.Greater) then Greater
+  else if Constr.equal c constr:(EUCLID.GreaterEqual) then GreaterEqual
+  else malformed c.
 
 Ltac2 read_reason (c : constr) : reason :=
   let (head, arguments) := taken_apart c in
-  if Constr.equal head constr:(@Euclid.forward) then Forward (Array.get arguments 1)
-  else if Constr.equal head constr:(@Euclid.backward) then Backward (Array.get arguments 1)
-  else if Constr.equal head constr:(Euclid.definition) then Computation
+  if Constr.equal head constr:(@EUCLID.forward) then Forward (Array.get arguments 1)
+  else if Constr.equal head constr:(@EUCLID.backward) then Backward (Array.get arguments 1)
+  else if Constr.equal head constr:(EUCLID.definition) then Computation
   else malformed c.
 
 (* The reasons of the step being read, then the steps after it, each with
@@ -140,13 +197,13 @@ Ltac2 read_reason (c : constr) : reason :=
  *)
 Ltac2 rec read_tail (t : constr) : reason list * (relation * constr * reason list) list :=
   let (head, arguments) := taken_apart t in
-  if Constr.equal head constr:(@Euclid.last)
+  if Constr.equal head constr:(@EUCLID.last)
   then ([read_reason (Array.get arguments 1)], [])
-  else if Constr.equal head constr:(@Euclid.more)
+  else if Constr.equal head constr:(@EUCLID.more)
   then
     let (reasons, steps) := read_tail (Array.get arguments 2) in
     (read_reason (Array.get arguments 1) :: reasons, steps)
-  else if Constr.equal head constr:(@Euclid.step)
+  else if Constr.equal head constr:(@EUCLID.step)
   then
     let (reasons, steps) := read_tail (Array.get arguments 4) in
     ([read_reason (Array.get arguments 1)],
@@ -156,7 +213,7 @@ Ltac2 rec read_tail (t : constr) : reason list * (relation * constr * reason lis
 (* The type of the formulas, the first formula, and the steps. *)
 Ltac2 read_chain (c : constr) : constr * constr * (relation * constr * reason list) list :=
   let (head, arguments) := taken_apart c in
-  if Constr.equal head constr:(@Euclid.start)
+  if Constr.equal head constr:(@EUCLID.start)
   then
     let (reasons, steps) := read_tail (Array.get arguments 4) in
     (Array.get arguments 0, Array.get arguments 1,
@@ -255,9 +312,11 @@ Ltac2 rec rewrite_all
       end
   end.
 
-(* [true] when <j> proves <statement>, up to computation. *)
+(* [true] when <j> proves <statement>, up to computation. [once_plus], so
+ * that a refusal further on is not taken for this reading having failed.
+ *)
 Ltac2 proves (j : constr) (statement : constr) : bool :=
-  Control.plus
+  Control.once_plus
     (fun () => let _ := constr:($j : $statement) in true)
     (fun _ => false).
 
@@ -300,56 +359,261 @@ Ltac2 equal_step
       end
   end.
 
-(* The statement the chain proves and its proof. *)
-Ltac2 derive (c : constr) : constr * constr :=
-  let (ty, first, steps) := read_chain c in
-  let rec go (index : int) (left : constr) (proof : constr option)
-             (steps : (relation * constr * reason list) list) : constr * constr :=
-    match steps with
-    | [] =>
-        match proof with
-        | Some p => (constr:(@Identity.T $ty $first $left), p)
-        | None => malformed c
-        end
-    | (Equal, right, reasons) :: rest =>
-        if Constr.equal left right
+(* What is known of two formulas [x] and [y], [x] the lower in an order: an
+ * equation; a proof of [S x y] for a strict order [S]; or a proof of [R x y]
+ * where [R] is the reflexive closure of [S].
+ *)
+Ltac2 Type link := [ Same (constr) | Strict (constr, constr) | Weak (constr, constr, constr) ].
+
+Ltac2 the_orders () : order_laws :=
+  match orders () with
+  | Some laws => laws
+  | None => Local.refuse [says "euclid: no order is defined here yet"]
+  end.
+
+(* The strict order of which <r> is the reflexive closure, if it is one. The
+ * unknown order is made inside the attempt, so that a failed attempt leaves
+ * no hole behind.
+ *)
+Ltac2 closure_base (ty : constr) (r : constr) : constr option :=
+  let closure := (the_orders ()).(closure) in
+  Control.once_plus
+    (fun () =>
+      let s := open_constr:(_ : forall (_ : $ty) (_ : $ty), Prop) in
+      Std.unify r open_constr:($closure $ty $s);
+      Some s)
+    (fun _ => None).
+
+(* The step from <low> up to <high> that the one reason proves. The order is
+ * read off the reason: what its type applies to two formulas.
+ *)
+Ltac2 order_step
+  (index : int) (ty : constr) (low : constr) (high : constr) (strict : bool)
+  (reasons : reason list) : link :=
+  let symbol := if strict then "<" else "<=" in
+  let j :=
+    match reasons with
+    | [Forward j] => j
+    | _ =>
+        Local.refuse [at_step index; says "a step with an order takes one reason, the proof of ";
+                      says "the step, and "; reasons_message reasons; says " is not one"]
+    end in
+  let t := Constr.type j in
+  let refuse (rest : message) :=
+    Local.refuse [at_step index; Message.of_constr j; says " proves "; Message.of_constr t; rest] in
+  match Constr.Unsafe.kind t with
+  | Constr.Unsafe.App head arguments =>
+      let n := Array.length arguments in
+      if Int.lt n 2
+      then refuse (says ", which is no order between two formulas")
+      else if Auxiliary.is_equality head
+      then refuse (says ", an equation; write the step with =")
+      else
+        let r :=
+          if Int.equal n 2
+          then head
+          else Constr.Unsafe.make (Constr.Unsafe.App head (Array.sub arguments 0 (Int.sub n 2))) in
+        let statement := constr:($r $low $high) in
+        if proves j statement
         then
-          Local.refuse [at_step index; says "the formula "; Message.of_constr right;
+          match closure_base ty r with
+          | Some s =>
+              if strict
+              then refuse (says ", an order with equality; write the step with <= or >=")
+              else Weak s r j
+          | None =>
+              if strict
+              then Strict r j
+              else refuse (says ", a strict order; write the step with < or >")
+          end
+        else
+          refuse
+            (Message.concat (says ", which is not ")
+              (Message.concat (Message.of_constr low)
+                (Message.concat (says (String.concat "" [" "; symbol; " "]))
+                  (Message.of_constr high))))
+  | _ => refuse (says ", which is no order between two formulas")
+  end.
+
+(* What is known of [x] and [z], from what is known of [x] and [y] and of
+ * [y] and [z].
+ *)
+Ltac2 join
+  (index : int) (ty : constr) (x : constr) (y : constr) (z : constr) (l1 : link) (l2 : link)
+  : link :=
+  let carried_down (r : constr) (e : constr) (p : constr) : constr :=
+    constr:(@Identity.Leibniz $ty $y $x (fun (w : $ty) . $r w $z)
+              (@Identity.symmetry $ty $x $y $e) $p) in
+  let carried_up (r : constr) (p : constr) (e : constr) : constr :=
+    constr:(@Identity.Leibniz $ty $y $z (fun (w : $ty) . $r $x w) $e $p) in
+  let by_law (build : order_laws -> constr) : constr :=
+    let laws := the_orders () in
+    Control.once_plus
+      (fun () => build laws)
+      (fun _ =>
+        Local.refuse [at_step index; says "the step does not join the ones before it: the ";
+                      says "two orders are not one, or the order has no Transitive instance"]) in
+  match l1 with
+  | Same e1 =>
+      match l2 with
+      | Same e2 => Same constr:(@Identity.transitivity $ty $x $y $z $e1 $e2)
+      | Strict s p => Strict s (carried_down s e1 p)
+      | Weak s r p => Weak s r (carried_down r e1 p)
+      end
+  | Strict s p =>
+      match l2 with
+      | Same e => Strict s (carried_up s p e)
+      | Strict _ q =>
+          Strict s (by_law (fun laws =>
+            let law := laws.(transitivity) in constr:($law $ty $s _ $x $y $z $p $q)))
+      | Weak _ _ q =>
+          Strict s (by_law (fun laws =>
+            let law := laws.(right_absorption) in constr:($law $ty $s _ $x $y $z $p $q)))
+      end
+  | Weak s r p =>
+      match l2 with
+      | Same e => Weak s r (carried_up r p e)
+      | Strict _ q =>
+          Strict s (by_law (fun laws =>
+            let law := laws.(left_absorption) in constr:($law $ty $s _ $x $y $z $p $q)))
+      | Weak _ _ q =>
+          Weak s r (by_law (fun laws =>
+            let law := laws.(closed_transitivity) in constr:($law $ty $s _ $x $y $z $p $q)))
+      end
+  end.
+
+Ltac2 Type direction := [ Undetermined | Ascending | Descending ].
+
+(* The statement the chain proves and its proof; with them, where the
+ * statement is a strict order, the weaker statement and its proof.
+ *)
+Ltac2 derive (c : constr) : constr * constr * (constr * constr) option :=
+  let (ty, first, steps) := read_chain c in
+  let turned (index : int) :=
+    Local.refuse [at_step index; says "the step turns the chain around; < and <= stand ";
+                  says "together, and so do > and >="] in
+  let rec go (index : int) (current : constr) (way : direction) (known : link option)
+             (steps : (relation * constr * reason list) list)
+    : constr * direction * link option :=
+    match steps with
+    | [] => (current, way, known)
+    | (symbol, next, reasons) :: rest =>
+        if Constr.equal current next
+        then
+          Local.refuse [at_step index; says "the formula "; Message.of_constr next;
                         says " is the one before it"]
         else
-          let p := equal_step index ty left right reasons in
-          let joined :=
-            match proof with
-            | Some q => constr:(@Identity.transitivity $ty $first $left $right $q $p)
-            | None => p
+          let upward (strict : bool) : direction * link option :=
+            match way with
+            | Descending => turned index
+            | _ =>
+                let l := order_step index ty current next strict reasons in
+                (Ascending,
+                  Some (match known with
+                        | Some k => join index ty first current next k l
+                        | None => l
+                        end))
             end in
-          go (Int.add index 1) right (Some joined) rest
+          let downward (strict : bool) : direction * link option :=
+            match way with
+            | Ascending => turned index
+            | _ =>
+                let l := order_step index ty next current strict reasons in
+                let below :=
+                  match known with
+                  | Some (Same e) =>
+                      match way with
+                      | Undetermined =>
+                          Some (Same constr:(@Identity.symmetry $ty $first $current $e))
+                      | _ => known
+                      end
+                  | _ => known
+                  end in
+                (Descending,
+                  Some (match below with
+                        | Some k => join index ty next current first l k
+                        | None => l
+                        end))
+            end in
+          let (way', known') :=
+            match symbol with
+            | Equal =>
+                let e := equal_step index ty current next reasons in
+                match way with
+                | Descending =>
+                    let back := Same constr:(@Identity.symmetry $ty $current $next $e) in
+                    (way,
+                      Some (match known with
+                            | Some k => join index ty next current first back k
+                            | None => back
+                            end))
+                | _ =>
+                    (way,
+                      Some (match known with
+                            | Some k => join index ty first current next k (Same e)
+                            | None => Same e
+                            end))
+                end
+            | Less => upward true
+            | LessEqual => upward false
+            | Greater => downward true
+            | GreaterEqual => downward false
+            end in
+          go (Int.add index 1) next way' known' rest
     end in
-  go 1 first None steps.
+  let (final, way, known) := go 1 first Undetermined None steps in
+  let (low, high) :=
+    match way with
+    | Descending => (final, first)
+    | _ => (first, final)
+    end in
+  match known with
+  | None => malformed c
+  | Some (Same e) => (constr:(@Identity.T $ty $first $final), e, None)
+  | Some (Strict s p) =>
+      let weaker :=
+        match orders () with
+        | Some laws =>
+            let closure := laws.(closure) in
+            let inclusion := laws.(inclusion) in
+            Some (constr:($closure $ty $s $low $high), constr:($inclusion $ty $s $low $high $p))
+        | None => None
+        end in
+      (constr:($s $low $high), p, weaker)
+  | Some (Weak _ r p) => (constr:($r $low $high), p, None)
+  end.
 
-(* The goal closed by the chain's proof. The proof goes in without a cast,
- * which [let proof h : T := euclid ...] would refuse at the top of its value.
+(* The goal closed by the chain's proof, or by the proof of the weaker
+ * statement. The proof goes in without a cast, which
+ * [let proof h : T := euclid ...] would refuse at the top of its value.
  *)
-Ltac2 close (statement : constr) (proof : constr) :=
+Ltac2 close (statement : constr) (proof : constr) (weaker : (constr * constr) option) :=
   let goal := Control.goal () in
-  Control.plus
-    (fun () => Control.refine (fun () => proof))
-    (fun _ =>
+  let fits (p : constr) : bool :=
+    Control.once_plus (fun () => Control.refine (fun () => p); true) (fun _ => false) in
+  if fits proof
+  then ()
+  else
+    let refuse () :=
       Local.refuse [says "euclid: the chain proves "; Message.of_constr statement;
-                    says ", but the goal is "; Message.of_constr goal]).
+                    says ", but the goal is "; Message.of_constr goal] in
+    match weaker with
+    | Some (_, p) => if fits p then () else refuse ()
+    | None => refuse ()
+    end.
 
 Ltac2 euclid_term (c : unit -> constr) :=
-  let (statement, proof) := derive (Local.checked "euclid" c) in
-  close statement proof.
+  let (statement, proof, weaker) := derive (Local.checked "euclid" c) in
+  close statement proof weaker.
 
 Ltac2 euclid_tactic (c : unit -> constr) (name : Std.intro_pattern option) :=
   Control.enter (fun () =>
-    let (statement, proof) := derive (Local.checked "euclid" c) in
+    let (statement, proof, weaker) := derive (Local.checked "euclid" c) in
     match name with
     | Some p =>
         Auxiliary.must_be_new "euclid" p;
         Std.specialize (constr:($proof : $statement), Std.NoBindings) (Some p)
-    | None => close statement proof
+    | None => close statement proof weaker
     end).
 
 (* [ltac2:] is what lets a term run the steps: it opens a goal, the tactic
