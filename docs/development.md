@@ -90,20 +90,20 @@ The library loads no prelude, and the compiled plugins it uses are Rocq's own:
 
 `test/` holds the theory `principia_test`. `make` builds it, and an opam installation leaves it out.
 
-**A test is a guard:** a definition whose type is a statement and whose body is the law that proves it, or a computation. The file compiles only while that law exists and states exactly that.
+**A test is a guard:** an `Example` whose type is a statement and whose body is the law that proves it, or a computation. The file compiles only while that law exists and states exactly that.
 
 ```
-Definition coding_all_delivers_bit
+Example coding_all_delivers_bit
   : forall (b : Bit), (b ^. b)%bit = 0%bit
   := Bit.sejunction.irreflexivity.
 
-Definition types_base_all_computes_kleene3_test_true_unknown
+Example types_base_all_computes_kleene3_test_true_unknown
   : Kleene3.test.true Kleene3.unknown = false
   := Identity.reflexivity _.
 ```
 
 - **Each file guards one umbrella.** `TypesAll.v` imports `Types.All` and nothing else, so it also shows that this one import brings every name its guards use.
-- **A guard is named after its file**, then `delivers` for a law or `computes` for a computation, then what it guards.
+- **A guard is named after its file**, then `delivers` for a law, `computes` for a computation or `refuses` for a term that must not compile, which stands after `Fail`, then what it guards.
 - **The laws of `=` are written in full** in a guard, as `Identity.reflexivity`. The short forms `refl` and `trans` come with the tactics, which an umbrella of types does not bring.
 - **The tactics have files of their own.** `TacticAll.v` and `CoreTacticAll.v` use the tactics in proofs, and `Fail` marks a step that a tactic has to refuse.
 
