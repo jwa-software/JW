@@ -1882,6 +1882,119 @@ Proof.
   quod idem est.
 Qed.
 
+Example core_tactic_all_delivers_euclid
+  : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = n + (m + l))%n.
+Proof.
+  intros l m n.
+  euclid ((&l + &m) + &n)%n
+    = ((&m + &l) + &n)%n   per Nat.addition.commutativity &l &m
+    = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n.
+Qed.
+
+Example core_tactic_all_delivers_euclid_turnstile
+  : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = n + (m + l))%n.
+Proof.
+  intros l m n.
+  euclid ((&l + &m) + &n)%n
+    = ((&m + &l) + &n)%n   per Nat.addition.commutativity &l &m
+    = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n
+    |- e.
+  ipso &e.
+Qed.
+
+Example core_tactic_all_delivers_euclid_as_a_term
+  : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = n + (m + l))%n.
+Proof.
+  intros l m n.
+  let proof e : ((&l + &m) + &n = (&m + &l) + &n)%n := euclid ((&l + &m) + &n)%n
+    = ((&m + &l) + &n)%n   per Nat.addition.commutativity &l &m.
+  ipso (euclid ((&l + &m) + &n)%n
+    = ((&m + &l) + &n)%n   per &e
+    = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n).
+Qed.
+
+Example core_tactic_all_delivers_euclid_backward
+  : forall (l : Nat) (m : Nat) (n : Nat), (l + (m + n) = (l + m) + n)%n.
+Proof.
+  intros l m n.
+  euclid (&l + (&m + &n))%n
+    = ((&l + &m) + &n)%n   per <- Nat.addition.associativity &l &m &n.
+Qed.
+
+Example core_tactic_all_delivers_euclid_list
+  : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = n + (m + l))%n.
+Proof.
+  intros l m n.
+  euclid ((&l + &m) + &n)%n
+    = (&n + (&m + &l))%n   per Nat.addition.commutativity &l &m,
+                               Nat.addition.commutativity (&m + &l)%n &n.
+Qed.
+
+Example core_tactic_all_delivers_euclid_hypotheses
+  : forall (m : Nat) (n : Nat) (p : Nat), m = n -> p = n -> (m + m = p + p)%n.
+Proof.
+  intros m n p e f.
+  euclid (&m + &m)%n
+    = (&n + &n)%n   per &e
+    = (&p + &p)%n   per <- &f.
+Qed.
+
+Example core_tactic_all_delivers_euclid_step_as_written
+  : forall (f : Nat -> Nat) (m : Nat) (n : Nat),
+      (forall (k : Nat), f k = k) -> ((fun (k : Nat) . f k) m = m)%n.
+Proof.
+  intros f m n h.
+  euclid ((fun (k : Nat) . &f k) &m)
+    = &m   per &h &m.
+Qed.
+
+Example core_tactic_all_delivers_euclid_definitionem
+  : forall (n : Nat), (Nat.One + n = Nat.Successor n)%n.
+Proof.
+  intros n.
+  euclid (Nat.One + &n)%n
+    = Nat.Successor &n   per definitionem.
+Qed.
+
+Example core_tactic_all_delivers_euclid_that_computes
+  : (Nat.One + Nat.One = Nat.One + Nat.One)%n.
+Proof.
+  euclid (Nat.One + Nat.One)%n
+    = Nat.Successor Nat.One     per definitionem
+    = (Nat.One + Nat.One)%n     per definitionem.
+Defined.
+
+Example core_tactic_all_delivers_euclid_computed
+  : core_tactic_all_delivers_euclid_that_computes = Identity.reflexivity (Nat.Successor Nat.One)
+  := Identity.reflexivity _.
+
+Example core_tactic_all_delivers_euclid_refusing
+  : forall (m : Nat) (n : Nat), m = n -> (m + n = n + m)%n.
+Proof.
+  intros m n e.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.commutativity &n &m.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per &e, Nat.addition.commutativity &m &n.
+  Fail euclid (&m + &n)%n
+    = (&m + &n)%n   per Nat.addition.commutativity &m &n.
+  Fail euclid (&m + &n)%n
+    = (&n + &n)%n   per &e.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.commutativity &m &n
+    |- e.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.commutativity.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per definitionem, &e.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per definitionem.
+  Fail ipso (euclid (&m + &n)%n
+    = (&n + &n)%n   per &e).
+  euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.commutativity &m &n.
+Qed.
+
 Module strict.
 
 Ltac2 Set Local.checking := Strict.
@@ -1919,6 +2032,16 @@ Proof.
   Fail mutatis mutandis in e.
   mutatis mutandis in &e |- *.
   ipso (symm &e).
+Qed.
+
+Example core_tactic_all_delivers_strict_checking_of_euclid
+  : forall (m : Nat) (n : Nat), (m + n = n + m)%n.
+Proof.
+  intros m n.
+  Fail euclid (m + n)%n
+    = (n + m)%n   per Nat.addition.commutativity m n.
+  euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.commutativity &m &n.
 Qed.
 
 End strict.
