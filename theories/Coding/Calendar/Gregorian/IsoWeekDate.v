@@ -170,12 +170,13 @@ Proof.
     (january.decomposition &y),
     (Date.year.succession &y)
     in |- *.
-  leibniz
-    (Nat0.Fast.addition.associativity (Date.days.before.year &y) (Date.days.in'.year &y) 3),
-    (Nat0.Fast.addition.commutativity (Date.days.in'.year &y) 3),
-    <- (Nat0.Fast.addition.associativity (Date.days.before.year &y) 3 (Date.days.in'.year &y))
-    in |- *.
-  quod idem est.
+  euclid (Date.days.before.year &y + Date.days.in'.year &y) + 3
+    = Date.days.before.year &y + (Date.days.in'.year &y + 3)
+        per Nat0.Fast.addition.associativity (Date.days.before.year &y) (Date.days.in'.year &y) 3
+    = Date.days.before.year &y + (3 + Date.days.in'.year &y)
+        per Nat0.Fast.addition.commutativity (Date.days.in'.year &y) 3
+    = (Date.days.before.year &y + 3) + Date.days.in'.year &y
+        per Nat0.Fast.addition.associativity (Date.days.before.year &y) 3 (Date.days.in'.year &y).
 Qed.
 
 (* January 4 is three days after January 1, so its place in its week is that
@@ -201,12 +202,17 @@ Proof.
   }
   leibniz <- (Date.weekdays.specification (Date.day.number (year's.january.fourth &y))) in |- *.
   leibniz &steps in |- *.
-  leibniz
-    (Date.weekdays.succession (Date.days.before.year &y + 1 + 1)),
-    (Date.weekdays.succession (Date.days.before.year &y + 1)),
-    (Date.weekdays.succession (Date.days.before.year &y))
-    in |- *.
-  quod idem est.
+  euclid Weekday.convert.into.nat0.fast
+          (Date.weekday.of'.day.number (Date.days.before.year &y + 1 + 1 + 1))
+    = Weekday.convert.into.nat0.fast (Weekday.next
+          (Date.weekday.of'.day.number (Date.days.before.year &y + 1 + 1)))
+        per Date.weekdays.succession (Date.days.before.year &y + 1 + 1)
+    = Weekday.convert.into.nat0.fast (Weekday.next (Weekday.next
+          (Date.weekday.of'.day.number (Date.days.before.year &y + 1))))
+        per Date.weekdays.succession (Date.days.before.year &y + 1)
+    = Weekday.convert.into.nat0.fast (Weekday.next (Weekday.next (Weekday.next
+          (Date.weekday.of'.day.number (Date.days.before.year &y)))))
+        per Date.weekdays.succession (Date.days.before.year &y).
 Qed.
 
 End january. (* IsoWeekDate.january *)

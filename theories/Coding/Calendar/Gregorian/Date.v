@@ -1101,12 +1101,13 @@ Proof.
         (u + days.in'.quadricentennium) + v = (u + v) + days.in'.quadricentennium.
   {
     intros u v.
-    leibniz
-      (Nat0.Fast.addition.associativity &u days.in'.quadricentennium &v),
-      (Nat0.Fast.addition.commutativity days.in'.quadricentennium &v),
-      <- (Nat0.Fast.addition.associativity &u &v days.in'.quadricentennium)
-      in |- *.
-    quod idem est.
+    euclid (&u + days.in'.quadricentennium) + &v
+      = &u + (days.in'.quadricentennium + &v)
+          per Nat0.Fast.addition.associativity &u days.in'.quadricentennium &v
+      = &u + (&v + days.in'.quadricentennium)
+          per Nat0.Fast.addition.commutativity days.in'.quadricentennium &v
+      = (&u + &v) + days.in'.quadricentennium
+          per Nat0.Fast.addition.associativity &u &v days.in'.quadricentennium.
   }
   let a := days.in'.quadricentennium * (n /. 400) in |- *.
   let b := days.in'.century * ((n %. 400) /. 100) in |- *.
@@ -2378,12 +2379,14 @@ Proof.
           : ((((400 * q400) + (100 * c)) + (4 * q4)) + 3) + 1
             = (400 * q400) + ((100 * c) + ((4 * q4) + (3 + 1))).
         {
-          leibniz
-            (Nat0.Fast.addition.associativity (((400 * &q400) + (100 * &c)) + (4 * &q4)) 3 1),
-            (Nat0.Fast.addition.associativity ((400 * &q400) + (100 * &c)) (4 * &q4) (3 + 1)),
-            (Nat0.Fast.addition.associativity (400 * &q400) (100 * &c) ((4 * &q4) + (3 + 1)))
-            in |- *.
-          quod idem est.
+          euclid ((((400 * &q400) + (100 * &c)) + (4 * &q4)) + 3) + 1
+            = (((400 * &q400) + (100 * &c)) + (4 * &q4)) + (3 + 1)
+                per Nat0.Fast.addition.associativity
+                      (((400 * &q400) + (100 * &c)) + (4 * &q4)) 3 1
+            = ((400 * &q400) + (100 * &c)) + ((4 * &q4) + (3 + 1))
+                per Nat0.Fast.addition.associativity ((400 * &q400) + (100 * &c)) (4 * &q4) (3 + 1)
+            = (400 * &q400) + ((100 * &c) + ((4 * &q4) + (3 + 1)))
+                per Nat0.Fast.addition.associativity (400 * &q400) (100 * &c) ((4 * &q4) + (3 + 1)).
         }
         leibniz &shape in |- *.
         let X := (100 * c) + ((4 * q4) + (3 + 1)) in |- *.
@@ -2754,18 +2757,23 @@ Proof.
         = (q400 * years.in'.quadricentennium)
           + ((c * years.in'.century) + ((q4 * years.in'.quadrennium) + c1)).
     {
-      leibniz
-        (Nat0.Fast.addition.associativity
-          ((years.in'.quadricentennium * &q400) + (years.in'.century * &c))
-          (years.in'.quadrennium * &q4) &c1),
-        (Nat0.Fast.addition.associativity
-          (years.in'.quadricentennium * &q400) (years.in'.century * &c)
-          ((years.in'.quadrennium * &q4) + &c1)),
-        (Nat0.Fast.multiplication.commutativity years.in'.quadricentennium &q400),
-        (Nat0.Fast.multiplication.commutativity years.in'.century &c),
-        (Nat0.Fast.multiplication.commutativity years.in'.quadrennium &q4)
-        in |- *.
-      quod idem est.
+      euclid (years.in'.quadricentennium * &q400) + (years.in'.century * &c)
+              + (years.in'.quadrennium * &q4) + &c1
+        = ((years.in'.quadricentennium * &q400) + (years.in'.century * &c))
+              + ((years.in'.quadrennium * &q4) + &c1)
+            per Nat0.Fast.addition.associativity
+                  ((years.in'.quadricentennium * &q400) + (years.in'.century * &c))
+                  (years.in'.quadrennium * &q4) &c1
+        = (years.in'.quadricentennium * &q400)
+              + ((years.in'.century * &c) + ((years.in'.quadrennium * &q4) + &c1))
+            per Nat0.Fast.addition.associativity
+                  (years.in'.quadricentennium * &q400) (years.in'.century * &c)
+                  ((years.in'.quadrennium * &q4) + &c1)
+        = (&q400 * years.in'.quadricentennium)
+              + ((&c * years.in'.century) + ((&q4 * years.in'.quadrennium) + &c1))
+            per Nat0.Fast.multiplication.commutativity years.in'.quadricentennium &q400,
+                Nat0.Fast.multiplication.commutativity years.in'.century &c,
+                Nat0.Fast.multiplication.commutativity years.in'.quadrennium &q4.
     }
     leibniz &shape in |- *.
     simpl days.before.year in |- *.
@@ -2786,23 +2794,30 @@ Proof.
       with | quadrennia rest4 end.
     leibniz &quadrennia, &rest4 in |- *.
     leibniz <- &e400, <- &rc, <- &e4, <- &ry in |- *.
-    leibniz
-      (Nat0.Fast.addition.associativity
-        (((days.in'.quadricentennium * &q400) + (days.in'.century * &c))
-            + (days.in'.quadrennium * &q4))
-        (days.in'.year.common * &c1) &r1),
-      (Nat0.Fast.addition.associativity
-        ((days.in'.quadricentennium * &q400) + (days.in'.century * &c))
-        (days.in'.quadrennium * &q4) ((days.in'.year.common * &c1) + &r1)),
-      (Nat0.Fast.addition.associativity
-        (days.in'.quadricentennium * &q400) (days.in'.century * &c)
-        ((days.in'.quadrennium * &q4) + ((days.in'.year.common * &c1) + &r1))),
-      (Nat0.Fast.multiplication.commutativity days.in'.quadricentennium &q400),
-      (Nat0.Fast.multiplication.commutativity days.in'.century &c),
-      (Nat0.Fast.multiplication.commutativity days.in'.quadrennium &q4),
-      (Nat0.Fast.multiplication.commutativity days.in'.year.common &c1)
-      in |- *.
-    quod idem est.
+    euclid (days.in'.quadricentennium * &q400) + (days.in'.century * &c)
+            + (days.in'.quadrennium * &q4) + (days.in'.year.common * &c1) + &r1
+      = (((days.in'.quadricentennium * &q400) + (days.in'.century * &c))
+            + (days.in'.quadrennium * &q4)) + ((days.in'.year.common * &c1) + &r1)
+          per Nat0.Fast.addition.associativity
+                (((days.in'.quadricentennium * &q400) + (days.in'.century * &c))
+                    + (days.in'.quadrennium * &q4))
+                (days.in'.year.common * &c1) &r1
+      = ((days.in'.quadricentennium * &q400) + (days.in'.century * &c))
+            + ((days.in'.quadrennium * &q4) + ((days.in'.year.common * &c1) + &r1))
+          per Nat0.Fast.addition.associativity
+                ((days.in'.quadricentennium * &q400) + (days.in'.century * &c))
+                (days.in'.quadrennium * &q4) ((days.in'.year.common * &c1) + &r1)
+      = (days.in'.quadricentennium * &q400) + ((days.in'.century * &c)
+            + ((days.in'.quadrennium * &q4) + ((days.in'.year.common * &c1) + &r1)))
+          per Nat0.Fast.addition.associativity
+                (days.in'.quadricentennium * &q400) (days.in'.century * &c)
+                ((days.in'.quadrennium * &q4) + ((days.in'.year.common * &c1) + &r1))
+      = (&q400 * days.in'.quadricentennium) + ((&c * days.in'.century)
+            + ((&q4 * days.in'.quadrennium) + ((&c1 * days.in'.year.common) + &r1)))
+          per Nat0.Fast.multiplication.commutativity days.in'.quadricentennium &q400,
+              Nat0.Fast.multiplication.commutativity days.in'.century &c,
+              Nat0.Fast.multiplication.commutativity days.in'.quadrennium &q4,
+              Nat0.Fast.multiplication.commutativity days.in'.year.common &c1.
   }
   ipso facto.
 Qed.
@@ -3088,12 +3103,13 @@ Proof.
       mutatis mutandis in |- *.
       let u := Nat0.Fast.convert.into.nat0 (days.before.month &y &m) in |- *.
       let v := Nat0.Fast.convert.into.nat0 (years.before &d) in |- *.
-      leibniz
-        <- (Nat0.addition.associativity &u &v (Nat0.Positive Nat.One)),
-        (Nat0.subtraction.saturating.inversion.addition (&u + &v)%n0 (Nat0.Positive Nat.One)),
-        (Nat0.subtraction.saturating.inversion.addition &v (Nat0.Positive Nat.One))
-        in |- *.
-      quod idem est.
+      euclid (Nat0.sub.saturating (&u + (&v + 1)) 1)%n0
+        = (Nat0.sub.saturating ((&u + &v) + 1) 1)%n0
+            per Nat0.addition.associativity &u &v (Nat0.Positive Nat.One)
+        = (&u + &v)%n0
+            per Nat0.subtraction.saturating.inversion.addition (&u + &v)%n0 (Nat0.Positive Nat.One)
+        = (&u + Nat0.sub.saturating (&v + 1) 1)%n0
+            per Nat0.subtraction.saturating.inversion.addition &v (Nat0.Positive Nat.One).
     }
     leibniz &days in |- *.
     ipso (calendar.inversion &y &m &d &a).
@@ -4363,14 +4379,22 @@ Proof.
             Month.months.in'.year (years.before &y) &k)
       with | _ distributed end.
     leibniz &distributed in |- *.
-    leibniz
-      (Nat0.Fast.addition.associativity
-        (years.before &y * Month.months.in'.year) (&k * Month.months.in'.year) (Month.convert.into.nat0.fast &m)),
-      (Nat0.Fast.addition.commutativity (&k * Month.months.in'.year) (Month.convert.into.nat0.fast &m)),
-      <- (Nat0.Fast.addition.associativity
-            (years.before &y * Month.months.in'.year) (Month.convert.into.nat0.fast &m) (&k * Month.months.in'.year))
-      in |- *.
-    quod idem est.
+    euclid years.before &y * Month.months.in'.year + &k * Month.months.in'.year
+            + Month.convert.into.nat0.fast &m
+      = years.before &y * Month.months.in'.year
+            + (&k * Month.months.in'.year + Month.convert.into.nat0.fast &m)
+          per Nat0.Fast.addition.associativity
+                (years.before &y * Month.months.in'.year) (&k * Month.months.in'.year)
+                (Month.convert.into.nat0.fast &m)
+      = years.before &y * Month.months.in'.year
+            + (Month.convert.into.nat0.fast &m + &k * Month.months.in'.year)
+          per Nat0.Fast.addition.commutativity
+                (&k * Month.months.in'.year) (Month.convert.into.nat0.fast &m)
+      = years.before &y * Month.months.in'.year + Month.convert.into.nat0.fast &m
+            + &k * Month.months.in'.year
+          per Nat0.Fast.addition.associativity
+                (years.before &y * Month.months.in'.year) (Month.convert.into.nat0.fast &m)
+                (&k * Month.months.in'.year).
   }
   lemma unique
     : forall (q : Nat0.Fast) (w : Nat.Fast) (r : Nat0.Fast) (t : Nat0.Fast),
