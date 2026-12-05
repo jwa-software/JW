@@ -529,6 +529,67 @@ Proof.
   ipso p.
 Qed.
 
+Example core_tactic_all_delivers_leibniz_either_forward
+  : forall (A : Type) (P : A -> Prop) (x : A) (y : A), x = y -> P y -> P x.
+Proof.
+  intros A P x y e p.
+  leibniz? &e in |- *.
+  ipso &p.
+Qed.
+
+Example core_tactic_all_delivers_leibniz_either_backward
+  : forall (A : Type) (P : A -> Prop) (x : A) (y : A), y = x -> P y -> P x.
+Proof.
+  intros A P x y e p.
+  leibniz? &e in |- *.
+  ipso &p.
+Qed.
+
+Example core_tactic_all_delivers_leibniz_either_prefers_forward
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A), x = y -> R y y -> R x y.
+Proof.
+  intros A R x y e r.
+  leibniz? &e in |- *.
+  ipso &r.
+Qed.
+
+Example core_tactic_all_delivers_leibniz_either_hypotheses
+  : forall (A : Type) (P : A -> Prop) (Q : A -> Prop) (x : A) (y : A),
+      y = x -> P x -> Q x -> P y /\ Q y.
+Proof.
+  intros A P Q x y e p q.
+  leibniz? &e in &p, &q.
+  ipso (conjoin &p, &q).
+Qed.
+
+Example core_tactic_all_delivers_leibniz_either_list
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (z : A),
+      x = y -> z = y -> R y y -> R x z.
+Proof.
+  intros A R x y z e f r.
+  leibniz? &e, &f in |- *.
+  ipso &r.
+Qed.
+
+Example core_tactic_all_delivers_leibniz_either_everywhere
+  : forall (A : Type) (P : A -> Prop) (x : A) (y : A), y = x -> P x -> P y.
+Proof.
+  intros A P x y e p.
+  leibniz? &e in *.
+  ipso &p.
+Qed.
+
+Example core_tactic_all_delivers_leibniz_either_refuses
+  : forall (A : Type) (P : A -> Prop) (Q : A -> Prop) (x : A) (y : A) (z : A),
+      x = y -> P z -> Q x -> P z.
+Proof.
+  intros A P Q x y z e p q.
+  Fail leibniz? &e in |- *.
+  Fail leibniz? &e in &q, &p.
+  Fail leibniz? &p in |- *.
+  ipso &p.
+Qed.
+
 Example core_tactic_all_delivers_leibniz_as_a_name
   : forall (A : Prop), A -> A.
 Proof.
