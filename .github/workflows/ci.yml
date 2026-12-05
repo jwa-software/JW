@@ -56,6 +56,13 @@ jobs:
             startGroup "Tests that execute"
               make test
             endGroup
+            # rocqchk checks every proof again, which takes minutes: only
+            # where a merge lands, not on a pull request.
+            if [ "${{ github.event_name }}" = push ]; then
+              startGroup "Every proof checked again by rocqchk"
+                make check
+              endGroup
+            fi
             startGroup "opam file in sync with dune-project"
               make opam
               git diff --exit-code opam/

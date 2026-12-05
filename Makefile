@@ -4,7 +4,10 @@
 # Build entry points for Principia.
 #
 #   make            build every theory and the test suite (default target)
-#   make test       run the tests that execute, such as the extracted OCaml
+#   make test       run the tests that execute, such as the extracted OCaml,
+#                   and compare what the library assumes with what it may
+#   make check      check every compiled module again with rocqchk, proof by
+#                   proof; it takes minutes
 #   make fmt        format the dune files
 #   make fmt-check  report the dune files that are not formatted, changing none
 #   make clean      remove the build directory
@@ -17,13 +20,17 @@
 # `opam env`.
 OPAM_EXEC := opam exec --
 
-.PHONY: build test fmt fmt-check clean opam deps
+.PHONY: build test check fmt fmt-check clean opam deps
 
 build:
 	$(OPAM_EXEC) dune build
 
 test:
 	$(OPAM_EXEC) dune test
+
+# rocqchk comes with rocq-core, in its dependency rocq-runtime.
+check:
+	$(OPAM_EXEC) dune build @rocqchk
 
 fmt:
 	$(OPAM_EXEC) dune fmt || $(OPAM_EXEC) dune build @fmt
