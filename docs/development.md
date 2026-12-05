@@ -51,7 +51,7 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 | Command | What it does |
 |:---|:---|
 | `make` | Compiles the library, the tests and the extraction to OCaml. It prints nothing on success. |
-| `make test` | Runs the extracted OCaml code on known values. |
+| `make test` | Runs the extracted OCaml code on known values, and checks that no layer but `Axioms` holds an axiom. |
 | `opam exec -- dune build theories/Types` | Compiles one layer and the layers below it. |
 | `make clean` | Deletes `_build/`. |
 
@@ -69,11 +69,18 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 | `make opam` | Writes `opam/rocq-principia.opam` again from `dune-project`. |
 | `opam exec -- dune build @install` | Builds what an opam installation of the package builds. |
 
+**On `main`**
+
+| Command | What it does |
+|:---|:---|
+| `make check` | Has `rocqchk` check every compiled proof again. It takes minutes. |
+
 - **`make deps` reads `opam/rocq-principia.opam`.** Run it once on a new switch, and again when another project has changed the version of a dependency.
 - **`make opam` follows a change of `dune-project`**, such as a new version or a new dependency.
 - **`make fmt` never touches a `.v` file.**
 - **No `make` target needs `opam env`**, except `make deps`: each runs its command inside the switch through `opam exec`.
 - **A pull request has to pass** `make`, `make test`, `make opam` with no change to the opam file, and `make fmt-check`.
+- **`make check` is run by the CI on `main`**, after a merge, and by no pull request: it is too slow for the daily commands.
 
 ---
 
@@ -108,3 +115,14 @@ Example types_base_all_computes_kleene3_test_true_unknown
 - **The tactics have files of their own.** `TacticAll.v` and `CoreTacticAll.v` use the tactics in proofs, and `Fail` marks a step that a tactic has to refuse.
 
 **To add a guard**, write it in the file of the umbrella that has to deliver the name, then run `make`.
+
+### What the library assumes
+
+`make test` also asks `rocqchk`, the checker that Rocq ships apart from its compiler, what the compiled files assume, and compares the answer with two files of `test/`:
+
+- **`assumptions.expected`** is the answer for everything `Principia.All` loads: no axiom, and no constant or type accepted with a check of the kernel turned off.
+- **`assumptions-axioms.expected`** is the answer for the layer `Axioms`: the excluded middle and nothing else.
+
+A new axiom, a proof left `Admitted`, or a file that `Principia.All` does not load makes `make test` fail and show the difference. `test/rocqchk.sh` holds the two commands.
+
+`make check` goes further: `rocqchk` checks every proof again, with a kernel of its own. It takes minutes, so the CI runs it on `main` after a merge and not on a pull request.
