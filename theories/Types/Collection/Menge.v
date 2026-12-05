@@ -742,13 +742,11 @@ Proof.
     mutatis mutandis in |- *.
     let x := Nat0.Fast.convert.into.nat0 &m in |- *.
     let y := Nat0.Fast.convert.into.nat0 &n in |- *.
-    leibniz
-      (Nat0.incrementation.specification &y),
-      (Nat0.incrementation.specification &x),
-      <- (Nat0.addition.associativity &x 1%n0 &y),
-      (Nat0.addition.commutativity &x 1%n0)
-      in |- *.
-    quod idem est.
+    euclid (&x + ++ &y)%n0
+      = (&x + (1 + &y))%n0   per Nat0.incrementation.specification &y
+      = (&x + 1 + &y)%n0     per Nat0.addition.associativity &x 1%n0 &y
+      = (1 + &x + &y)%n0     per Nat0.addition.commutativity &x 1%n0
+      = (++ &x + &y)%n0      per Nat0.incrementation.specification &x.
   }
   lemma built
     : forall (k : List &A) (s0 : Sorted &compare),
