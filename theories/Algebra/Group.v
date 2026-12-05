@@ -35,8 +35,10 @@ Proof.
   intros A op e inv G x y.
   match (inverse &x) with | l _ end.
   match (Monoid.identity &y) with | i _ end.
-  leibniz <- (Semi.Group.associativity (&inv &x) &x &y), &l, &i in |- *.
-  quod idem est.
+  euclid &op (&inv &x) (&op &x &y)
+    = &op (&op (&inv &x) &x) &y   per <- Semi.Group.associativity (&inv &x) &x &y
+    = &op &e &y                   per &l
+    = &y                          per &i.
 Qed.
 
 (* Group.inversion.left.inner *)
@@ -48,8 +50,10 @@ Proof.
   intros A op e inv G x y.
   match (inverse &x) with | _ r end.
   match (Monoid.identity &y) with | i _ end.
-  leibniz <- (Semi.Group.associativity &x (&inv &x) &y), &r, &i in |- *.
-  quod idem est.
+  euclid &op &x (&op (&inv &x) &y)
+    = &op (&op &x (&inv &x)) &y   per <- Semi.Group.associativity &x (&inv &x) &y
+    = &op &e &y                   per &r
+    = &y                          per &i.
 Qed.
 
 End left. (* Group.inversion.left *)
@@ -65,8 +69,10 @@ Proof.
   intros A op e inv G x y.
   match (inverse &x) with | _ r end.
   match (Monoid.identity &y) with | _ i end.
-  leibniz (Semi.Group.associativity &y &x (&inv &x)), &r, &i in |- *.
-  quod idem est.
+  euclid &op (&op &y &x) (&inv &x)
+    = &op &y (&op &x (&inv &x))   per Semi.Group.associativity &y &x (&inv &x)
+    = &op &y &e                   per &r
+    = &y                          per &i.
 Qed.
 
 (* Group.inversion.right.inner *)
@@ -78,8 +84,10 @@ Proof.
   intros A op e inv G x y.
   match (inverse &x) with | l _ end.
   match (Monoid.identity &y) with | _ i end.
-  leibniz (Semi.Group.associativity &y (&inv &x) &x), &l, &i in |- *.
-  quod idem est.
+  euclid &op (&op &y (&inv &x)) &x
+    = &op &y (&op (&inv &x) &x)   per Semi.Group.associativity &y (&inv &x) &x
+    = &op &y &e                   per &l
+    = &y                          per &i.
 Qed.
 
 End right. (* Group.inversion.right *)
@@ -161,8 +169,10 @@ Theorem injectivity
       inv x = inv y -> x = y.
 Proof.
   intros A op e inv G x y h.
-  leibniz <- (inversion.involution &x), &h, (inversion.involution &y) in |- *.
-  quod idem est.
+  euclid &x
+    = &inv (&inv &x)   per <- inversion.involution &x
+    = &inv (&inv &y)   per &h
+    = &y               per inversion.involution &y.
 Qed.
 
 (* Group.inversion.triviality *)
@@ -196,8 +206,12 @@ Proof.
     match (inverse &y) with | _ r end.
     match (Monoid.identity (&inv &x)) with | i _ end.
     match (inverse &x) with | _ s end.
-    leibniz (Semi.Group.reassociation &x &y (&inv &y) (&inv &x)), &r, &i, &s in |- *.
-    quod idem est.
+    euclid &op (&op &x &y) (&op (&inv &y) (&inv &x))
+      = &op &x (&op (&op &y (&inv &y)) (&inv &x))
+          per Semi.Group.reassociation &x &y (&inv &y) (&inv &x)
+      = &op &x (&op &e (&inv &x))   per &r
+      = &op &x (&inv &x)            per &i
+      = &e                          per &s.
   }
   ipso (inversion.uniqueness.right &product).
 Qed.
@@ -214,19 +228,15 @@ Proof.
   intros A op e inv G x y z.
   divide et impera.
   - intro h.
-    leibniz
-      <- (inversion.left.outer &x &y),
-      &h,
-      (inversion.left.outer &x &z)
-      in |- *.
-    quod idem est.
+    euclid &y
+      = &op (&inv &x) (&op &x &y)   per <- inversion.left.outer &x &y
+      = &op (&inv &x) (&op &x &z)   per &h
+      = &z                          per inversion.left.outer &x &z.
   - intro h.
-    leibniz
-      <- (inversion.right.outer &y &x),
-      &h,
-      (inversion.right.outer &y &z)
-      in |- *.
-    quod idem est.
+    euclid &x
+      = &op (&op &x &y) (&inv &y)   per <- inversion.right.outer &y &x
+      = &op (&op &z &y) (&inv &y)   per &h
+      = &z                          per inversion.right.outer &y &z.
 Qed.
 
 Module solution. (* Group.solution *)

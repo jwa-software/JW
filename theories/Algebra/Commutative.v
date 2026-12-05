@@ -26,12 +26,10 @@ Theorem commutativity
       op x (op y z) = op y (op x z).
 Proof.
   intros A op S C x y z.
-  leibniz
-    <- (Semi.Group.associativity &x &y &z),
-    (Commutative.commutativity &x &y),
-    (Semi.Group.associativity &y &x &z)
-    in |- *.
-  quod idem est.
+  euclid &op &x (&op &y &z)
+    = &op (&op &x &y) &z   per <- Semi.Group.associativity &x &y &z
+    = &op (&op &y &x) &z   per Commutative.commutativity &x &y
+    = &op &y (&op &x &z)   per Semi.Group.associativity &y &x &z.
 Qed.
 
 End left. (* Commutative.left *)
@@ -45,12 +43,10 @@ Theorem commutativity
       op (op x y) z = op (op x z) y.
 Proof.
   intros A op S C x y z.
-  leibniz
-    (Semi.Group.associativity &x &y &z),
-    (Commutative.commutativity &y &z),
-    <- (Semi.Group.associativity &x &z &y)
-    in |- *.
-  quod idem est.
+  euclid &op (&op &x &y) &z
+    = &op &x (&op &y &z)   per Semi.Group.associativity &x &y &z
+    = &op &x (&op &z &y)   per Commutative.commutativity &y &z
+    = &op (&op &x &z) &y   per <- Semi.Group.associativity &x &z &y.
 Qed.
 
 End right. (* Commutative.right *)
@@ -63,12 +59,10 @@ Theorem interchange
       op (op w x) (op y z) = op (op w y) (op x z).
 Proof.
   intros A op S C w x y z.
-  leibniz
-    (Semi.Group.associativity &w &x (&op &y &z)),
-    (left.commutativity &x &y &z),
-    <- (Semi.Group.associativity &w &y (&op &x &z))
-    in |- *.
-  quod idem est.
+  euclid &op (&op &w &x) (&op &y &z)
+    = &op &w (&op &x (&op &y &z))   per Semi.Group.associativity &w &x (&op &y &z)
+    = &op &w (&op &y (&op &x &z))   per left.commutativity &x &y &z
+    = &op (&op &w &y) (&op &x &z)   per <- Semi.Group.associativity &w &y (&op &x &z).
 Qed.
 
 End Commutative. (* Commutative *)

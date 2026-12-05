@@ -39,8 +39,10 @@ Proof.
   match (distributivity (&add &y &z) &w &x) with | _ r end.
   match (distributivity &w &y &z) with | v _ end.
   match (distributivity &x &y &z) with | u _ end.
-  leibniz &r, &v, &u in |- *.
-  quod idem est.
+  euclid &mul (&add &w &x) (&add &y &z)
+    = &add (&mul &w (&add &y &z)) (&mul &x (&add &y &z))                       per &r
+    = &add (&add (&mul &w &y) (&mul &w &z)) (&mul &x (&add &y &z))             per &v
+    = &add (&add (&mul &w &y) (&mul &w &z)) (&add (&mul &x &y) (&mul &x &z))   per &u.
 Qed.
 
 Module Homomorphism. (* Semi.Ring.Homomorphism *)
