@@ -51,7 +51,7 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 | Command | What it does |
 |:---|:---|
 | `make` | Compiles the library, the tests and the extraction to OCaml. It prints nothing on success. |
-| `make test` | Runs the extracted OCaml code on known values. |
+| `make test` | Runs the extracted OCaml code on known values, has `rocqchk` check every proof again, and checks that no layer but `Axioms` holds an axiom. |
 | `opam exec -- dune build theories/Types` | Compiles one layer and the layers below it. |
 | `make clean` | Deletes `_build/`. |
 
@@ -108,3 +108,16 @@ Example types_base_all_computes_kleene3_test_true_unknown
 - **The tactics have files of their own.** `TacticAll.v` and `CoreTacticAll.v` use the tactics in proofs, and `Fail` marks a step that a tactic has to refuse.
 
 **To add a guard**, write it in the file of the umbrella that has to deliver the name, then run `make`.
+
+### A second check, and what the library assumes
+
+`make test` also runs `rocqchk`, the checker that Rocq ships apart from its compiler, on the compiled files. It does two things:
+
+- **It checks every proof again**, with a kernel of its own, module by module.
+- **It says what the files assume**, and `make test` compares the answer with two files of `test/`:
+  - `assumptions.expected` for every layer but `Axioms`: no axiom, and no constant or type accepted with a check of the kernel turned off;
+  - `assumptions-axioms.expected` for the layer `Axioms`: the excluded middle and nothing else.
+
+A new axiom or a proof left `Admitted` makes `make test` fail and show the difference. `test/rocqchk.sh` holds the command.
+
+**A law of a functor is checked again at each width that includes it**, such as `Signed.Laws` at `I64`, where the modulus is a number and no longer a parameter. A step that leaves the kernel to compare two closed numbers of that size, written in unary, then takes longer than anyone waits. State such a step for every number in a `lemma` of its own and apply it, as `Signed.Laws.sign.set` does with its `vanishing`.

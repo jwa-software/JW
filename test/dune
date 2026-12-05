@@ -13,3 +13,37 @@
   Principia.Types
   Principia.Coding
   Principia.Axioms))
+
+; Every compiled module checked again by rocqchk, proof by proof, and what
+; the library assumes compared with what it is allowed to assume: no axiom
+; anywhere outside Principia.Axioms, and the excluded middle alone inside
+; it. See rocqchk.sh.
+
+(rule
+ (alias runtest)
+ (deps
+  rocqchk.sh
+  assumptions.expected
+  (glob_files_rec ../theories/*.vo))
+ (action
+  (run
+   sh
+   rocqchk.sh
+   assumptions.expected
+   ../theories
+   Tactic
+   Core
+   Algebra
+   Relation
+   Types
+   Coding
+   All)))
+
+(rule
+ (alias runtest)
+ (deps
+  rocqchk.sh
+  assumptions-axioms.expected
+  (glob_files_rec ../theories/*.vo))
+ (action
+  (run sh rocqchk.sh assumptions-axioms.expected ../theories Axioms)))

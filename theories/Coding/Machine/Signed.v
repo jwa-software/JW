@@ -637,11 +637,18 @@ Proof.
   let proof shifted :=
     Integer.order.subtraction.left.monotonicity
       (Integer.convert.from.nat0 (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus))) _ _ &lifted.
-  simpl Integer.sub in &shifted.
-  match (Integer.addition.inverse
-          (Integer.convert.from.nat0 (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus))))
-    with | _ cancel end.
-  leibniz &cancel in &shifted.
+  (* Stated for every [n], so that no step compares two closed numbers of the
+   * size of the modulus.
+   *)
+  lemma vanishing : forall (n : Integer), (n - n)%z = Integer.Zero.
+  {
+    intro n.
+    simpl Integer.sub in |- *.
+    ipso (Integer.addition.right.inverse &n).
+  }
+  leibniz
+    (&vanishing (Integer.convert.from.nat0 (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus))))
+    in &shifted.
   ipso &shifted.
 Qed.
 
@@ -1524,10 +1531,16 @@ Proof.
         let proof lowered :=
           Integer.order.subtraction.left.monotonicity
             (Integer.Positive (Nat.Fast.convert.into.nat W.modulus)) _ _ &under.
-        simpl Integer.sub in &lowered.
-        match (Integer.addition.inverse (Integer.Positive (Nat.Fast.convert.into.nat W.modulus)))
-          with | _ cancel end.
-        leibniz &cancel in &lowered.
+        (* Stated for every [n], so that no step compares two closed numbers of
+         * the size of the modulus.
+         *)
+        lemma vanishing : forall (n : Integer), (n - n)%z = Integer.Zero.
+        {
+          intro n.
+          simpl Integer.sub in |- *.
+          ipso (Integer.addition.right.inverse &n).
+        }
+        leibniz (&vanishing (Integer.Positive (Nat.Fast.convert.into.nat W.modulus))) in &lowered.
         ipso &lowered.
       }
       match (W.bit.sign (&x - &y)) with | Zero | One end |- sr.

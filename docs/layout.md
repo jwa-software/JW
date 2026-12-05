@@ -30,7 +30,7 @@ Where the parts of the library are. The library lives under `theories/`, **one d
 
 ## The layer of axioms
 
-**`Axioms` is the only layer that may hold an axiom**, and no other layer depends on it. Everything else is therefore closed under `Print Assumptions`.
+**`Axioms` is the only layer that may hold an axiom**, and no other layer depends on it. Everything else is therefore closed under `Print Assumptions`. `make test` checks both halves: what the compiled files assume has to be nothing outside `Axioms`, and the excluded middle alone inside it.
 
 - **Import it by name** when a development needs classical logic: `From Principia Require Import Axioms.All`.
 - **It holds the excluded middle**, `Classical.excluded.middle`, and the laws proved from it, such as `Classical.Peirce` and `Classical.negation.double.elimination`.

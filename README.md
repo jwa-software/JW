@@ -23,7 +23,7 @@ A general-purpose Rocq library in layers, under the logical root `Principia`.
 - **Layers.** The library is a stack of theories, each depending only on the ones below it: `Tactic`, `Core`, `Algebra`, etc. Import one with `From Principia Require Import <Layer>.All`, or all but `Axioms` with `From Principia Require Import All`.
 - **No prelude.** Every theory is built with `-noinit`, so a file sees only what it requires by name. The compiled plugins it uses are Rocq's own: Ltac2, and the reader of number and string literals.
 - **A tactic language of its own.** Rocq's own tactics are not loaded: a proof is written with the tactics the library declares in their place, each step going forward. A tactic refuses a step that would change nothing.
-- **Constructive by default.** The excluded middle lives in `Axioms`, which no other layer depends on. Everything else is closed under `Print Assumptions`.
+- **Constructive by default.** The excluded middle lives in `Axioms`, which no other layer depends on. Everything else is closed under `Print Assumptions`, and `make test` checks it for every module.
 - **Numbers that prove and numbers that compute.** The unary types, such as `Nat0` and `Integer`, carry the laws; the binary types, such as `Nat0.Fast` and `Bin.Signed`, compute. The tactic `mutatis mutandis` moves a law from the first to the second.
 - **Extraction to OCaml.** The library is extracted, and `make test` runs the extracted code.
 
@@ -96,7 +96,7 @@ make test
 |:---|:---|
 | `make deps` | Installs the dependencies into the active switch. |
 | `make` | Compiles every layer, the test suite and the extraction to OCaml. Silent on success. |
-| `make test` | Runs the extracted OCaml on known values. |
+| `make test` | Runs the extracted OCaml on known values. Has `rocqchk`, the checker that Rocq ships apart from its compiler, check every compiled proof again, and checks that no layer but `Axioms` holds an axiom. |
 | `make clean` | Deletes `_build/`. |
 
 [Development](docs/development.md) starts from a fresh opam installation, lists the remaining commands and describes the test suite.

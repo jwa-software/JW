@@ -3581,28 +3581,34 @@ Local Lemma doubling
   : (10 ^ F.precision = (10 ^ F.width.significand.trailing) :: 0)%nat_fast.
 Proof.
   leibniz F.precision.specification in |- *.
-  lemma facto
-    : Nat.Fast.convert.into.nat (10 ^ (++ F.width.significand.trailing))%nat_fast
-      = Nat.Fast.convert.into.nat ((10 ^ F.width.significand.trailing) :: 0)%nat_fast.
+  (* Stated for every [t], so that no step computes with the width itself. *)
+  lemma general : forall (t : Nat.Fast), (10 ^ (++ t) = (10 ^ t) :: 0)%nat_fast.
   {
-    lemma appended
-      : Nat.Fast.convert.into.nat ((10 ^ F.width.significand.trailing) :: 0)%nat_fast
-        = (Nat.Fast.convert.into.nat (10 ^ F.width.significand.trailing)%nat_fast
-          + Nat.Fast.convert.into.nat (10 ^ F.width.significand.trailing)%nat_fast)%n.
+    intro t.
+    lemma facto
+      : Nat.Fast.convert.into.nat (10 ^ (++ t))%nat_fast
+        = Nat.Fast.convert.into.nat ((10 ^ t) :: 0)%nat_fast.
     {
+      lemma appended
+        : Nat.Fast.convert.into.nat ((10 ^ t) :: 0)%nat_fast
+          = (Nat.Fast.convert.into.nat (10 ^ t)%nat_fast
+            + Nat.Fast.convert.into.nat (10 ^ t)%nat_fast)%n.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz
+        &appended,
+        (Nat.Fast.conversion.exponentiation 10%nat_fast (++ &t)%nat_fast),
+        (Nat.Fast.conversion.exponentiation 10%nat_fast &t),
+        (Nat.Fast.conversion.incrementation &t)
+        in |- *.
       simpl in |- *.
       quod idem est.
     }
-    leibniz
-      &appended,
-      (Nat.Fast.conversion.exponentiation 10%nat_fast (++ F.width.significand.trailing)%nat_fast),
-      (Nat.Fast.conversion.exponentiation 10%nat_fast F.width.significand.trailing),
-      (Nat.Fast.conversion.incrementation F.width.significand.trailing)
-      in |- *.
-    simpl in |- *.
-    quod idem est.
+    ipso (Nat.Fast.conversion.injectivity &facto).
   }
-  ipso (Nat.Fast.conversion.injectivity &facto).
+  ipso (&general F.width.significand.trailing).
 Qed.
 
 End precision. (* IEEE754.Laws.precision *)
