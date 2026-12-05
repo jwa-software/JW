@@ -15,7 +15,7 @@ From Ltac2 Require Control Std.
  * not a tactic but a term, so it closes nothing and stands where its
  * conclusion is wanted -- inside [ipso], a [let proof], or another of the
  * same, which is what lets two syllogisms be written as one expression,
- * [hs (hs hab, hbc), hcd]. Only [hs <H1>, <H2> as <p>] is a tactic, putting
+ * [hs (hs hab, hbc), hcd]. Only [hs <H1>, <H2> |- <p>] is a tactic, putting
  * the conclusion into the context under the intro pattern <p>.
  *
  * A term notation makes its head a keyword, so nothing anywhere may be
@@ -31,14 +31,14 @@ From Ltac2 Require Control Std.
  * the other premise. The term form has no such delay to offer, each of its
  * premises being a term in its own right, so a bare lemma name whose
  * implicits only the other premise would fix does not elaborate there. Name
- * it first, or write [@] and supply them; or use the [as] form.
+ * it first, or write [@] and supply them; or use the [|-] form.
  *)
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
 Notation "'hs' Hab , Hbc" := (Conditional.transitivity Hab Hbc)
   (only parsing).
 
-Ltac2 Notation "hs" hab(preterm) "," hbc(preterm) "as" p(intropattern) :=
+Ltac2 Notation "hs" hab(preterm) "," hbc(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterms "hs" [hab; hbc];
     Std.specialize
@@ -51,7 +51,7 @@ Notation "'hypothetical' 'syllogism' Hab , Hbc"
   (only parsing).
 
 Ltac2 Notation "hypothetical" "syllogism" hab(preterm) "," hbc(preterm)
-    "as" p(intropattern) :=
+    "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterms "hypothetical syllogism" [hab; hbc];
     Std.specialize

@@ -15,18 +15,11 @@ From Ltac2 Require Constr Control List Message Std.
  *
  *   dne <H>    ~ ~ A |- A
  *
- * Shaped like [dni]: a term when bare, a tactic with [as <p>] or [|- <p>].
+ * Shaped like [dni]: a term when bare, a tactic with [|- <p>].
  * Nothing anywhere may be named [dne].
  *)
 Notation "'dne' H" := (Classical.negation.double.elimination H)
   (only parsing).
-
-Ltac2 Notation "dne" h(preterm) "as" p(intropattern) :=
-  Control.enter (fun () =>
-    Local.check_preterm "dne" h;
-    Std.specialize
-      (Local.elaborate preterm:(Classical.negation.double.elimination $preterm:h), Std.NoBindings)
-      (Some p)).
 
 Ltac2 Notation "dne" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>

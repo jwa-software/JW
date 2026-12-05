@@ -4972,7 +4972,7 @@ Lemma contraposition
 Proof.
   intros A le total a b s.
   symm in s.
-  hs (Identity.transitivity s), Bool.distinctness.backward as n.
+  hs (Identity.transitivity s), Bool.distinctness.backward |- n.
   ipso (modus tollendo ponens (total a b), n).
 Qed.
 

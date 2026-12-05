@@ -18,11 +18,11 @@ Proof.
   ipso (de morgan h).
 Qed.
 
-Example core_tactic_all_delivers_de_morgan_as
+Example core_tactic_all_delivers_de_morgan_destructured
   : forall (A : Prop) (B : Prop), ~ (A \/ B) -> ~ B.
 Proof.
   intros A B h.
-  de morgan h as [na nb].
+  de morgan h |- [na nb].
   ipso nb.
 Qed.
 
@@ -38,7 +38,7 @@ Example core_tactic_all_delivers_de_morgan_refusing_a_conjunction
   : forall (A : Prop) (B : Prop), ~ (A /\ B) -> ~ (A /\ B).
 Proof.
   intros A B h.
-  Fail de morgan h as x.
+  Fail de morgan h |- x.
   Fail let proof x := de morgan h.
   ipso h.
 Qed.
@@ -50,11 +50,11 @@ Proof.
   ipso (de morgan h).
 Qed.
 
-Example core_tactic_all_delivers_de_morgan_existential_as
+Example core_tactic_all_delivers_de_morgan_existential_turnstile
   : forall (A : Type) (P : A -> Prop) (a : A), ~ (forsome (x : A), P x) -> ~ P a.
 Proof.
   intros A P a h.
-  de morgan h as facto.
+  de morgan h |- facto.
   ipso (facto a).
 Qed.
 
@@ -71,7 +71,7 @@ Example core_tactic_all_delivers_de_morgan_refusing_a_universal
   : forall (A : Type) (P : A -> Prop), ~ (forall (x : A), P x) -> ~ (forall (x : A), P x).
 Proof.
   intros A P h.
-  Fail de morgan h as x.
+  Fail de morgan h |- x.
   Fail let proof x := de morgan h.
   ipso h.
 Qed.
@@ -148,14 +148,6 @@ Proof.
   ipso (dni (dni a)).
 Qed.
 
-Example core_tactic_all_delivers_dni_as
-  : forall (A : Prop), A -> ~ ~ A.
-Proof.
-  intros A a.
-  dni a as facto.
-  ipso facto.
-Qed.
-
 Example core_tactic_all_delivers_dni_turnstile
   : forall (A : Prop), A -> ~ ~ A.
 Proof.
@@ -176,14 +168,6 @@ Example core_tactic_all_delivers_tnr_of_dni
 Proof.
   intros A na.
   ipso (tnr (dni na)).
-Qed.
-
-Example core_tactic_all_delivers_tnr_as
-  : forall (A : Prop), ~ ~ ~ A -> ~ A.
-Proof.
-  intros A nnna.
-  tnr nnna as facto.
-  ipso facto.
 Qed.
 
 Example core_tactic_all_delivers_tnr_turnstile
@@ -604,35 +588,11 @@ Proof.
   ipso (modus ponens hab, ha).
 Qed.
 
-Example core_tactic_all_delivers_modus_ponens_as
-  : forall (A : Prop) (B : Prop) (C : Prop), (A -> B /\ C) -> A -> B.
-Proof.
-  intros A B C hab ha.
-  modus ponens hab, ha as [b c].
-  ipso b.
-Qed.
-
 Example core_tactic_all_delivers_modus_ponendo_ponens
   : forall (A : Prop) (B : Prop), (A -> B) -> A -> B.
 Proof.
   intros A B hab ha.
   ipso (modus ponendo ponens hab, ha).
-Qed.
-
-Example core_tactic_all_delivers_modus_ponendo_ponens_as
-  : forall (A : Prop) (B : Prop), (A -> B) -> A -> B.
-Proof.
-  intros A B hab ha.
-  modus ponendo ponens hab, ha as h.
-  ipso h.
-Qed.
-
-Example core_tactic_all_delivers_modus_ponens_implicit
-  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Less -> (m < n)%n.
-Proof.
-  intros m n c.
-  modus ponens Nat.comparison.strict.forward.specification, c as h.
-  ipso h.
 Qed.
 
 Example core_tactic_all_delivers_modus_ponens_implicit_as_a_term
@@ -657,11 +617,11 @@ Proof.
   ipso (hs (hs hab, hbc), hcd).
 Qed.
 
-Example core_tactic_all_delivers_hypothetical_syllogism_short_as
+Example core_tactic_all_delivers_hypothetical_syllogism_short_turnstile
   : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> (A -> C).
 Proof.
   intros A B C hab hbc.
-  hs hab, hbc as hac.
+  hs hab, hbc |- hac.
   ipso hac.
 Qed.
 
@@ -672,11 +632,11 @@ Proof.
   ipso (hypothetical syllogism hab, hbc).
 Qed.
 
-Example core_tactic_all_delivers_hypothetical_syllogism_as
+Example core_tactic_all_delivers_hypothetical_syllogism_turnstile
   : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> (A -> C).
 Proof.
   intros A B C hab hbc.
-  hypothetical syllogism hab, hbc as hac.
+  hypothetical syllogism hab, hbc |- hac.
   ipso hac.
 Qed.
 
@@ -825,14 +785,14 @@ Proof.
   ipso (barbara mp, sm).
 Qed.
 
-Example core_tactic_all_delivers_barbara_as
+Example core_tactic_all_delivers_barbara_turnstile
   : forall (A : Type) (S : A -> Prop) (M : A -> Prop) (P : A -> Prop),
       (forall (x : A), M x -> P x) ->
       (forall (x : A), S x -> M x) ->
       (forall (x : A), S x -> P x).
 Proof.
   intros A S M P mp sm.
-  barbara mp, sm as sp.
+  barbara mp, sm |- sp.
   ipso sp.
 Qed.
 
@@ -855,22 +815,6 @@ Proof.
   ipso (modus tollens hab, hnb).
 Qed.
 
-Example core_tactic_all_delivers_modus_tollens_as
-  : forall (A : Prop) (B : Prop), (A -> B) -> ~ B -> ~ A.
-Proof.
-  intros A B hab hnb.
-  modus tollens &hab, &hnb as na.
-  ipso &na.
-Qed.
-
-Example core_tactic_all_delivers_modus_tollendo_tollens
-  : forall (A : Prop) (B : Prop), (A -> B) -> ~ B -> ~ A.
-Proof.
-  intros A B hab hnb.
-  modus tollendo tollens hab, hnb as na.
-  ipso na.
-Qed.
-
 Example core_tactic_all_delivers_modus_tollendo_tollens_as_a_term
   : forall (A : Prop) (B : Prop), (A -> B) -> ~ B -> ~ A.
 Proof.
@@ -885,11 +829,11 @@ Proof.
   ipso (modus tollendo ponens hor, hna).
 Qed.
 
-Example core_tactic_all_delivers_modus_tollendo_ponens_as
+Example core_tactic_all_delivers_modus_tollendo_ponens_left_turnstile
   : forall (A : Prop) (B : Prop), A \/ B -> ~ A -> B.
 Proof.
   intros A B hor hna.
-  modus tollendo ponens hor, hna as b.
+  modus tollendo ponens hor, hna |- b.
   ipso b.
 Qed.
 
@@ -918,7 +862,7 @@ Example core_tactic_all_delivers_modus_ponendo_tollens_sejunction_right
   : forall (A : Prop) (B : Prop), A _\/_ B -> B -> ~ A.
 Proof.
   intros A B exclusion hb.
-  modus ponendo tollens exclusion, hb as na.
+  modus ponendo tollens exclusion, hb |- na.
   ipso na.
 Qed.
 
@@ -926,7 +870,7 @@ Example core_tactic_all_delivers_modus_ponendo_tollens_sejunction
   : forall (A : Prop) (B : Prop), A _\/_ B -> A -> ~ B.
 Proof.
   intros A B exclusion ha.
-  modus ponendo tollens exclusion, ha as nb.
+  modus ponendo tollens exclusion, ha |- nb.
   ipso nb.
 Qed.
 
@@ -942,14 +886,6 @@ Example core_tactic_all_delivers_modus_aequans_backward
 Proof.
   intros A B hab hb.
   ipso (modus aequans hab, hb).
-Qed.
-
-Example core_tactic_all_delivers_modus_aequans_as
-  : forall (A : Prop) (B : Prop), (A <-> B) -> B -> A.
-Proof.
-  intros A B hab hb.
-  modus aequans hab, hb as a.
-  ipso a.
 Qed.
 
 Example core_tactic_all_delivers_modus_ponens_turnstile
@@ -1077,7 +1013,7 @@ Example core_tactic_all_delivers_modus_ponens_flipped
   : forall (A : Type) (a : A) (b : A) (P : Prop), (a = b -> P) -> b = a -> P.
 Proof.
   intros A a b P h e.
-  modus ponens &h, &e as p.
+  modus ponens &h, &e |- p.
   ipso (modus ponens &h, &e).
 Qed.
 
@@ -1085,7 +1021,7 @@ Example core_tactic_all_delivers_modus_tollens_flipped
   : forall (A : Type) (a : A) (b : A) (P : Prop), (P -> a = b) -> ~ (b = a) -> ~ P.
 Proof.
   intros A a b P h n.
-  modus tollens &h, &n as np.
+  modus tollens &h, &n |- np.
   ipso (modus tollens &h, &n).
 Qed.
 
@@ -1093,7 +1029,7 @@ Example core_tactic_all_delivers_modus_tollendo_ponens_flipped
   : forall (A : Type) (a : A) (b : A) (P : Prop), (a = b) \/ P -> ~ (b = a) -> P.
 Proof.
   intros A a b P h n.
-  modus tollendo ponens &h, &n as p.
+  modus tollendo ponens &h, &n |- p.
   ipso (modus tollendo ponens &h, &n).
 Qed.
 
@@ -1101,7 +1037,7 @@ Example core_tactic_all_delivers_modus_ponendo_tollens_flipped
   : forall (A : Type) (a : A) (b : A) (P : Prop), ~ ((a = b) /\ P) -> b = a -> ~ P.
 Proof.
   intros A a b P h e.
-  modus ponendo tollens &h, &e as np.
+  modus ponendo tollens &h, &e |- np.
   ipso (modus ponendo tollens &h, &e).
 Qed.
 
@@ -1109,7 +1045,7 @@ Example core_tactic_all_delivers_modus_aequans_flipped
   : forall (A : Type) (a : A) (b : A) (P : Prop), (P <-> a = b) -> b = a -> P.
 Proof.
   intros A a b P h e.
-  modus aequans &h, &e as p.
+  modus aequans &h, &e |- p.
   ipso (modus aequans &h, &e).
 Qed.
 
@@ -1573,14 +1509,6 @@ Proof.
   ipso (refl &n).
 Qed.
 
-Example core_tactic_all_delivers_refl_as
-  : forall (n : Nat), n = n.
-Proof.
-  intros n.
-  refl &n as e.
-  ipso &e.
-Qed.
-
 Example core_tactic_all_delivers_refl_turnstile
   : forall (n : Nat), n = n.
 Proof.
@@ -1593,7 +1521,7 @@ Example core_tactic_all_delivers_refl_refusing
   : forall (n : Nat), n = n -> n = n.
 Proof.
   intros n e.
-  Fail refl &n as e.
+  Fail refl &n |- e.
   ipso &e.
 Qed.
 
@@ -1602,14 +1530,6 @@ Example core_tactic_all_delivers_symm
 Proof.
   intros m n e.
   ipso (symm &e).
-Qed.
-
-Example core_tactic_all_delivers_symm_as
-  : forall (m : Nat) (n : Nat), m = n -> n = m.
-Proof.
-  intros m n e.
-  symm &e as f.
-  ipso &f.
 Qed.
 
 Example core_tactic_all_delivers_symm_turnstile
@@ -1650,7 +1570,7 @@ Proof.
   intros A a.
   Fail symm in &a.
   Fail symm in |- *.
-  Fail symm &a as b.
+  Fail symm &a |- b.
   ipso &a.
 Qed.
 
@@ -1659,14 +1579,6 @@ Example core_tactic_all_delivers_trans
 Proof.
   intros m n p e f.
   ipso (trans &e, &f).
-Qed.
-
-Example core_tactic_all_delivers_trans_as
-  : forall (m : Nat) (n : Nat) (p : Nat), m = n -> n = p -> m = p.
-Proof.
-  intros m n p e f.
-  trans &e, &f as g.
-  ipso &g.
 Qed.
 
 Example core_tactic_all_delivers_trans_turnstile
@@ -1681,7 +1593,7 @@ Example core_tactic_all_delivers_trans_refusing
   : forall (m : Nat) (n : Nat) (p : Nat), m = n -> p = n -> m = n.
 Proof.
   intros m n p e f.
-  Fail trans &e, &f as g.
+  Fail trans &e, &f |- g.
   ipso &e.
 Qed.
 
@@ -1690,14 +1602,6 @@ Example core_tactic_all_delivers_congru
 Proof.
   intros A B f x y e.
   ipso (congru &f, &e).
-Qed.
-
-Example core_tactic_all_delivers_congru_as
-  : forall (A : Type) (B : Type) (f : A -> B) (x : A) (y : A), x = y -> f x = f y.
-Proof.
-  intros A B f x y e.
-  congru &f, &e as g.
-  ipso &g.
 Qed.
 
 Example core_tactic_all_delivers_congru_turnstile

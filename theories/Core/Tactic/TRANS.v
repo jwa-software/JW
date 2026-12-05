@@ -14,15 +14,14 @@ From Ltac2 Require Control Message Std.
  *   trans <H1>, <H2>    A = B, B = C |- A = C
  *
  * The premises in that order, the right side of <H1> being the left side of
- * <H2>. Bare, it is a term; [trans <H1>, <H2> as <p>], or equally
- * [trans <H1>, <H2> |- <p>], is a tactic, and <p> must be new. Anything but
- * two equations that chain is refused. Nothing anywhere may be named
- * [trans].
+ * <H2>. Bare, it is a term; [trans <H1>, <H2> |- <p>] is a tactic, and <p>
+ * must be new. Anything but two equations that chain is refused. Nothing
+ * anywhere may be named [trans].
  *)
 Notation "'trans' H1 , H2" := (Identity.transitivity H1 H2)
   (only parsing).
 
-Ltac2 trans_as (h1 : unit -> constr) (h2 : unit -> constr) (p : Std.intro_pattern) :=
+Ltac2 trans_turnstile (h1 : unit -> constr) (h2 : unit -> constr) (p : Std.intro_pattern) :=
   Control.enter (fun () =>
     let c1 := Local.checked "trans" h1 in
     let c2 := Local.checked "trans" h2 in
@@ -38,8 +37,5 @@ Ltac2 trans_as (h1 : unit -> constr) (h2 : unit -> constr) (p : Std.intro_patter
                       Message.of_string " do not chain, the right side of the first";
                       Message.of_string " not being the left side of the second"])).
 
-Ltac2 Notation "trans" h1(thunk(constr)) "," h2(thunk(constr)) "as" p(intropattern) :=
-  trans_as h1 h2 p.
-
 Ltac2 Notation "trans" h1(thunk(constr)) "," h2(thunk(constr)) "|-" p(intropattern) :=
-  trans_as h1 h2 p.
+  trans_turnstile h1 h2 p.

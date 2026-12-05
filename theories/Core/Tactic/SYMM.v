@@ -20,8 +20,8 @@ From Ltac2 Require Control List Message Std.
  *   symm <H>    A = B |- B = A
  *
  * Bare, it is a term: [ipso (symm &e)], [let proof f := symm &e]. Only
- * [symm <H> as <p>], or equally [symm <H> |- <p>], is a tactic, and <p>
- * must be new. In place, on a comma-separated list of hypotheses:
+ * [symm <H> |- <p>] is a tactic, and <p> must be new. In place, on a
+ * comma-separated list of hypotheses:
  *
  *   symm in <hypotheses>          each A = B becomes B = A
  *   symm in |- *                  the goal A = B becomes B = A
@@ -32,18 +32,15 @@ From Ltac2 Require Control List Message Std.
 Notation "'symm' H" := (Identity.symmetry H)
   (only parsing).
 
-Ltac2 symm_as (h : unit -> constr) (p : Std.intro_pattern) :=
+Ltac2 symm_turnstile (h : unit -> constr) (p : Std.intro_pattern) :=
   Control.enter (fun () =>
     let c := Local.checked "symm" h in
     Auxiliary.must_be_equation "symm" c;
     Auxiliary.must_be_new "symm" p;
     Std.specialize (constr:(Identity.symmetry $c), Std.NoBindings) (Some p)).
 
-Ltac2 Notation "symm" h(thunk(constr)) "as" p(intropattern) :=
-  symm_as h p.
-
 Ltac2 Notation "symm" h(thunk(constr)) "|-" p(intropattern) :=
-  symm_as h p.
+  symm_turnstile h p.
 
 Ltac2 symm_in_hypothesis (h : ident) :=
   if Local.in_context h

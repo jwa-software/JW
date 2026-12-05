@@ -15,7 +15,7 @@ From Ltac2 Require Control Std.
  * Two premises meeting in a middle term compose into a third. Bare, it is
  * not a tactic but a term, so it closes nothing and stands where its
  * conclusion is wanted -- inside [ipso], a [let proof], or another of the
- * same. Only [barbara <H1>, <H2> as <p>] is a tactic, putting the
+ * same. Only [barbara <H1>, <H2> |- <p>] is a tactic, putting the
  * conclusion into the context under the intro pattern <p>.
  *
  * A term notation makes its head a keyword, so nothing anywhere may be
@@ -31,14 +31,14 @@ From Ltac2 Require Control Std.
  * premise. The term form has no such delay to offer, each of its premises
  * being a term in its own right, so a bare lemma name whose implicits only
  * the other premise would fix does not elaborate there. Name it first, or
- * write [@] and supply them; or use the [as] form.
+ * write [@] and supply them; or use the [|-] form.
  *)
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
 Notation "'barbara' Hmp , Hsm" := (Syllogism.Barbara Hmp Hsm)
   (only parsing).
 
-Ltac2 Notation "barbara" hmp(preterm) "," hsm(preterm) "as" p(intropattern) :=
+Ltac2 Notation "barbara" hmp(preterm) "," hsm(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterms "barbara" [hmp; hsm];
     Std.specialize

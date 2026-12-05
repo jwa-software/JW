@@ -13,9 +13,8 @@ From Ltac2 Require Control Std.
  * modus tollendo tollens <H1>, <H2>     the same rule, by its longer name
  *
  * Bare, it is a term: [ipso (modus tollens hab, hnb)], or one nested in
- * another. Only [... as <p>] is a tactic, and [... |- <p>] spells the same
- * tactic the way the rule reads. The premises are taken in the order
- * written, the connective first and the term second.
+ * another. Only [... |- <p>] is a tactic. The premises are taken in the
+ * order written, the connective first and the term second.
  *
  * A second premise that is an equation beneath any number of negations is
  * also taken flipped, [~ (b = a)] for [~ (a = b)], once the reading as
@@ -41,9 +40,6 @@ Ltac2 modus_tollens (who : string) (h1 : preterm) (h2 : preterm) (p : Std.intro_
             Std.NoBindings)
           (Some p))).
 
-Ltac2 Notation "modus" "tollens" h1(preterm) "," h2(preterm) "as" p(intropattern) :=
-  modus_tollens "modus tollens" h1 h2 p.
-
 Ltac2 Notation "modus" "tollens" h1(preterm) "," h2(preterm) "|-" p(intropattern) :=
   modus_tollens "modus tollens" h1 h2 p.
 
@@ -52,10 +48,6 @@ Notation "'modus' 'tollendo' 'tollens' H1 , H2"
                 (fun (m : preterm) => Control.refine (fun () =>
                     constr:(Negation.contraposition $preterm:H1 $preterm:m)))))
   (only parsing).
-
-Ltac2 Notation "modus" "tollendo" "tollens" h1(preterm) "," h2(preterm)
-    "as" p(intropattern) :=
-  modus_tollens "modus tollendo tollens" h1 h2 p.
 
 Ltac2 Notation "modus" "tollendo" "tollens" h1(preterm) "," h2(preterm)
     "|-" p(intropattern) :=

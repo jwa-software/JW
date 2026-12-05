@@ -24,17 +24,11 @@ From Ltac2 Require Constr Control List Message Std.
  * when a third remains beneath them, [~ A] being a function into [Falsum]
  * that [~ ~ ~ A] suffices to build. On any other shape it is a type error.
  *
- * Shaped like [dni]: a term when bare, a tactic with [as <p>] or [|- <p>].
+ * Shaped like [dni]: a term when bare, a tactic with [|- <p>].
  * Nothing anywhere may be named [tnr].
  *)
 Notation "'tnr' H" := (Negation.triple.reduction H)
   (only parsing).
-
-Ltac2 Notation "tnr" h(preterm) "as" p(intropattern) :=
-  Control.enter (fun () =>
-    Local.check_preterm "tnr" h;
-    Std.specialize
-      (Local.elaborate preterm:(Negation.triple.reduction $preterm:h), Std.NoBindings) (Some p)).
 
 Ltac2 Notation "tnr" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>

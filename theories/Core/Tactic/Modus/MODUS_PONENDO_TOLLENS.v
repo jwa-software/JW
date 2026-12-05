@@ -14,11 +14,10 @@ From Ltac2 Require Control Std.
  *                                     ~ (A /\ B), B |- ~ A
  *
  * Bare, it is a term: [ipso (modus ponendo tollens h, a)], or one nested in
- * another. Only [... as <p>] is a tactic, and [... |- <p>] spells the same
- * tactic the way the rule reads. The premises are taken in the order
- * written, the connective first and the term second; either side of the
- * conjunction is read, and a sejunction [A _\/_ B] is taken as well as a
- * negated conjunction.
+ * another. Only [... |- <p>] is a tactic. The premises are taken in the
+ * order written, the connective first and the term second; either side of
+ * the conjunction is read, and a sejunction [A _\/_ B] is taken as well as
+ * a negated conjunction.
  *
  * A second premise that is an equation beneath any number of negations is
  * also taken flipped, [b = a] for [a = b], once every reading as written
@@ -29,7 +28,7 @@ From Ltac2 Require Control Std.
  * be fixed by the other premise; the term form, whose body must try its
  * branches, does not, and there a premise that is a bare lemma name whose
  * implicits only the other premise would fix does not elaborate: give them
- * with [@], name the lemma first, or use the [as] form.
+ * with [@], name the lemma first, or use the [|-] form.
  *)
 
 Ltac2 ponendo_tollens_forms () := "~ (A /\ B) or A _\/_ B, with A or with B".
@@ -76,10 +75,6 @@ Ltac2 modus_ponendo_tollens (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern
             (Local.elaborate preterm:(Negation.exclusion.right.conjunction
                         (Sejunction.exclusion.conjunction $preterm:h1)
                         $preterm:m), Std.NoBindings) (Some p)) ])).
-
-Ltac2 Notation "modus" "ponendo" "tollens" h1(preterm) "," h2(preterm)
-    "as" p(intropattern) :=
-  modus_ponendo_tollens h1 h2 p.
 
 Ltac2 Notation "modus" "ponendo" "tollens" h1(preterm) "," h2(preterm)
     "|-" p(intropattern) :=

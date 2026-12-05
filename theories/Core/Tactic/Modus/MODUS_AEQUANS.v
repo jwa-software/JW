@@ -14,8 +14,7 @@ From Ltac2 Require Control Std.
  *
  * A fifth modus in the pattern of the four of traditional logic. Bare, it
  * is a term: [ipso (modus aequans e, a)], [let proof h := modus aequans e,
- * a], or one nested in another. Only [... as <p>] is a tactic, and
- * [... |- <p>] spells the same tactic the way the rule reads. The premises
+ * a], or one nested in another. Only [... |- <p>] is a tactic. The premises
  * are taken in the order written, the connective first and the term
  * second, and either side of the biconditional is read.
  *
@@ -28,7 +27,7 @@ From Ltac2 Require Control Std.
  * by the other premise; the term form, whose body must try its branches,
  * does not, and there a premise that is a bare lemma name whose implicits
  * only the other premise would fix does not elaborate: give them with [@],
- * name the lemma first, or use the [as] form.
+ * name the lemma first, or use the [|-] form.
  *)
 
 Ltac2 aequans_forms () := "A <-> B with A, or A <-> B with B".
@@ -58,9 +57,6 @@ Ltac2 modus_aequans (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern) :=
           (fun (m : preterm) => Std.specialize
             (Local.elaborate preterm:(Biconditional.backward.elimination
                         $preterm:h1 $preterm:m), Std.NoBindings) (Some p)) ])).
-
-Ltac2 Notation "modus" "aequans" h1(preterm) "," h2(preterm) "as" p(intropattern) :=
-  modus_aequans h1 h2 p.
 
 Ltac2 Notation "modus" "aequans" h1(preterm) "," h2(preterm) "|-" p(intropattern) :=
   modus_aequans h1 h2 p.

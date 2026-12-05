@@ -64,14 +64,6 @@ Proof.
   ipso (dne &nna).
 Qed.
 
-Example axioms_all_delivers_dne_as
-  : forall (A : Prop), ~ ~ A -> A.
-Proof.
-  intros A nna.
-  dne &nna as facto.
-  ipso facto.
-Qed.
-
 Example axioms_all_delivers_dne_turnstile
   : forall (A : Prop), ~ ~ A -> A.
 Proof.
