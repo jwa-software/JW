@@ -3287,6 +3287,27 @@ Example types_collection_all_delivers_map_sorted_annotated_sum_multiplicativity
       = Nat0.mul (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2)
   := Map.Sorted.Annotated.sum.multiplicativity.
 
+Example types_collection_all_delivers_map_sorted_annotated_sum_monotonicity
+  : forall (R : Nat0 -> Nat0 -> Prop) (m1 : Map.Sorted Nat0.compare Nat0)
+      (m2 : Map.Sorted Nat0.compare Nat0),
+      R Nat0.Zero Nat0.Zero ->
+      (forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
+        R a c -> R b d -> R (Nat0.add a b) (Nat0.add c d)) ->
+      (forall (k : Nat0),
+        R (Map.Sorted.Annotated.annotation Nat0.Zero k m1)
+          (Map.Sorted.Annotated.annotation Nat0.Zero k m2)) ->
+      R (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2)
+  := Map.Sorted.Annotated.sum.monotonicity.
+
+Example types_collection_all_delivers_map_sorted_annotated_sum_bound
+  : forall (R : Nat0 -> Nat0 -> Prop) (m : Map.Sorted Nat0.compare Nat0) (k : Nat0),
+      (forall (a : Nat0), R a a) ->
+      (forall (a : Nat0), R Nat0.Zero a) ->
+      (forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
+        R a c -> R b d -> R (Nat0.add a b) (Nat0.add c d)) ->
+      R (Map.Sorted.Annotated.annotation Nat0.Zero k m) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
+  := Map.Sorted.Annotated.sum.bound.
+
 Example types_collection_all_delivers_map_sorted_annotated_pushforward_composition
   : forall (h1 : Nat0 -> Nat0) (h2 : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.Coincident Nat0.Zero

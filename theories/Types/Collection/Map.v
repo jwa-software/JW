@@ -4007,6 +4007,130 @@ Proof.
   quod idem est.
 Qed.
 
+(* A relation that [plus] keeps holds between two sums when it holds between
+ * the annotations at every key.
+ *)
+(* Map.Sorted.Annotated.sum.monotonicity *)
+Theorem monotonicity
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> Prop)
+      (m1 : Sorted compare A) (m2 : Sorted compare A),
+      R zero zero ->
+      (forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
+      (forall (k : K), R (annotation zero k m1) (annotation zero k m2)) ->
+      R (sum plus zero m1) (sum plus zero m2).
+Proof.
+  intros K compare lt C A plus zero M R m1 m2 base step h.
+  let proof sL := Map.Sorted.keys.order (add &plus &zero &m1 &m2).
+  lemma in1
+    : forall (k : &K), Map.Sorted.test.member k &m1 = true ->
+        (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
+  {
+    intros k c.
+    ipso
+      (modus aequans (Map.Sorted.keys.membership k (add &plus &zero &m1 &m2)),
+        (membership.addition &plus &zero &m1 &m2 k (disjoin &c, _))).
+  }
+  lemma in2
+    : forall (k : &K), Map.Sorted.test.member k &m2 = true ->
+        (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
+  {
+    intros k c.
+    ipso
+      (modus aequans (Map.Sorted.keys.membership k (add &plus &zero &m1 &m2)),
+        (membership.addition &plus &zero &m1 &m2 k (disjoin _, &c))).
+  }
+  lemma pointwise
+    : forall (L : List &K),
+        &R (List.summation &plus &zero (fun (k : &K) . annotation &zero k &m1) L)
+          (List.summation &plus &zero (fun (k : &K) . annotation &zero k &m2) L).
+  {
+    intro L.
+    match &L with | | k L' by IH end per List.induction.
+    - simpl List.summation in |- *.
+      ipso &base.
+    - simpl List.summation in |- *.
+      ipso (&step (annotation &zero &k &m1)
+              (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m1) &L')
+              (annotation &zero &k &m2)
+              (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m2) &L')
+              (&h &k) &IH).
+  }
+  leibniz
+    (sum.representation &m1 (Map.Sorted.keys (add &plus &zero &m1 &m2)) &sL &in1),
+    (sum.representation &m2 (Map.Sorted.keys (add &plus &zero &m1 &m2)) &sL &in2)
+    in |- *.
+  ipso (&pointwise (Map.Sorted.keys (add &plus &zero &m1 &m2))).
+Qed.
+
+(* Under a reflexive relation that [plus] keeps and that puts [zero] below
+ * every value, each annotation is below the sum.
+ *)
+(* Map.Sorted.Annotated.sum.bound *)
+Theorem bound
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> Prop)
+      (m : Sorted compare A) (k : K),
+      (forall (a : A), R a a) ->
+      (forall (a : A), R zero a) ->
+      (forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
+      R (annotation zero k m) (sum plus zero m).
+Proof.
+  intros K compare lt C A plus zero M R m k reflexive bottom step.
+  lemma bounded
+    : forall (L : List &K), (L contains_member &k)%list ->
+        &R (annotation &zero &k &m)
+          (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m) L).
+  {
+    intro L.
+    match &L with | | j L' by IH end per List.induction.
+    - intro c.
+      simpl Container.Contains, List.List_container, List.Contains in &c.
+      ex &c quodlibet.
+    - intro c.
+      simpl Container.Contains, List.List_container, List.Contains in &c.
+      simpl List.summation in |- *.
+      match &c with | e | c' end.
+      + leibniz <- &e in |- *.
+        let proof s := &step (annotation &zero &k &m) &zero (annotation &zero &k &m)
+                         (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')
+                         (&reflexive (annotation &zero &k &m))
+                         (&bottom
+                           (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')).
+        match (Monoid.identity (annotation &zero &k &m)) with | _ r end.
+        leibniz &r in &s.
+        ipso &s.
+      + let proof s := &step &zero (annotation &zero &k &m) (annotation &zero &j &m)
+                         (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')
+                         (&bottom (annotation &zero &j &m)) (&IH &c').
+        match (Monoid.identity (annotation &zero &k &m)) with | l _ end.
+        leibniz &l in &s.
+        ipso &s.
+  }
+  lemma listed
+    : forall (j : &K), Map.Sorted.test.member j &m = true ->
+        (Map.Sorted.keys &m contains_member j)%list.
+  {
+    intros j c.
+    ipso (modus aequans (Map.Sorted.keys.membership j &m), &c).
+  }
+  leibniz (sum.representation &m (Map.Sorted.keys &m) (Map.Sorted.keys.order &m) &listed) in |- *.
+  match (Bool.dichotomy (Map.Sorted.test.member &k &m)) with | present | absent end.
+  - ipso (&bounded (Map.Sorted.keys &m) (&listed &k &present)).
+  - lemma vanishing : annotation &zero &k &m = &zero.
+    {
+      simpl Map.Sorted.test.member in &absent.
+      simpl annotation in |- *.
+      match (Map.Sorted.find &k &m) with | | a end.
+      + quod idem est.
+      + ex &absent quodlibet.
+    }
+    leibniz &vanishing in |- *.
+    ipso (&bottom
+           (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m)
+             (Map.Sorted.keys &m))).
+Qed.
+
 End sum. (* Map.Sorted.Annotated.sum *)
 
 Module mapping. (* Map.Sorted.Annotated.mapping *)
