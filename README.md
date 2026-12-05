@@ -128,12 +128,7 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 - [Base types](docs/base.md): the types whose values can be listed, `Bool`, `Comparison`, etc.
 - [Numbers](docs/numbers.md): the number types, their arithmetic and their literals.
 - [Collections](docs/collections.md): lists, trees, sets, maps, etc.
-- [Option](docs/option.md): a value or none.
-- [Result](docs/result.md): a value or an error.
-- [Assignment](docs/assignment.md): a key given a value, with `store` and `select`.
-- [Machine units](docs/machine.md): bits, bytes, words, fixed-width integers, etc.
-- [Text](docs/text.md): characters and strings in ASCII and UTF-8.
-- [Calendar](docs/calendar.md): months, weekdays and Gregorian dates.
-- [JSON](docs/json.md): JSON values, their generator and their parser.
+- [Type formers](docs/former.md): the types built from other types, such as pairs and choices, and from there `Option` and `Result`.
+- [Coding](docs/coding.md): the encodings of values, and from there the machine units, text, the calendar and JSON.
 - [Extraction](docs/extraction.md): the library extracted to OCaml.
 - [Development](docs/development.md): the maintenance commands and the test suite.
