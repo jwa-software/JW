@@ -1995,6 +1995,114 @@ Proof.
     = (&n + &m)%n   per Nat.addition.commutativity &m &n.
 Qed.
 
+Example core_tactic_all_delivers_euclid_order
+  : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
+      a = b -> (b <= c)%n0 -> (c < d)%n0 -> d = (d + 0)%n0 -> (a < d + 0)%n0.
+Proof.
+  intros a b c d e le lt f.
+  euclid &a
+    =  &b             per &e
+    <= &c             per &le
+    <  &d             per &lt
+    =  (&d + 0)%n0    per &f.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_with_equality
+  : forall (a : Nat0) (b : Nat0) (c : Nat0), (a <= b)%n0 -> (b <= c)%n0 -> (a <= c)%n0.
+Proof.
+  intros a b c h k.
+  euclid &a
+    <= &b   per &h
+    <= &c   per &k.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_weakened
+  : forall (a : Nat0) (b : Nat0) (c : Nat0), (a < b)%n0 -> (b <= c)%n0 -> (a <= c)%n0.
+Proof.
+  intros a b c h k.
+  euclid &a
+    <  &b   per &h
+    <= &c   per &k.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_downward
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      (a > b)%n0 -> (b >= c)%n0 -> c = (c + 0)%n0 -> (a > c + 0)%n0.
+Proof.
+  intros a b c h k e.
+  euclid &a
+    >  &b            per &h
+    >= &c            per &k
+    =  (&c + 0)%n0   per &e.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_turnstile
+  : forall (n : Nat0) (u : Nat0), (n < u * u)%n0 -> (u * u <= n)%n0 -> Falsum.
+Proof.
+  intros n u beyond le.
+  euclid &n
+    <  (&u * &u)%n0   per &beyond
+    <= &n             per &le
+    |- loop.
+  ex (Nat0.order.strict.irreflexivity &n &loop) quodlibet.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_as_a_term
+  : forall (a : Nat0) (b : Nat0) (c : Nat0), (a < b)%n0 -> (b < c)%n0 -> (a < c)%n0.
+Proof.
+  intros a b c h k.
+  let proof l : (&a < &c)%n0 := euclid &a
+    < &b   per &h
+    < &c   per &k.
+  ipso (euclid &a
+    < &b   per &h
+    < &c   per &k).
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_of_integers
+  : forall (x : Integer) (y : Integer) (z : Integer),
+      (x < y)%z -> (y + 0 <= z)%z -> y = (y + 0)%z -> (x < z)%z.
+Proof.
+  intros x y z h k e.
+  euclid &x
+    <  &y           per &h
+    =  (&y + 0)%z   per &e
+    <= &z           per &k.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_refusing
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      (a < b)%n0 -> (b <= c)%n0 -> a = (a + 0)%n0 -> (c > a)%n0 -> (a < c)%n0.
+Proof.
+  intros a b c lt le e gt.
+  Fail euclid &a
+    < &b   per &lt
+    > &c   per &gt.
+  Fail euclid &a
+    <= &b   per &lt
+    <= &c   per &le.
+  Fail euclid &a
+    < &b   per &lt
+    < &c   per &le.
+  Fail euclid &a
+    <  &b   per &lt, &le
+    <= &c   per &le.
+  Fail euclid &a
+    <  &b   per definitionem
+    <= &c   per &le.
+  Fail euclid &a
+    < &c   per &lt.
+  Fail euclid &a
+    < &b   per &e.
+  Fail euclid &a
+    <  &b   per &lt
+    <= &c   per &le
+    |- lt.
+  euclid &a
+    <  &b   per &lt
+    <= &c   per &le.
+Qed.
+
 Module strict.
 
 Ltac2 Set Local.checking := Strict.
