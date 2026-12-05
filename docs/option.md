@@ -1,0 +1,50 @@
+<!--
+SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+-->
+
+# Option
+
+`Option A` is a value of `A`, or none: the answer of an operation that has no value for some of its inputs. It stands in `theories/Types/Former/Option.v`, and `From Principia Require Import Types.All` brings it.
+
+- **The problem.** The character at a position of a string exists only when the position is inside the string. A function that answers for every position needs an answer for the others too. A default character would be a lie, and a proof that the position is inside would have to be carried by every caller.
+- **The type.** `Some a` holds the value `a`, and `None` holds nothing. Both are written bare, without `Option.` in front.
+- **What it does not say.** Why there is no value. An operation that fails for a reason answers with a [Result](result.md).
+
+---
+
+## Working with an option
+
+```
+From Principia Require Import Coding.All.
+
+Compute Ascii.String.get "abc" 1%nat0_fast_decimal.       (* Some "b"%ac *)
+Compute Ascii.String.get "abc" 3%nat0_fast_decimal.       (* None *)
+
+Compute Option.map Bool.negate (Some true).               (* Some false *)
+Compute Option.map Bool.negate None.                      (* None *)
+Compute Option.unwrap.or false None.                      (* false *)
+Compute Option.test.some (Some true).                     (* true *)
+Compute Option.adjoin Nat0.add (Some 2%n0) (Some 3%n0).   (* Some 5%n0 *)
+Compute Option.adjoin Nat0.add (Some 2%n0) None.          (* Some 2%n0 *)
+```
+
+- **`Option.map f o`** applies `f` to the value, and `None` stays `None`.
+- **`Option.bind o f`** hands the value to `f`, which may answer `None` in turn, so a chain of `bind` stops at the first `None`.
+- **`Option.unwrap.or d o`** is the value, or `d` when there is none. `Option.unwrap o h` needs no `d`: it takes a proof `h` of `~ (o = None)`.
+
+The other operations, `Option.test.some`, `Option.adjoin`, etc., stand in the same file.
+
+---
+
+## The classes it is an instance of
+
+- **`Functor` and `Monad`.** `Option.map` and `Option.bind` are their operations, by the instances `Option_functor` and `Option_monad`.
+- **`Comparable`.** Where the values have a `Comparable` instance, so have the options: `Comparable.equal_to (Some true) None` is `false`.
+- **`Monoid`.** `Option.adjoin op` makes a monoid of any semigroup `op`, with `None` as its identity. See [Algebra](algebra.md#monoid).
+
+---
+
+## The laws
+
+The laws of each operation stand in `theories/Types/Former/Option.v`, under the noun of the operation: those of `map` under `Option.mapping`, those of `bind` under `Option.binding`. `Search _ inside Option.` lists them.
