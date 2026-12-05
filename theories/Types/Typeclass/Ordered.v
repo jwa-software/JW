@@ -633,40 +633,37 @@ Proof.
   intros A c lt C l m n.
   lemma forth : Closure.Reflexive &lt (min &c (min &c &l &m) &n) (min &c &l (min &c &m &n)).
   {
+    let proof below_l := euclid min c (min c l m) n
+      <= min c l m   per minimum.left.projection (min c l m) n
+      <= l           per minimum.left.projection l m.
+    let proof below_m := euclid min c (min c l m) n
+      <= min c l m   per minimum.left.projection (min c l m) n
+      <= m           per minimum.right.projection l m.
     ipso (minimum.universality
             (min c (min c l m) n) l (min c m n)
-            (Closure.Reflexive.transitivity
-              (min c (min c l m) n) (min c l m) l
-              (minimum.left.projection (min c l m) n)
-              (minimum.left.projection l m))
+            &below_l
             (minimum.universality
               (min c (min c l m) n) m n
-              (Closure.Reflexive.transitivity
-                  (min c (min c l m) n) (min c l m) m
-                  (minimum.left.projection (min c l m) n)
-                  (minimum.right.projection l m))
-              (minimum.right.projection
-                  (min c l m) n))).
+              &below_m
+              (minimum.right.projection (min c l m) n))).
   }
   lemma back : Closure.Reflexive &lt (min &c &l (min &c &m &n)) (min &c (min &c &l &m) &n).
   {
+    let proof below_m := euclid min c l (min c m n)
+      <= min c m n   per minimum.right.projection l (min c m n)
+      <= m           per minimum.left.projection m n.
+    let proof below_n := euclid min c l (min c m n)
+      <= min c m n   per minimum.right.projection l (min c m n)
+      <= n           per minimum.right.projection m n.
     ipso (minimum.universality
             (min c l (min c m n))
             (min c l m)
             n
             (minimum.universality
               (min c l (min c m n)) l m
-              (minimum.left.projection
-                  l
-                  (min c m n))
-              (Closure.Reflexive.transitivity
-                  (min c l (min c m n)) (min c m n) m
-                  (minimum.right.projection l (min c m n))
-                  (minimum.left.projection m n)))
-            (Closure.Reflexive.transitivity
-              (min c l (min c m n)) (min c m n) n
-              (minimum.right.projection l (min c m n))
-              (minimum.right.projection m n))).
+              (minimum.left.projection l (min c m n))
+              &below_m)
+            &below_n).
   }
   ipso (Closure.Reflexive.antisymmetry
           (min c (min c l m) n)
@@ -810,39 +807,45 @@ Proof.
     match (Closure.Reflexive.totality &b &c) with | bc | cb end.
     - let proof top : Closure.Reflexive &lt (max &compare &b &c) &c :=
         maximum.universality &c &b &c &bc (Closure.Reflexive.reflexivity &c).
+      let proof narrowed := euclid min &compare &a (max &compare &b &c)
+        <= max &compare &b &c   per minimum.right.projection &a (max &compare &b &c)
+        <= &c                   per &top.
       let proof below : Closure.Reflexive &lt (min &compare &a (max &compare &b &c)) (min &compare &a &c) :=
         minimum.universality (min &compare &a (max &compare &b &c)) &a &c
-          (minimum.left.projection &a (max &compare &b &c))
-          (Closure.Reflexive.transitivity _ _ _
-            (minimum.right.projection &a (max &compare &b &c)) &top).
-      ipso
-        (Closure.Reflexive.transitivity _ _ _ &below
-          (maximum.right.injection (min &compare &a &b) (min &compare &a &c))).
+          (minimum.left.projection &a (max &compare &b &c)) &narrowed.
+      euclid min &compare &a (max &compare &b &c)
+        <= min &compare &a &c   per &below
+        <= max &compare (min &compare &a &b) (min &compare &a &c)
+             per maximum.right.injection (min &compare &a &b) (min &compare &a &c).
     - let proof top : Closure.Reflexive &lt (max &compare &b &c) &b :=
         maximum.universality &b &b &c (Closure.Reflexive.reflexivity &b) &cb.
+      let proof narrowed := euclid min &compare &a (max &compare &b &c)
+        <= max &compare &b &c   per minimum.right.projection &a (max &compare &b &c)
+        <= &b                   per &top.
       let proof below : Closure.Reflexive &lt (min &compare &a (max &compare &b &c)) (min &compare &a &b) :=
         minimum.universality (min &compare &a (max &compare &b &c)) &a &b
-          (minimum.left.projection &a (max &compare &b &c))
-          (Closure.Reflexive.transitivity _ _ _
-            (minimum.right.projection &a (max &compare &b &c)) &top).
-      ipso
-        (Closure.Reflexive.transitivity _ _ _ &below
-          (maximum.left.injection (min &compare &a &b) (min &compare &a &c))).
+          (minimum.left.projection &a (max &compare &b &c)) &narrowed.
+      euclid min &compare &a (max &compare &b &c)
+        <= min &compare &a &b   per &below
+        <= max &compare (min &compare &a &b) (min &compare &a &c)
+             per maximum.left.injection (min &compare &a &b) (min &compare &a &c).
   }
   lemma back
     : Closure.Reflexive &lt (max &compare (min &compare &a &b) (min &compare &a &c))
         (min &compare &a (max &compare &b &c)).
   {
+    let proof within_b := euclid min &compare &a &b
+      <= &b                   per minimum.right.projection &a &b
+      <= max &compare &b &c   per maximum.left.injection &b &c.
+    let proof within_c := euclid min &compare &a &c
+      <= &c                   per minimum.right.projection &a &c
+      <= max &compare &b &c   per maximum.right.injection &b &c.
     ipso
       (maximum.universality (min &compare &a (max &compare &b &c)) (min &compare &a &b) (min &compare &a &c)
         (minimum.universality (min &compare &a &b) &a (max &compare &b &c)
-          (minimum.left.projection &a &b)
-          (Closure.Reflexive.transitivity _ _ _
-            (minimum.right.projection &a &b) (maximum.left.injection &b &c)))
+          (minimum.left.projection &a &b) &within_b)
         (minimum.universality (min &compare &a &c) &a (max &compare &b &c)
-          (minimum.left.projection &a &c)
-          (Closure.Reflexive.transitivity _ _ _
-            (minimum.right.projection &a &c) (maximum.right.injection &b &c)))).
+          (minimum.left.projection &a &c) &within_c)).
   }
   ipso (Closure.Reflexive.antisymmetry _ _ &forth &back).
 Qed.
@@ -882,41 +885,38 @@ Proof.
   intros A c lt C l m n.
   lemma forth : Closure.Reflexive &lt (max &c (max &c &l &m) &n) (max &c &l (max &c &m &n)).
   {
+    let proof above_m := euclid m
+      <= max c m n             per maximum.left.injection m n
+      <= max c l (max c m n)   per maximum.right.injection l (max c m n).
+    let proof above_n := euclid n
+      <= max c m n             per maximum.right.injection m n
+      <= max c l (max c m n)   per maximum.right.injection l (max c m n).
     ipso (maximum.universality
             (max c l (max c m n))
             (max c l m)
             n
             (maximum.universality
               (max c l (max c m n)) l m
-              (maximum.left.injection
-                  l (max c m n))
-              (Closure.Reflexive.transitivity
-                  m (max c m n) (max c l (max c m n))
-                  (maximum.left.injection m n)
-                  (maximum.right.injection l (max c m n))))
-            (Closure.Reflexive.transitivity
-              n (max c m n) (max c l (max c m n))
-              (maximum.right.injection m n)
-              (maximum.right.injection l (max c m n)))).
+              (maximum.left.injection l (max c m n))
+              &above_m)
+            &above_n).
   }
   lemma back : Closure.Reflexive &lt (max &c &l (max &c &m &n)) (max &c (max &c &l &m) &n).
   {
+    let proof above_l := euclid l
+      <= max c l m             per maximum.left.injection l m
+      <= max c (max c l m) n   per maximum.left.injection (max c l m) n.
+    let proof above_m := euclid m
+      <= max c l m             per maximum.right.injection l m
+      <= max c (max c l m) n   per maximum.left.injection (max c l m) n.
     ipso (maximum.universality
             (max c (max c l m) n)
             l (max c m n)
-            (Closure.Reflexive.transitivity
-              l (max c l m) (max c (max c l m) n)
-              (maximum.left.injection l m)
-              (maximum.left.injection (max c l m)
-              n))
+            &above_l
             (maximum.universality
               (max c (max c l m) n) m n
-              (Closure.Reflexive.transitivity
-                  m (max c l m) (max c (max c l m) n)
-                  (maximum.right.injection l m)
-                  (maximum.left.injection (max c l m) n))
-              (maximum.right.injection
-                  (max c l m) n))).
+              &above_m
+              (maximum.right.injection (max c l m) n))).
   }
   ipso (Closure.Reflexive.antisymmetry
           (max c (max c l m) n)

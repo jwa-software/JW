@@ -2788,29 +2788,12 @@ Proof.
         := multiplication.right.order.extensivity k (+ d).
       let proof grow
         := addition.right.order.extensivity r ((+ k) * (+ d)).
-      let proof span
-        := Closure.Reflexive.transitivity
-              (+ d)
-              ((+ k) * (+ d))
-              (r + ((+ k) * (+ d)))
-              reach
-              grow.
-      let proof i
-        := order.strict.irreflexivity (+ d).
-      simpl (~ _) in i.
-      simpl Closure.Reflexive in span.
-      match span with
-      | s1
-      | s2
-      end.
-      +
-        leibniz (symm s1) in bound.
-        modus ponens i, bound |- falso.
-        ex falso quodlibet.
-      +
-        let proof loop := order.strict.transitivity s2 bound.
-        modus ponens i, loop |- falso.
-        ex falso quodlibet.
+      euclid + d
+        <= (+ k) * (+ d)         per reach
+        <= r + ((+ k) * (+ d))   per grow
+        <  + d                   per bound
+        |- loop.
+      ex (order.strict.irreflexivity (+ d) loop) quodlibet.
     - match rest with
       | equal
       | above
@@ -2841,27 +2824,12 @@ Proof.
           := addition.right.order.extensivity
                 (n %. d)
                 ((+ k) * (+ d)).
-        let proof span
-          := Closure.Reflexive.transitivity
-                (+ d)
-                ((+ k) * (+ d))
-                ((n %. d) + ((+ k) * (+ d)))
-                reach
-                grow.
-        let proof i
-          := order.strict.irreflexivity (+ d).
-        simpl (~ _) in i.
-        simpl Closure.Reflexive in span.
-        match span with
-        | s1
-        | s2
-        end.
-        * leibniz (symm s1) in b.
-          modus ponens i, b |- falso.
-          ex falso quodlibet.
-        * let proof loop := order.strict.transitivity s2 b.
-          modus ponens i, loop |- falso.
-          ex falso quodlibet.
+        euclid + d
+          <= (+ k) * (+ d)                per reach
+          <= (n %. d) + ((+ k) * (+ d))   per grow
+          <  + d                          per b
+          |- loop.
+        ex (order.strict.irreflexivity (+ d) loop) quodlibet.
   }
   divide et impera.
   -
@@ -3074,8 +3042,9 @@ Proof.
       leibniz (addition.commutativity (&q * (+ &d)) &r) in |- *.
       ipso (addition.right.order.extensivity &r (&q * (+ &d))).
     }
-    ipso (Closure.Reflexive.transitivity (&m * (+ &d)) (&q * (+ &d)) (&q * (+ &d) + &r)
-            (&raised &m &q &h) &whole).
+    euclid &m * (+ &d)
+      <= &q * (+ &d)        per &raised &m &q &h
+      <= &q * (+ &d) + &r   per &whole.
 Qed.
 
 (* Adding the divisor adds one to the quotient: [((n /. d) + 1) * d] plus
@@ -9260,7 +9229,9 @@ Proof.
     let proof first := Nat0.multiplication.left.order.monotonicity &a &a &b &h.
     let proof second := Nat0.multiplication.left.order.monotonicity &b &a &b &h.
     leibniz (Nat0.multiplication.commutativity &b &a) in &second.
-    ipso (Closure.Reflexive.transitivity (&a * &a)%n0 (&a * &b)%n0 (&b * &b)%n0 &first &second).
+    euclid (&a * &a)%n0
+      <= (&a * &b)%n0   per &first
+      <= (&b * &b)%n0   per &second.
   }
   lemma magnitude
     : forall (p : Nat.Fast),
@@ -9289,12 +9260,12 @@ Proof.
       match &hd with | low rest end.
       match &rest with | _ rest' end.
       match &rest' with | small _ end.
-      let proof reach :=
-        Closure.Reflexive.transitivity (&a * &a)%n0 (&d * &d)%n0 (convert.into.nat0 &n)
-          (&squaring &a &d &low) &small.
-      ex (Nat0.order.strict.irreflexivity (convert.into.nat0 &n)
-            (Closure.Reflexive.right.absorption &h &reach))
-        quodlibet.
+      euclid convert.into.nat0 &n
+        <  (&a * &a)%n0           per &h
+        <= (&d * &d)%n0           per &squaring &a &d &low
+        <= convert.into.nat0 &n   per &small
+        |- loop.
+      ex (Nat0.order.strict.irreflexivity (convert.into.nat0 &n) &loop) quodlibet.
   }
   lemma guard
     : forall (q : Nat.Fast) (y : Bool),
