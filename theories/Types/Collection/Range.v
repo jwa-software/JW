@@ -391,13 +391,11 @@ Proof.
   {
     intros j d.
     mutatis mutandis in |- *.
-    match (Nat0.multiplication.identity (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
-      with | one _ end.
     leibniz
       (Nat0.multiplication.right.distributivity.over.addition
         (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat0.Fast.convert.into.nat0 &j)
         (Nat0.Positive Nat.One)),
-      &one
+      (Nat0.multiplication.left.identity (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
       in |- *.
     quod idem est.
   }

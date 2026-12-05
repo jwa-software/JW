@@ -4662,7 +4662,7 @@ Proof.
       + intro c.
         match &c with | low high end.
         mutatis mutandis in &low, &high.
-        match (Nat0.addition.identity (Nat0.Fast.convert.into.nat0 &n)) with | _ r end.
+        let proof r := Nat0.addition.right.identity (Nat0.Fast.convert.into.nat0 &n).
         leibniz &r in &high.
         let proof loop := Closure.Reflexive.right.absorption &high &low.
         ex (Nat0.order.strict.irreflexivity _ &loop) quodlibet.
@@ -4679,8 +4679,7 @@ Proof.
             let k := Nat0.Fast.convert.into.nat0 (List.length &l') in |- *.
             let proof up := Nat0.addition.order.strict.monotonicity
                               &x Nat0.Zero (++ &k)%n0 (Nat0.incrementation.order.positivity &k).
-            match (Nat0.addition.identity &x) with | _ r end.
-            leibniz &r in &up.
+            leibniz (Nat0.addition.right.identity &x) in &up.
             ipso &up.
           }
           ipso (conjoin (Closure.Reflexive.reflexivity &n), &above).

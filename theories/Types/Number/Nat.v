@@ -949,6 +949,14 @@ Qed.
 
 Module left. (* Nat.multiplication.left *)
 
+(* Nat.multiplication.left.identity *)
+Theorem identity : forall (n : Nat), 1 * n = n.
+Proof.
+  intro n.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
 Module distributivity. (* Nat.multiplication.left.distributivity *)
 
 Module over. (* Nat.multiplication.left.distributivity.over *)
@@ -1036,6 +1044,14 @@ End left. (* Nat.multiplication.left *)
 
 Module right. (* Nat.multiplication.right *)
 
+(* Nat.multiplication.right.identity *)
+Theorem identity : forall (n : Nat), n * 1 = n.
+Proof.
+  intro n.
+  leibniz (multiplication.commutativity &n 1) in |- *.
+  ipso (multiplication.left.identity &n).
+Qed.
+
 Module distributivity. (* Nat.multiplication.right.distributivity *)
 
 Module over. (* Nat.multiplication.right.distributivity.over *)
@@ -1101,13 +1117,10 @@ Qed.
 Theorem identity
   : forall (n : Nat), (1 * n = n) /\ (n * 1 = n).
 Proof.
-  intros n.
+  intro n.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
-  - leibniz (multiplication.commutativity n 1) in |- *.
-    simpl in |- *.
-    quod idem est.
+  - ipso (multiplication.left.identity &n).
+  - ipso (multiplication.right.identity &n).
 Qed.
 
 Module identity. (* Nat.multiplication.identity *)
@@ -1177,7 +1190,7 @@ Proof.
   lemma wider : forall (x : Nat) (y : Nat), x <= x * y.
   {
     intros x y.
-    match (multiplication.identity &x) with | _ unit end.
+    let proof unit := multiplication.right.identity &x.
     match &y with | One | Successor y' end.
     - leibniz &unit in |- *.
       ipso (Closure.Reflexive.reflexivity &x).
@@ -3143,12 +3156,10 @@ Proof.
     simpl in |- *.
     quod idem est.
   -
-    let proof i := Nat.multiplication.identity (convert.into.nat &b).
-    match &i with | l r end.
     lemma f : convert.into.nat (&b * Unity) = convert.into.nat &b.
     {
       leibniz (conversion.multiplication &b Unity) in |- *.
-      ipso &r.
+      ipso (Nat.multiplication.right.identity (convert.into.nat &b)).
     }
     ipso (conversion.injectivity &f).
 Qed.

@@ -281,7 +281,7 @@ Proof.
         (U' <= U)%n0 -> (W * U' + (0 + R) < W * U + Nat0.increment R)%n0.
   {
     intros W U U' R le.
-    match (Nat0.addition.identity &R) with | z _ end.
+    let proof z := Nat0.addition.left.identity &R.
     leibniz &z in |- *.
     let proof f := Nat0.multiplication.left.order.monotonicity &W _ _ &le.
     let proof h

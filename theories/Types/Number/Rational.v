@@ -1173,8 +1173,7 @@ Proof.
     leibniz (Integer.multiplication.right.identity (numerator x)) in |- *.
     leibniz (Integer.multiplication.left.annihilation (denominator x)) in |- *.
     leibniz (Integer.addition.right.identity (numerator x)) in |- *.
-    match (Nat.multiplication.identity (denominator x)) with | _ unit end.
-    leibniz unit in |- *.
+    leibniz (Nat.multiplication.right.identity (denominator x)) in |- *.
     ipso (making.retraction x).
   }
   ipso facto.
