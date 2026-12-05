@@ -80,7 +80,7 @@ Qed.
 What differs from a file written against Rocq's own library:
 
 - **The tactics are the library's.** `ipso` closes a goal with a term that proves it, where Rocq writes `exact`; Rocq's own tactics are not loaded. See [The tactic language](tactic.md).
-- **A name of the proof context takes `&`.** `&m` is the `m` that `intros` introduced, and `Nat0.addition.commutativity`, a name of the library, takes none.
+- **`&` marks a name of the proof context.** `&m` is the `m` that `intros` introduced, told apart from `Nat0.addition.commutativity`, a name of the library. The mark is optional: a bare `m` is accepted too.
 - **A key says whose notation is meant.** Under `%n0` the numbers and `+` are those of `Nat0`, under `%u8` those of `U8`. See [Numbers](numbers.md) and [Machine units](machine.md).
 
 ---
