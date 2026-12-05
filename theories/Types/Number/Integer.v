@@ -503,79 +503,107 @@ End inversion. (* Integer.difference.nat.right.inversion *)
 
 End right. (* Integer.difference.nat.right *)
 
+(* The three cases of [p] against [q], with the value of [sub.nat p q] in
+ * each: a law of [sub.nat] holds when it holds below, at and above.
+ *)
+(* Integer.difference.nat.analysis *)
+Local Lemma analysis
+  : forall (P : Nat -> Nat -> Integer -> Prop),
+      (forall (k : Nat) (p : Nat), P p (k + p)%n (- k)) ->
+      (forall (p : Nat), P p p 0) ->
+      (forall (k : Nat) (q : Nat), P (k + q)%n q (+ k)) ->
+      forall (p : Nat) (q : Nat), P p q (sub.nat p q).
+Proof.
+  intros P below same above p q.
+  match (Nat.order.strict.trichotomy &p &q) with | lt | rest end.
+  - simpl ( _ < _ )%n in &lt.
+    match &lt with | k e end.
+    leibniz <- &e, (Nat.addition.commutativity &p &k) in |- *.
+    leibniz (difference.nat.right.inversion.addition &k &p) in |- *.
+    ipso (&below &k &p).
+  - match &rest with | eq | gt end.
+    + leibniz &eq in |- *.
+      leibniz (difference.nat.reflexivity &q) in |- *.
+      ipso (&same &q).
+    + simpl ( _ < _ )%n in &gt.
+      match &gt with | k e end.
+      leibniz <- &e, (Nat.addition.commutativity &q &k) in |- *.
+      leibniz (difference.nat.left.inversion.addition &k &q) in |- *.
+      ipso (&above &k &q).
+Qed.
+
 (* Integer.difference.nat.invariance *)
 Lemma invariance
   : forall {p : Nat} {q : Nat} {r : Nat} {s : Nat},
       (p + s)%n = (r + q)%n -> sub.nat p q = sub.nat r s.
 Proof.
-  intros p q r s h.
-  let proof t := Nat.order.strict.trichotomy p q.
-  match t with | lt | rest end.
-  - simpl ( _ < _ )%n in lt.
-    match &lt with | k e end.
-    symm in e.
-    leibniz e in h |- *.
-    leibniz (Nat.addition.commutativity p k) in |- *.
-    leibniz (difference.nat.right.inversion.addition k p) in |- *.
-    leibniz (Nat.addition.left.commutativity r p k) in h.
-    let proof e'' := Nat.addition.left.cancellation h.
-    leibniz e'' in |- *.
-    leibniz (Nat.addition.commutativity r k) in |- *.
-    leibniz (difference.nat.right.inversion.addition k r) in |- *.
+  lemma below
+    : forall (k : Nat) (p : Nat) (r : Nat) (s : Nat),
+        (p + s)%n = (r + (k + p))%n -> - k = sub.nat r s.
+  {
+    intros k p r s h.
+    leibniz (Nat.addition.commutativity &k &p), (Nat.addition.left.commutativity &r &p &k) in &h.
+    leibniz (Nat.addition.left.cancellation &h), (Nat.addition.commutativity &r &k) in |- *.
+    leibniz (difference.nat.right.inversion.addition &k &r) in |- *.
     quod idem est.
-  - match rest with | eq | gt end.
-    + leibniz &eq in h |- *.
-      leibniz (difference.nat.reflexivity q) in |- *.
-      leibniz (Nat.addition.commutativity r q) in h.
-      let proof e := Nat.addition.left.cancellation h.
-      leibniz e in |- *.
-      leibniz (difference.nat.reflexivity r) in |- *.
-      quod idem est.
-    + simpl ( _ < _ )%n in gt.
-      match &gt with | k e end.
-      symm in e.
-      leibniz e in h |- *.
-      leibniz (Nat.addition.commutativity q k) in |- *.
-      leibniz (difference.nat.left.inversion.addition k q) in |- *.
-      leibniz (Nat.addition.associativity q k s) in h.
-      leibniz (Nat.addition.commutativity r q) in h.
-      let proof e'' := Nat.addition.left.cancellation h.
-      symm in e''.
-      leibniz e'' in |- *.
-      leibniz (difference.nat.left.inversion.addition k s) in |- *.
-      quod idem est.
+  }
+  lemma same
+    : forall (p : Nat) (r : Nat) (s : Nat), (p + s)%n = (r + p)%n -> 0 = sub.nat r s.
+  {
+    intros p r s h.
+    leibniz (Nat.addition.commutativity &r &p) in &h.
+    leibniz (Nat.addition.left.cancellation &h), (difference.nat.reflexivity &r) in |- *.
+    quod idem est.
+  }
+  lemma above
+    : forall (k : Nat) (q : Nat) (r : Nat) (s : Nat),
+        ((k + q) + s)%n = (r + q)%n -> + k = sub.nat r s.
+  {
+    intros k q r s h.
+    leibniz
+      (Nat.addition.commutativity &k &q), (Nat.addition.associativity &q &k &s),
+      (Nat.addition.commutativity &r &q)
+      in &h.
+    leibniz <- (Nat.addition.left.cancellation &h) in |- *.
+    leibniz (difference.nat.left.inversion.addition &k &s) in |- *.
+    quod idem est.
+  }
+  intros p q r s h.
+  ipso
+    (difference.nat.analysis
+      (fun (p : Nat) (q : Nat) (d : Integer) .
+        forall (r : Nat) (s : Nat), (p + s)%n = (r + q)%n -> d = sub.nat r s)
+      &below &same &above &p &q &r &s &h).
 Qed.
 
 (* Integer.difference.nat.negation *)
 Lemma negation
   : forall (p : Nat) (q : Nat), negate (sub.nat p q) = sub.nat q p.
 Proof.
-  intros p q.
-  let proof t := Nat.order.strict.trichotomy p q.
-  match t with | lt | rest end.
-  - simpl ( _ < _ )%n in lt.
-    match &lt with | k e end.
-    symm in e.
-    leibniz e in |- *.
-    leibniz (Nat.addition.commutativity p k) in |- *.
-    leibniz (difference.nat.right.inversion.addition k p) in |- *.
-    leibniz (difference.nat.left.inversion.addition  k p) in |- *.
+  lemma below : forall (k : Nat) (p : Nat), negate (- k) = sub.nat (k + p)%n p.
+  {
+    intros k p.
+    leibniz (difference.nat.left.inversion.addition &k &p) in |- *.
     simpl in |- *.
     quod idem est.
-  - match rest with | eq | gt end.
-    + leibniz &eq in |- *.
-      leibniz (difference.nat.reflexivity q) in |- *.
-      simpl in |- *.
-      quod idem est.
-    + simpl ( _ < _ )%n in gt.
-      match &gt with | k e end.
-      symm in e.
-      leibniz e in |- *.
-      leibniz (Nat.addition.commutativity q k) in |- *.
-      leibniz (difference.nat.left.inversion.addition  k q) in |- *.
-      leibniz (difference.nat.right.inversion.addition k q) in |- *.
-      simpl in |- *.
-      quod idem est.
+  }
+  lemma same : forall (p : Nat), negate 0 = sub.nat p p.
+  {
+    intro p.
+    leibniz (difference.nat.reflexivity &p) in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma above : forall (k : Nat) (q : Nat), negate (+ k) = sub.nat q (k + q)%n.
+  {
+    intros k q.
+    leibniz (difference.nat.right.inversion.addition &k &q) in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  ipso
+    (difference.nat.analysis (fun (p : Nat) (q : Nat) (d : Integer) . negate d = sub.nat q p)
+      &below &same &above).
 Qed.
 
 (* Integer.difference.nat.specification *)
@@ -584,30 +612,32 @@ Lemma specification
       (ramp (sub.nat p q) + q)%n0
     = (ramp (negate (sub.nat p q)) + p)%n0.
 Proof.
-  intros p q.
-  let proof t := Nat.order.strict.trichotomy p q.
-  match t with | lt | rest end.
-  - simpl ( _ < _ )%n in lt.
-    match &lt with | k e end.
-    symm in e.
-    leibniz e in |- *.
-    leibniz (Nat.addition.commutativity p k) in |- *.
-    leibniz (difference.nat.right.inversion.addition k p) in |- *.
+  lemma below
+    : forall (k : Nat) (p : Nat),
+        (ramp (- k) + (k + p)%n)%n0 = (ramp (negate (- k)) + p)%n0.
+  {
+    intros k p.
     simpl in |- *.
     quod idem est.
-  - match rest with | eq | gt end.
-    + leibniz &eq in |- *.
-      leibniz (difference.nat.reflexivity q) in |- *.
-      simpl in |- *.
-      quod idem est.
-    + simpl ( _ < _ )%n in gt.
-      match &gt with | k e end.
-      symm in e.
-      leibniz e in |- *.
-      leibniz (Nat.addition.commutativity q k) in |- *.
-      leibniz (difference.nat.left.inversion.addition k q) in |- *.
-      simpl in |- *.
-      quod idem est.
+  }
+  lemma same : forall (p : Nat), (ramp Zero + p)%n0 = (ramp (negate Zero) + p)%n0.
+  {
+    intro p.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma above
+    : forall (k : Nat) (q : Nat),
+        (ramp (+ k) + q)%n0 = (ramp (negate (+ k)) + (k + q)%n)%n0.
+  {
+    intros k q.
+    simpl in |- *.
+    quod idem est.
+  }
+  ipso
+    (difference.nat.analysis
+      (fun (p : Nat) (q : Nat) (d : Integer) . (ramp d + q)%n0 = (ramp (negate d) + p)%n0)
+      &below &same &above).
 Qed.
 
 Module negative. (* Integer.difference.nat.negative *)
@@ -684,37 +714,36 @@ Lemma scaling
   : forall (k : Nat) (p : Nat) (q : Nat),
       (+ k) * sub.nat p q = sub.nat (k * p)%n (k * q)%n.
 Proof.
-  intros k p q.
-  let proof t := Nat.order.strict.trichotomy p q.
-  match t with | lt | rest end.
-  - simpl ( _ < _ )%n in lt.
-    match &lt with | j e end.
-    symm in e.
-    leibniz e in |- *.
-    leibniz (Nat.addition.commutativity p j) in |- *.
-    leibniz (difference.nat.right.inversion.addition j p) in |- *.
+  intro k.
+  lemma below
+    : forall (j : Nat) (p : Nat), (+ &k) * (- j) = sub.nat (&k * p)%n (&k * (j + p))%n.
+  {
+    intros j p.
     simpl in |- *.
-    leibniz (Nat.multiplication.left.distributivity.over.addition k j p) in |- *.
-    leibniz (difference.nat.right.inversion.addition
-              (k * j)%n (k * p)%n) in |- *.
+    leibniz (Nat.multiplication.left.distributivity.over.addition &k &j &p) in |- *.
+    leibniz (difference.nat.right.inversion.addition (&k * &j)%n (&k * &p)%n) in |- *.
     quod idem est.
-  - match rest with | eq | gt end.
-    + leibniz &eq in |- *.
-      leibniz (difference.nat.reflexivity q) in |- *.
-      leibniz (difference.nat.reflexivity (k * q)%n) in |- *.
-      simpl in |- *.
-      quod idem est.
-    + simpl ( _ < _ )%n in gt.
-      match &gt with | j e end.
-      symm in e.
-      leibniz e in |- *.
-      leibniz (Nat.addition.commutativity q j) in |- *.
-      leibniz (difference.nat.left.inversion.addition j q) in |- *.
-      simpl in |- *.
-      leibniz (Nat.multiplication.left.distributivity.over.addition k j q) in |- *.
-      leibniz (difference.nat.left.inversion.addition
-                (k * j)%n (k * q)%n) in |- *.
-      quod idem est.
+  }
+  lemma same : forall (p : Nat), (+ &k) * 0 = sub.nat (&k * p)%n (&k * p)%n.
+  {
+    intro p.
+    leibniz (difference.nat.reflexivity (&k * &p)%n) in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma above
+    : forall (j : Nat) (q : Nat), (+ &k) * (+ j) = sub.nat (&k * (j + q))%n (&k * q)%n.
+  {
+    intros j q.
+    simpl in |- *.
+    leibniz (Nat.multiplication.left.distributivity.over.addition &k &j &q) in |- *.
+    leibniz (difference.nat.left.inversion.addition (&k * &j)%n (&k * &q)%n) in |- *.
+    quod idem est.
+  }
+  ipso
+    (difference.nat.analysis
+      (fun (p : Nat) (q : Nat) (d : Integer) . (+ &k) * d = sub.nat (&k * p)%n (&k * q)%n)
+      &below &same &above).
 Qed.
 
 End nat. (* Integer.difference.nat *)
