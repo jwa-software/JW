@@ -52,6 +52,20 @@ Definition StrictlyBelow :=
 Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
   : principia_lattice_scope.
 
+(* A step of a chain of [euclid] that opens with [[=] or [[[]: the first step
+ * of the chain, and a step after another.
+ *)
+Notation "x [= y 'per' t" := (EUCLID.start x (EUCLID.Related Below) y t)
+  (only parsing).
+Notation "x [[ y 'per' t" := (EUCLID.start x (EUCLID.Related StrictlyBelow) y t)
+  (only parsing).
+Notation "r [= b 'per' t" := (EUCLID.step r (EUCLID.Related Below) b t)
+  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
+   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+Notation "r [[ b 'per' t" := (EUCLID.step r (EUCLID.Related StrictlyBelow) b t)
+  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
+   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+
 (* [a] and [b] are each below the other. *)
 (* Lattice.Equivalent *)
 (* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
@@ -161,6 +175,77 @@ Proof.
 Qed.
 
 End equivalence. (* Lattice.equivalence *)
+
+Module order. (* Lattice.order *)
+
+Module strict. (* Lattice.order.strict *)
+
+(* Lattice.order.strict.transitivity *)
+Theorem transitivity
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {L : Lattice le meet join} (a : A) (b : A) (c : A),
+      a [[ b -> b [[ c -> a [[ c.
+Proof.
+  intros A le meet join L a b c h k.
+  simpl StrictlyBelow in &h, &k |- *.
+  match &h with | ab nba end.
+  match &k with | bc _ end.
+  divide et impera.
+  - ipso (Transitive.transitivity &a &b &c &ab &bc).
+  - simpl (~ _) in |- *.
+    intro ca.
+    ex (&nba (Transitive.transitivity &b &c &a &bc &ca)) quodlibet.
+Qed.
+
+Module left. (* Lattice.order.strict.left *)
+
+(* The order in the left premise is absorbed: [a [= b] and [b [[ c] give
+ * [a [[ c].
+ *)
+(* Lattice.order.strict.left.absorption *)
+Theorem absorption
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {L : Lattice le meet join} {a : A} {b : A} {c : A},
+      a [= b -> b [[ c -> a [[ c.
+Proof.
+  intros A le meet join L a b c ab k.
+  simpl StrictlyBelow in &k |- *.
+  match &k with | bc ncb end.
+  divide et impera.
+  - ipso (Transitive.transitivity &a &b &c &ab &bc).
+  - simpl (~ _) in |- *.
+    intro ca.
+    ex (&ncb (Transitive.transitivity &c &a &b &ca &ab)) quodlibet.
+Qed.
+
+End left. (* Lattice.order.strict.left *)
+
+Module right. (* Lattice.order.strict.right *)
+
+(* The order in the right premise is absorbed: [a [[ b] and [b [= c] give
+ * [a [[ c].
+ *)
+(* Lattice.order.strict.right.absorption *)
+Theorem absorption
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {L : Lattice le meet join} {a : A} {b : A} {c : A},
+      a [[ b -> b [= c -> a [[ c.
+Proof.
+  intros A le meet join L a b c h bc.
+  simpl StrictlyBelow in &h |- *.
+  match &h with | ab nba end.
+  divide et impera.
+  - ipso (Transitive.transitivity &a &b &c &ab &bc).
+  - simpl (~ _) in |- *.
+    intro ca.
+    ex (&nba (Transitive.transitivity &b &c &a &bc &ca)) quodlibet.
+Qed.
+
+End right. (* Lattice.order.strict.right *)
+
+End strict. (* Lattice.order.strict *)
+
+End order. (* Lattice.order *)
 
 Module meeting. (* Lattice.meeting *)
 
@@ -801,6 +886,20 @@ Export (notations) Lattice.
 #[export] Existing Instance Lattice.Bounded.above.
 #[export] Existing Instance Lattice.Distributive.lattice.
 #[export] Existing Instance Lattice.Complete.lattice.
+
+#[export] Instance Lattice_strictly_below_transitive
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {L : Lattice le meet join},
+      Transitive (@Lattice.StrictlyBelow A le meet join L) :=
+  fun {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+    {L : Lattice le meet join} .
+    ({| Transitive.transitivity := Lattice.order.strict.transitivity |}).
+
+(* The laws by which [euclid] joins a step of [[=] with a step of [[[]. *)
+#[global] Ltac2 Set EUCLID.joins as known := fun () =>
+  (fun (p : constr) (q : constr) => constr:(Lattice.order.strict.left.absorption $p $q))
+  :: (fun (p : constr) (q : constr) => constr:(Lattice.order.strict.right.absorption $p $q))
+  :: known ().
 
 (* Over a partial order, [meet] and [join] are associative, commutative and idempotent. *)
 Section Operations.
