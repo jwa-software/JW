@@ -18,13 +18,13 @@ Example chaining
   : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
 Proof.
   intros A B C f g a.
-  modus ponens &f, &a as b.
-  modus ponens &g, &b as c.
+  modus ponens &f, &a |- b.
+  modus ponens &g, &b |- c.
   ipso &c.
 Qed.
 ```
 
-- **Each step goes forward.** `modus ponens &f, &a as b` derives `b : B` from `f : A -> B` and `a : A`. No step turns the goal into the premises of a lemma, as Rocq's `apply` does.
+- **Each step goes forward.** `modus ponens &f, &a |- b` derives `b : B` from `f : A -> B` and `a : A`. No step turns the goal into the premises of a lemma, as Rocq's `apply` does.
 - **The tactics are the library's.** `ipso &c` closes the goal with `c`, where Rocq writes `exact c`; `exact` itself is an `Unbound value`.
 - **`&` marks a name of the proof context.** `&f` is the `f` that `intros` introduced, told apart from a name of the library, which is written bare. The mark is optional: a bare `f` is accepted too. Only a file that sets `Ltac2 Set Local.checking := Strict` has to write it.
 
@@ -96,7 +96,7 @@ The laws of `=` and the introductions of the connectives are written the same wa
 | Sejunction | `A`, `~ B` | `A _\/_ B` | `sejoin &a, &nb` |
 | Abjunction | `A`, `~ B` | `A -/> B` | `abjoin &a, &nb` |
 
-- **A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted and nests: `ipso (modus tollens &f, &nb)`, `hs (hs &f, &g), &h`. Followed by `as <p>` or `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`.
+- **A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted and nests: `ipso (modus tollens &f, &nb)`, `hs (hs &f, &g), &h`. Followed by `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`.
 - **The premises keep their order**, the connective first.
 - **A rule on a disjunction, a conjunction or a biconditional reads either side**: `modus tollendo ponens` also concludes `A` from `A \/ B` and `~ B`.
 

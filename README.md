@@ -36,8 +36,8 @@ Theorem chaining
   : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
 Proof.
   intros A B C f g a.
-  modus ponens &f, &a as b.
-  modus ponens &g, &b as c.
+  modus ponens &f, &a |- b.
+  modus ponens &g, &b |- c.
   ipso &c.
 Qed.
 
