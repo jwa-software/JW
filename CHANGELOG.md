@@ -5,7 +5,13 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.16.2 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.17.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.17.0 -- 2026-12-05
+
+From this version on the library is **Principia** and its opam package is `rocq-principia`; the package `rocq-jw` ends at 0.16.2.
+
+- refactor!: rename the library to Principia and the opam package to rocq-principia (#228)
 
 ## 0.16.2 -- 2026-12-04
 
