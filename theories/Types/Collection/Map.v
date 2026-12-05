@@ -1737,6 +1737,22 @@ Proof.
   quod idem est.
 Qed.
 
+(* Map.Sorted.mapping.conversion *)
+Theorem conversion
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
+      (f : V -> W) (m : Sorted compare V),
+      convert.into.list (map f m) = List.map (Product.map.second f) (convert.into.list m).
+Proof.
+  intros K compare V W f m.
+  match &m with | introduction t p end.
+  simpl map, convert.into.list, convert.into.avl in |- *.
+  leibniz
+    (Tree.Avl.mapping.commutation.conversion.tree (Product.map.second &f) &t),
+    (Tree.Binary.conversion.mapping (Product.map.second &f) (Tree.Avl.convert.into.tree &t))
+    in |- *.
+  quod idem est.
+Qed.
+
 (* Map.Sorted.mapping.size *)
 Theorem size
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
