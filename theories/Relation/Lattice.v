@@ -300,6 +300,28 @@ Qed.
 
 End meeting. (* Lattice.meeting *)
 
+(* The dual of a lattice is a lattice: the order turned round, with [join]
+ * for the meet and [meet] for the join. A law of [meeting] at the dual is a
+ * law of [joining].
+ *)
+(* Lattice.duality *)
+Theorem duality
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
+      Lattice le meet join -> Lattice (fun (a : A) (b : A) . le b a) join meet.
+Proof.
+  intros A le meet join L.
+  ipso
+    {| Lattice.pre :=
+         {| Order.Pre.reflexivity :=
+              {| Reflexive.reflexivity := fun (a : &A) . Reflexive.reflexivity (R := &le) a |}
+          ; Order.Pre.transitivity :=
+              {| Transitive.transitivity :=
+                   fun (a : &A) (b : &A) (c : &A) (ba : &le b a) (cb : &le c b) .
+                     Transitive.transitivity (R := &le) c b a cb ba |} |}
+     ; Lattice.infimum := fun (a : &A) (b : &A) (c : &A) . Lattice.supremum (T := &L) a b c
+     ; Lattice.supremum := fun (a : &A) (b : &A) (c : &A) . Lattice.infimum (T := &L) a b c |}.
+Qed.
+
 Module joining. (* Lattice.joining *)
 
 Module left. (* Lattice.joining.left *)
@@ -311,10 +333,7 @@ Theorem extensivity
       a [= join a b.
 Proof.
   intros A le meet join L a b.
-  let proof bounds :=
-    modus aequans (Lattice.supremum &a &b (&join &a &b)), (Reflexive.reflexivity (&join &a &b)).
-  match &bounds with | above_a _ end.
-  ipso &above_a.
+  ipso (meeting.left.intensivity (L := Lattice.duality &L) &a &b).
 Qed.
 
 End left. (* Lattice.joining.left *)
@@ -328,10 +347,7 @@ Theorem extensivity
       b [= join a b.
 Proof.
   intros A le meet join L a b.
-  let proof bounds :=
-    modus aequans (Lattice.supremum &a &b (&join &a &b)), (Reflexive.reflexivity (&join &a &b)).
-  match &bounds with | _ above_b end.
-  ipso &above_b.
+  ipso (meeting.right.intensivity (L := Lattice.duality &L) &a &b).
 Qed.
 
 End right. (* Lattice.joining.right *)
@@ -343,7 +359,7 @@ Theorem universality
       a [= c -> b [= c -> join a b [= c.
 Proof.
   intros A le meet join L a b c ac bc.
-  ipso (modus aequans (Lattice.supremum &a &b &c), (conjoin &ac, &bc)).
+  ipso (meeting.universality (L := Lattice.duality &L) &a &b &c &ac &bc).
 Qed.
 
 (* Lattice.joining.commutativity *)
@@ -353,16 +369,12 @@ Theorem commutativity
       Equivalent (join a b) (join b a).
 Proof.
   intros A le meet join L a b.
-  simpl Equivalent in |- *.
-  divide et impera.
-  - ipso
-      (joining.universality &a &b (&join &b &a)
-        (joining.right.extensivity &b &a) (joining.left.extensivity &b &a)).
-  - ipso
-      (joining.universality &b &a (&join &a &b)
-        (joining.right.extensivity &a &b) (joining.left.extensivity &a &b)).
+  ipso (meeting.commutativity (L := Lattice.duality &L) &b &a).
 Qed.
 
+(* [Equivalent] at the dual is the same two bounds the other way round, so
+ * [equivalence.symmetry] turns it.
+ *)
 (* Lattice.joining.associativity *)
 Theorem associativity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
@@ -370,28 +382,9 @@ Theorem associativity
       Equivalent (join (join a b) c) (join a (join b c)).
 Proof.
   intros A le meet join L a b c.
-  simpl Equivalent in |- *.
-  divide et impera.
-  - let proof above_a := joining.left.extensivity &a (&join &b &c).
-    let proof above_b : &b [= &join &a (&join &b &c) :=
-      Transitive.transitivity &b (&join &b &c) (&join &a (&join &b &c))
-        (joining.left.extensivity &b &c) (joining.right.extensivity &a (&join &b &c)).
-    let proof above_c : &c [= &join &a (&join &b &c) :=
-      Transitive.transitivity &c (&join &b &c) (&join &a (&join &b &c))
-        (joining.right.extensivity &b &c) (joining.right.extensivity &a (&join &b &c)).
-    ipso
-      (joining.universality (&join &a &b) &c (&join &a (&join &b &c))
-        (joining.universality &a &b (&join &a (&join &b &c)) &above_a &above_b) &above_c).
-  - let proof above_a : &a [= &join (&join &a &b) &c :=
-      Transitive.transitivity &a (&join &a &b) (&join (&join &a &b) &c)
-        (joining.left.extensivity &a &b) (joining.left.extensivity (&join &a &b) &c).
-    let proof above_b : &b [= &join (&join &a &b) &c :=
-      Transitive.transitivity &b (&join &a &b) (&join (&join &a &b) &c)
-        (joining.right.extensivity &a &b) (joining.left.extensivity (&join &a &b) &c).
-    let proof above_c := joining.right.extensivity (&join &a &b) &c.
-    ipso
-      (joining.universality &a (&join &b &c) (&join (&join &a &b) &c)
-        &above_a (joining.universality &b &c (&join (&join &a &b) &c) &above_b &above_c)).
+  ipso
+    (equivalence.symmetry (&join &a (&join &b &c)) (&join (&join &a &b) &c)
+      (meeting.associativity (L := Lattice.duality &L) &a &b &c)).
 Qed.
 
 (* Lattice.joining.idempotence *)
@@ -401,10 +394,8 @@ Theorem idempotence
       Equivalent (join a a) a.
 Proof.
   intros A le meet join L a.
-  simpl Equivalent in |- *.
-  divide et impera.
-  - ipso (joining.universality &a &a &a (Reflexive.reflexivity &a) (Reflexive.reflexivity &a)).
-  - ipso (joining.left.extensivity &a &a).
+  ipso
+    (equivalence.symmetry &a (&join &a &a) (meeting.idempotence (L := Lattice.duality &L) &a)).
 Qed.
 
 (* Lattice.joining.monotonicity *)
@@ -414,10 +405,7 @@ Theorem monotonicity
       a [= a' -> b [= b' -> join a b [= join a' b'.
 Proof.
   intros A le meet join L a a' b b' ha hb.
-  ipso
-    (joining.universality &a &b (&join &a' &b')
-      (Transitive.transitivity &a &a' (&join &a' &b') &ha (joining.left.extensivity &a' &b'))
-      (Transitive.transitivity &b &b' (&join &a' &b') &hb (joining.right.extensivity &a' &b'))).
+  ipso (meeting.monotonicity (L := Lattice.duality &L) &a' &a &b' &b &ha &hb).
 Qed.
 
 (* Lattice.joining.absorption *)
@@ -427,12 +415,9 @@ Theorem absorption
       Equivalent (join a (meet a b)) a.
 Proof.
   intros A le meet join L a b.
-  simpl Equivalent in |- *.
-  divide et impera.
-  - ipso
-      (joining.universality &a (&meet &a &b) &a
-        (Reflexive.reflexivity &a) (meeting.left.intensivity &a &b)).
-  - ipso (joining.left.extensivity &a (&meet &a &b)).
+  ipso
+    (equivalence.symmetry &a (&join &a (&meet &a &b))
+      (meeting.absorption (L := Lattice.duality &L) &a &b)).
 Qed.
 
 End joining. (* Lattice.joining *)
@@ -705,6 +690,23 @@ Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> 
 
 Abbreviation Complete := T.
 
+(* The dual of a complete lattice is complete: an infimum at the dual is a
+ * supremum, and a supremum an infimum.
+ *)
+(* Lattice.Complete.duality *)
+Theorem duality
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
+      Complete le meet join -> Complete (fun (a : A) (b : A) . le b a) join meet.
+Proof.
+  intros A le meet join C.
+  ipso
+    {| Lattice.Complete.lattice := Lattice.duality (Lattice.Complete.lattice (T := &C))
+     ; Lattice.Complete.infimum :=
+         fun (S : &A -> Prop) . Lattice.Complete.supremum (T := &C) S
+     ; Lattice.Complete.supremum :=
+         fun (S : &A -> Prop) . Lattice.Complete.infimum (T := &C) S |}.
+Qed.
+
 Module Knaster. (* Lattice.Complete.Knaster *)
 
 Module Tarski. (* Lattice.Complete.Knaster.Tarski *)
@@ -760,35 +762,22 @@ Theorem maximum
       Monotone f -> forsome (x : A), Fixed f x /\ (forall (y : A), Fixed f y -> y [= x).
 Proof.
   intros A le meet join C f monotone.
-  match (Lattice.Complete.supremum (fun (a : &A) . a [= &f a)) with | m h end.
-  simpl Supremum in &h.
-  lemma upper : forall (a : &A), a [= &f a -> a [= &m.
+  lemma dual
+    : Monotone (L := Lattice.duality (Lattice.Complete.lattice (T := &C))) &f.
   {
-    ipso (modus aequans (&h &m), (Reflexive.reflexivity &m)).
+    simpl Monotone, Below in |- *.
+    intros a b h.
+    ipso (&monotone &b &a &h).
   }
-  lemma ascent : &m [= &f &m.
-  {
-    lemma bound : forall (a : &A), a [= &f a -> a [= &f &m.
-    {
-      intros a above.
-      ipso
-        (Transitive.transitivity &a (&f &a) (&f &m)
-          &above (&monotone &a &m (&upper &a &above))).
-    }
-    ipso (modus aequans (&h (&f &m)), &bound).
-  }
-  lemma descent : &f &m [= &m.
-  {
-    ipso (&upper (&f &m) (&monotone &m (&f &m) &ascent)).
-  }
-  exists &m.
+  match
+    (Lattice.Complete.Knaster.Tarski.minimum (C := Lattice.Complete.duality &C) &f &dual)
+    with | x h end.
+  match &h with | fixed least end.
+  exists &x.
   divide et impera.
-  - simpl Fixed, Equivalent in |- *.
-    ipso (conjoin &descent, &ascent).
-  - intros y fixed.
-    simpl Fixed, Equivalent in &fixed.
-    match &fixed with | _ above end.
-    ipso (&upper &y &above).
+  - ipso (equivalence.symmetry &x (&f &x) &fixed).
+  - intros y fy.
+    ipso (&least &y (equivalence.symmetry (&f &y) &y &fy)).
 Qed.
 
 End Tarski. (* Lattice.Complete.Knaster.Tarski *)
