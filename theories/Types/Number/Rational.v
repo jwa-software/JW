@@ -1410,16 +1410,15 @@ Proof.
   intros a b.
   lemma sum : (&b - &a) + (&a - &b) = Zero.
   {
-    leibniz
-      (subtraction.specification &b &a),
-      (subtraction.specification &a &b),
-      (addition.associativity &b (negate &a) (&a + negate &b)),
-      <- (addition.associativity (negate &a) &a (negate &b)),
-      (addition.left.inverse &a),
-      (addition.left.identity (negate &b)),
-      (addition.right.inverse &b)
-      in |- *.
-    quod idem est.
+    euclid (&b - &a) + (&a - &b)
+      = (&b + negate &a) + (&a - &b)          per subtraction.specification &b &a
+      = (&b + negate &a) + (&a + negate &b)   per subtraction.specification &a &b
+      = &b + (negate &a + (&a + negate &b))
+          per addition.associativity &b (negate &a) (&a + negate &b)
+      = &b + ((negate &a + &a) + negate &b)   per addition.associativity (negate &a) &a (negate &b)
+      = &b + (Zero + negate &b)               per addition.left.inverse &a
+      = &b + negate &b                        per addition.left.identity (negate &b)
+      = Zero                                  per addition.right.inverse &b.
   }
   let proof inverse := addition.right.inverse (&b - &a).
   leibniz <- &sum in &inverse.

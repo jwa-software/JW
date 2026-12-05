@@ -1067,17 +1067,16 @@ Proof.
           simpl in |- *.
           quod idem est.
         }
-        leibniz
-          &sum,
-          <- (addition.associativity (&a + &b) (Positive &q) (Positive &p)),
-          (addition.associativity &a &b (Positive &q)),
-          &eq,
-          (addition.commutativity &a &d),
-          (addition.associativity &d &a (Positive &p)),
-          &ep,
-          (addition.commutativity &d &c)
-          in |- *.
-        quod idem est.
+        euclid &a + &b + Positive (Nat.add &q &p)
+          = &a + &b + (Positive &q + Positive &p)   per &sum
+          = &a + &b + Positive &q + Positive &p
+              per addition.associativity (&a + &b) (Positive &q) (Positive &p)
+          = &a + (&b + Positive &q) + Positive &p   per addition.associativity &a &b (Positive &q)
+          = &a + &d + Positive &p                   per &eq
+          = &d + &a + Positive &p                   per addition.commutativity &a &d
+          = &d + (&a + Positive &p)                 per addition.associativity &d &a (Positive &p)
+          = &d + &c                                 per &ep
+          = &c + &d                                 per addition.commutativity &d &c.
       }
       ipso (disjoin _, &strict).
 Qed.
@@ -1155,14 +1154,12 @@ Theorem interchange
   : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0), (a * b) * (c * d) = (a * c) * (b * d).
 Proof.
   intros a b c d.
-  leibniz
-    (multiplication.associativity &a &b (&c * &d)),
-    <- (multiplication.associativity &b &c &d),
-    (multiplication.commutativity &b &c),
-    (multiplication.associativity &c &b &d),
-    <- (multiplication.associativity &a &c (&b * &d))
-    in |- *.
-  quod idem est.
+  euclid (&a * &b) * (&c * &d)
+    = &a * (&b * (&c * &d))   per multiplication.associativity &a &b (&c * &d)
+    = &a * ((&b * &c) * &d)   per multiplication.associativity &b &c &d
+    = &a * ((&c * &b) * &d)   per multiplication.commutativity &b &c
+    = &a * (&c * (&b * &d))   per multiplication.associativity &c &b &d
+    = (&a * &c) * (&b * &d)   per multiplication.associativity &a &c (&b * &d).
 Qed.
 
 Module left. (* Nat0.multiplication.left *)
@@ -1182,12 +1179,10 @@ Qed.
 Theorem commutativity : forall (a : Nat0) (b : Nat0) (c : Nat0), a * (b * c) = b * (a * c).
 Proof.
   intros a b c.
-  leibniz
-    <- (multiplication.associativity &a &b &c),
-    (multiplication.commutativity &a &b),
-    (multiplication.associativity &b &a &c)
-    in |- *.
-  quod idem est.
+  euclid &a * (&b * &c)
+    = (&a * &b) * &c   per multiplication.associativity &a &b &c
+    = (&b * &a) * &c   per multiplication.commutativity &a &b
+    = &b * (&a * &c)   per multiplication.associativity &b &a &c.
 Qed.
 
 (* A positive factor is [+ c], and [c * p = c * q] in [Nat] gives [p = q]. *)
@@ -3062,13 +3057,14 @@ Proof.
       with | _ right end.
     leibniz &right in |- *.
     leibniz (multiplication.left.identity (+ &d)) in |- *.
-    leibniz
-      (addition.associativity ((&n /. &d) * (+ &d)) (+ &d) (&n %. &d)),
-      (addition.commutativity (+ &d) (&n %. &d)),
-      <- (addition.associativity ((&n /. &d) * (+ &d)) (&n %. &d) (+ &d)),
-      &e
-      in |- *.
-    quod idem est.
+    euclid ((&n /. &d) * (+ &d) + (+ &d)) + (&n %. &d)
+      = (&n /. &d) * (+ &d) + ((+ &d) + (&n %. &d))
+          per addition.associativity ((&n /. &d) * (+ &d)) (+ &d) (&n %. &d)
+      = (&n /. &d) * (+ &d) + ((&n %. &d) + (+ &d))
+          per addition.commutativity (+ &d) (&n %. &d)
+      = ((&n /. &d) * (+ &d) + (&n %. &d)) + (+ &d)
+          per addition.associativity ((&n /. &d) * (+ &d)) (&n %. &d) (+ &d)
+      = &n + (+ &d)   per &e.
   }
   match (division.uniqueness (&n + (+ &d)) &d ((&n /. &d) + (+ Nat.One)) (&n %. &d)
           (conjoin &sum, &lt))
@@ -3278,17 +3274,18 @@ Proof.
       /\ (&a %. &d + &b) %. &d < + &d.
   {
     divide et impera.
-    - leibniz
-        (multiplication.right.distributivity.over.addition
-          (+ &d) (&a /. &d) ((&a %. &d + &b) /. &d)),
-        (addition.associativity
-          ((&a /. &d) * (+ &d)) (((&a %. &d + &b) /. &d) * (+ &d))
-          ((&a %. &d + &b) %. &d)),
-        (division.dividend.reconstruction (&a %. &d + &b) &d),
-        <- (addition.associativity ((&a /. &d) * (+ &d)) (&a %. &d) &b),
-        (division.dividend.reconstruction &a &d)
-        in |- *.
-      quod idem est.
+    - euclid ((&a /. &d + (&a %. &d + &b) /. &d) * (+ &d)) + (&a %. &d + &b) %. &d
+        = (&a /. &d) * (+ &d) + ((&a %. &d + &b) /. &d) * (+ &d) + (&a %. &d + &b) %. &d
+            per multiplication.right.distributivity.over.addition
+                  (+ &d) (&a /. &d) ((&a %. &d + &b) /. &d)
+        = (&a /. &d) * (+ &d) + (((&a %. &d + &b) /. &d) * (+ &d) + (&a %. &d + &b) %. &d)
+            per addition.associativity
+                  ((&a /. &d) * (+ &d)) (((&a %. &d + &b) /. &d) * (+ &d)) ((&a %. &d + &b) %. &d)
+        = (&a /. &d) * (+ &d) + (&a %. &d + &b)
+            per division.dividend.reconstruction (&a %. &d + &b) &d
+        = ((&a /. &d) * (+ &d) + &a %. &d) + &b
+            per addition.associativity ((&a /. &d) * (+ &d)) (&a %. &d) &b
+        = &a + &b   per division.dividend.reconstruction &a &d.
     - ipso (division.remainder.boundedness (&a %. &d + &b) &d).
   }
   match (division.uniqueness
@@ -3307,12 +3304,10 @@ Theorem absorption
   : forall (a : Nat0) (b : Nat0) (d : Nat), (a + (b %. d)) %. d = (a + b) %. d.
 Proof.
   intros a b d.
-  leibniz
-    (addition.commutativity &a (&b %. &d)),
-    (modulo.sum.left.absorption &b &a &d),
-    (addition.commutativity &b &a)
-    in |- *.
-  quod idem est.
+  euclid (&a + (&b %. &d)) %. &d
+    = ((&b %. &d) + &a) %. &d   per addition.commutativity &a (&b %. &d)
+    = (&b + &a) %. &d           per modulo.sum.left.absorption &b &a &d
+    = (&a + &b) %. &d           per addition.commutativity &b &a.
 Qed.
 
 (* Nat0.modulo.sum.right.invariance *)
@@ -3343,21 +3338,25 @@ Proof.
       /\ (&a %. &d * &b) %. &d < + &d.
   {
     divide et impera.
-    - leibniz
-        (multiplication.right.distributivity.over.addition
-          (+ &d) (&a /. &d * &b) ((&a %. &d * &b) /. &d)),
-        (addition.associativity
-          ((&a /. &d * &b) * (+ &d)) (((&a %. &d * &b) /. &d) * (+ &d))
-          ((&a %. &d * &b) %. &d)),
-        (division.dividend.reconstruction (&a %. &d * &b) &d),
-        (multiplication.associativity (&a /. &d) &b (+ &d)),
-        (multiplication.commutativity &b (+ &d)),
-        <- (multiplication.associativity (&a /. &d) (+ &d) &b),
-        <- (multiplication.right.distributivity.over.addition
-          &b ((&a /. &d) * (+ &d)) (&a %. &d)),
-        (division.dividend.reconstruction &a &d)
-        in |- *.
-      quod idem est.
+    - euclid ((&a /. &d * &b + (&a %. &d * &b) /. &d) * (+ &d)) + (&a %. &d * &b) %. &d
+        = (&a /. &d * &b) * (+ &d) + ((&a %. &d * &b) /. &d) * (+ &d) + (&a %. &d * &b) %. &d
+            per multiplication.right.distributivity.over.addition
+                  (+ &d) (&a /. &d * &b) ((&a %. &d * &b) /. &d)
+        = (&a /. &d * &b) * (+ &d) + (((&a %. &d * &b) /. &d) * (+ &d) + (&a %. &d * &b) %. &d)
+            per addition.associativity
+                  ((&a /. &d * &b) * (+ &d)) (((&a %. &d * &b) /. &d) * (+ &d))
+                  ((&a %. &d * &b) %. &d)
+        = (&a /. &d * &b) * (+ &d) + (&a %. &d) * &b
+            per division.dividend.reconstruction (&a %. &d * &b) &d
+        = (&a /. &d) * (&b * (+ &d)) + (&a %. &d) * &b
+            per multiplication.associativity (&a /. &d) &b (+ &d)
+        = (&a /. &d) * ((+ &d) * &b) + (&a %. &d) * &b   per multiplication.commutativity &b (+ &d)
+        = ((&a /. &d) * (+ &d)) * &b + (&a %. &d) * &b
+            per multiplication.associativity (&a /. &d) (+ &d) &b
+        = ((&a /. &d) * (+ &d) + (&a %. &d)) * &b
+            per multiplication.right.distributivity.over.addition
+                  &b ((&a /. &d) * (+ &d)) (&a %. &d)
+        = &a * &b                                        per division.dividend.reconstruction &a &d.
     - ipso (division.remainder.boundedness (&a %. &d * &b) &d).
   }
   match (division.uniqueness
@@ -3376,12 +3375,10 @@ Theorem absorption
   : forall (a : Nat0) (b : Nat0) (d : Nat), (a * (b %. d)) %. d = (a * b) %. d.
 Proof.
   intros a b d.
-  leibniz
-    (multiplication.commutativity &a (&b %. &d)),
-    (modulo.product.left.absorption &b &a &d),
-    (multiplication.commutativity &b &a)
-    in |- *.
-  quod idem est.
+  euclid (&a * (&b %. &d)) %. &d
+    = ((&b %. &d) * &a) %. &d   per multiplication.commutativity &a (&b %. &d)
+    = (&b * &a) %. &d           per modulo.product.left.absorption &b &a &d
+    = (&a * &b) %. &d           per multiplication.commutativity &b &a.
 Qed.
 
 End right. (* Nat0.modulo.product.right *)
@@ -3422,12 +3419,13 @@ Proof.
     lemma reordered
       : (n /. (d * k)%n) * ((+ d) * (+ k)) = (+ d) * ((n /. (d * k)%n) * (+ k)).
     {
-      leibniz
-        <- (multiplication.associativity (&n /. (&d * &k)%n) (+ &d) (+ &k)),
-        (multiplication.commutativity (&n /. (&d * &k)%n) (+ &d)),
-        (multiplication.associativity (+ &d) (&n /. (&d * &k)%n) (+ &k))
-        in |- *.
-      quod idem est.
+      euclid (&n /. (&d * &k)%n) * ((+ &d) * (+ &k))
+        = ((&n /. (&d * &k)%n) * (+ &d)) * (+ &k)
+            per multiplication.associativity (&n /. (&d * &k)%n) (+ &d) (+ &k)
+        = ((+ &d) * (&n /. (&d * &k)%n)) * (+ &k)
+            per multiplication.commutativity (&n /. (&d * &k)%n) (+ &d)
+        = (+ &d) * ((&n /. (&d * &k)%n) * (+ &k))
+            per multiplication.associativity (+ &d) (&n /. (&d * &k)%n) (+ &k).
     }
     lemma facto : ((n /. (d * k)%n) * ((+ d) * (+ k))) %. d = 0.
     {
@@ -3680,14 +3678,12 @@ Proof.
   match &h2 with | j e2 end.
   exists (&k * &j).
   leibniz <- &e1, <- &e2 in |- *.
-  leibniz
-    (multiplication.associativity &x &u (&k * &j)),
-    <- (multiplication.associativity &u &k &j),
-    (multiplication.commutativity &u &k),
-    (multiplication.associativity &k &u &j),
-    <- (multiplication.associativity &x &k (&u * &j))
-    in |- *.
-  quod idem est.
+  euclid (&x * &u) * (&k * &j)
+    = &x * (&u * (&k * &j))   per multiplication.associativity &x &u (&k * &j)
+    = &x * ((&u * &k) * &j)   per multiplication.associativity &u &k &j
+    = &x * ((&k * &u) * &j)   per multiplication.commutativity &u &k
+    = &x * (&k * (&u * &j))   per multiplication.associativity &k &u &j
+    = (&x * &k) * (&u * &j)   per multiplication.associativity &x &k (&u * &j).
 Qed.
 
 (* A positive factor shared by both sides cancels, as it does from an equation. *)
@@ -8256,20 +8252,25 @@ Proof.
     -
       intro m.
       simpl in |- *.
-      leibniz
-        (&IH (shift.right.nat.fast &m &p')),
-        (&IH &m),
-        (Nat0.division.iteration (convert.into.nat0 &m)
-          (two ^ Nat.Fast.convert.into.nat &p')%n
-          (two ^ Nat.Fast.convert.into.nat &p')%n),
-        <- (Nat0.positive.injectivity
-             (simpl
-               (Nat0.exponentiation.addition.homomorphism
-                 (Nat0.Positive two)
-                 (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
-                 (Nat0.Positive (Nat.Fast.convert.into.nat &p')))))
-        in |- *.
-      quod idem est.
+      euclid convert.into.nat0 (shift.right.nat.fast (shift.right.nat.fast &m &p') &p')
+        = (convert.into.nat0 (shift.right.nat.fast &m &p')
+            /. (two ^ Nat.Fast.convert.into.nat &p')%n)%n0
+            per &IH (shift.right.nat.fast &m &p')
+        = ((convert.into.nat0 &m /. (two ^ Nat.Fast.convert.into.nat &p')%n)
+            /. (two ^ Nat.Fast.convert.into.nat &p')%n)%n0
+            per &IH &m
+        = (convert.into.nat0 &m
+            /. (two ^ Nat.Fast.convert.into.nat &p' * two ^ Nat.Fast.convert.into.nat &p')%n)%n0
+            per Nat0.division.iteration (convert.into.nat0 &m)
+                  (two ^ Nat.Fast.convert.into.nat &p')%n (two ^ Nat.Fast.convert.into.nat &p')%n
+        = (convert.into.nat0 &m
+            /. (two ^ (Nat.Fast.convert.into.nat &p' + Nat.Fast.convert.into.nat &p'))%n)%n0
+            per Nat0.positive.injectivity
+                  (simpl
+                    (Nat0.exponentiation.addition.homomorphism
+                      (Nat0.Positive two)
+                      (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
+                      (Nat0.Positive (Nat.Fast.convert.into.nat &p')))).
     -
       intro m.
       simpl in |- *.
@@ -9001,26 +9002,41 @@ Proof.
   match &m with | | b m' by IH end per Nat0.Fast.induction.
   -
     intro n.
-    leibniz (&former &n), &nothing,
-            (Nat0.bitwise_left_zero &op &keep (convert.into.nat0 &n))
-      in |- *.
-    quod idem est.
+    euclid convert.into.nat0 (&f 0 &n)
+      = Nat0.bitwise_rest &keep (convert.into.nat0 &n)   per &former &n
+      = Nat0.bitwise &op &keep Nat0.Zero (convert.into.nat0 &n)
+          per Nat0.bitwise_left_zero &op &keep (convert.into.nat0 &n)
+      = Nat0.bitwise &op &keep (convert.into.nat0 0) (convert.into.nat0 &n)   per &nothing.
   -
     intro n.
     match &n with | | c n' by _ end per Nat0.Fast.induction.
     +
-      leibniz (&latter (append.bit &b &m')), &nothing,
-              (Nat0.bitwise_right_zero &op &keep &left &right
-                 (convert.into.nat0 (append.bit &b &m')))
-        in |- *.
-      quod idem est.
+      euclid convert.into.nat0 (&f (append.bit &b &m') 0)
+        = Nat0.bitwise_rest &keep (convert.into.nat0 (append.bit &b &m'))
+            per &latter (append.bit &b &m')
+        = Nat0.bitwise &op &keep (convert.into.nat0 (append.bit &b &m')) Nat0.Zero
+            per Nat0.bitwise_right_zero &op &keep &left &right
+                  (convert.into.nat0 (append.bit &b &m'))
+        = Nat0.bitwise &op &keep (convert.into.nat0 (append.bit &b &m')) (convert.into.nat0 0)
+            per &nothing.
     +
-      leibniz <- (&appended &b &c &m' &n'), (&converted (&op &b &c) (&f &m' &n')), (&IH &n'),
-              (&converted &b &m'), (&converted &c &n'),
-              <- (Nat0.appending.distributivity.over.every_operation
-                    &op &keep &left &b &c (convert.into.nat0 &m') (convert.into.nat0 &n'))
-        in |- *.
-      quod idem est.
+      euclid convert.into.nat0 (&f (append.bit &b &m') (append.bit &c &n'))
+        = convert.into.nat0 (append.bit (&op &b &c) (&f &m' &n'))   per &appended &b &c &m' &n'
+        = Nat0.append.bit (&op &b &c) (convert.into.nat0 (&f &m' &n'))
+            per &converted (&op &b &c) (&f &m' &n')
+        = Nat0.append.bit (&op &b &c)
+            (Nat0.bitwise &op &keep (convert.into.nat0 &m') (convert.into.nat0 &n'))
+            per &IH &n'
+        = Nat0.bitwise &op &keep (Nat0.append.bit &b (convert.into.nat0 &m'))
+            (Nat0.append.bit &c (convert.into.nat0 &n'))
+            per Nat0.appending.distributivity.over.every_operation
+                  &op &keep &left &b &c (convert.into.nat0 &m') (convert.into.nat0 &n')
+        = Nat0.bitwise &op &keep (Nat0.append.bit &b (convert.into.nat0 &m'))
+            (convert.into.nat0 (append.bit &c &n'))
+            per &converted &c &n'
+        = Nat0.bitwise &op &keep (convert.into.nat0 (append.bit &b &m'))
+            (convert.into.nat0 (append.bit &c &n'))
+            per &converted &b &m'.
 Qed.
 
 (* Nat0.Fast.conversion.conjunction *)
@@ -10245,11 +10261,11 @@ Proof.
   {
     match (multiplication.distributivity.over.addition (+ 100%nat_fast) (&q * &q) &rho)
       with | spread _ end.
-    leibniz
-      <- (addition.associativity ((+ 100%nat_fast) * (&q * &q)) ((+ 100%nat_fast) * &rho) &b),
-      <- &spread, &hn
-      in |- *.
-    quod idem est.
+    euclid (+ 100%nat_fast) * (&q * &q) + ((+ 100%nat_fast) * &rho + &b)
+      = ((+ 100%nat_fast) * (&q * &q) + (+ 100%nat_fast) * &rho) + &b
+          per addition.associativity ((+ 100%nat_fast) * (&q * &q)) ((+ 100%nat_fast) * &rho) &b
+      = (+ 100%nat_fast) * (&q * &q + &rho) + &b   per &spread
+      = (+ 100%nat_fast) * &n + &b                 per &hn.
   }
   lemma four : (+ 100%nat_fast) * &q = (+ 10%nat_fast) * &q + (+ 10%nat_fast) * &q.
   {
@@ -10302,16 +10318,25 @@ Proof.
         with | inner _ end.
       match (multiplication.identity ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))) with | one _ end.
       match (multiplication.identity ((+ 10%nat_fast) * &q)) with | _ unit end.
-      leibniz
-        &outer, &inner, &one, &unit,
-        (addition.associativity
-          (((+ 10%nat_fast) * &q) * ((+ 10%nat_fast) * &q)) ((+ 10%nat_fast) * &q)
-          ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))),
-        <- (addition.associativity
-          ((+ 10%nat_fast) * &q) ((+ 10%nat_fast) * &q) (+ Nat.Fast.Unity)),
-        &square, <- &four
-        in |- *.
-      quod idem est.
+      euclid ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))
+          * ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))
+        = (((+ 10%nat_fast) * &q) * ((+ 10%nat_fast) * &q) + (+ 10%nat_fast) * &q)
+            + ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))
+            per &outer, &inner, &one, &unit
+        = ((+ 10%nat_fast) * &q) * ((+ 10%nat_fast) * &q)
+            + ((+ 10%nat_fast) * &q + ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity)))
+            per addition.associativity
+                  (((+ 10%nat_fast) * &q) * ((+ 10%nat_fast) * &q)) ((+ 10%nat_fast) * &q)
+                  ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))
+        = ((+ 10%nat_fast) * &q) * ((+ 10%nat_fast) * &q)
+            + (((+ 10%nat_fast) * &q + (+ 10%nat_fast) * &q) + (+ Nat.Fast.Unity))
+            per addition.associativity
+                  ((+ 10%nat_fast) * &q) ((+ 10%nat_fast) * &q) (+ Nat.Fast.Unity)
+        = (+ 100%nat_fast) * (&q * &q)
+            + (((+ 10%nat_fast) * &q + (+ 10%nat_fast) * &q) + (+ Nat.Fast.Unity))
+            per &square
+        = (+ 100%nat_fast) * (&q * &q) + ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))
+            per &four.
     }
     divide et impera.
     + leibniz
@@ -10556,12 +10581,17 @@ Proof.
               with | _ right end.
             match (multiplication.identity &q) with | one _ end.
             match (multiplication.identity (&q + (+ Nat.Fast.Unity))) with | _ unit end.
-            leibniz
-              &left, &right, &one, &unit,
-              (addition.associativity (&q * &q) &q (&q + (+ Nat.Fast.Unity))),
-              <- (addition.associativity &q &q (+ Nat.Fast.Unity))
-              in |- *.
-            quod idem est.
+            euclid (&q + (+ Nat.Fast.Unity)) * (&q + (+ Nat.Fast.Unity))
+              = (&q + (+ Nat.Fast.Unity)) * &q + (&q + (+ Nat.Fast.Unity)) * (+ Nat.Fast.Unity)
+                  per &left
+              = (&q * &q + (+ Nat.Fast.Unity) * &q) + (&q + (+ Nat.Fast.Unity)) * (+ Nat.Fast.Unity)
+                  per &right
+              = (&q * &q + &q) + (&q + (+ Nat.Fast.Unity)) * (+ Nat.Fast.Unity)   per &one
+              = (&q * &q + &q) + (&q + (+ Nat.Fast.Unity))                        per &unit
+              = &q * &q + (&q + (&q + (+ Nat.Fast.Unity)))
+                  per addition.associativity (&q * &q) &q (&q + (+ Nat.Fast.Unity))
+              = &q * &q + ((&q + &q) + (+ Nat.Fast.Unity))
+                  per addition.associativity &q &q (+ Nat.Fast.Unity).
           }
           leibniz &expansion in &product.
           let proof wide := &addition_order_monotonicity (&q * &q) _ _ &hr.
