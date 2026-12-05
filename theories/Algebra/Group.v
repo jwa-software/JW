@@ -36,7 +36,7 @@ Proof.
   match (inverse &x) with | l _ end.
   match (Monoid.identity &y) with | i _ end.
   euclid &op (&inv &x) (&op &x &y)
-    = &op (&op (&inv &x) &x) &y   per <- Semi.Group.associativity (&inv &x) &x &y
+    = &op (&op (&inv &x) &x) &y   per Semi.Group.associativity (&inv &x) &x &y
     = &op &e &y                   per &l
     = &y                          per &i.
 Qed.
@@ -51,7 +51,7 @@ Proof.
   match (inverse &x) with | _ r end.
   match (Monoid.identity &y) with | i _ end.
   euclid &op &x (&op (&inv &x) &y)
-    = &op (&op &x (&inv &x)) &y   per <- Semi.Group.associativity &x (&inv &x) &y
+    = &op (&op &x (&inv &x)) &y   per Semi.Group.associativity &x (&inv &x) &y
     = &op &e &y                   per &r
     = &y                          per &i.
 Qed.
@@ -170,7 +170,7 @@ Theorem injectivity
 Proof.
   intros A op e inv G x y h.
   euclid &x
-    = &inv (&inv &x)   per <- inversion.involution &x
+    = &inv (&inv &x)   per inversion.involution &x
     = &inv (&inv &y)   per &h
     = &y               per inversion.involution &y.
 Qed.
@@ -229,12 +229,12 @@ Proof.
   divide et impera.
   - intro h.
     euclid &y
-      = &op (&inv &x) (&op &x &y)   per <- inversion.left.outer &x &y
+      = &op (&inv &x) (&op &x &y)   per inversion.left.outer &x &y
       = &op (&inv &x) (&op &x &z)   per &h
       = &z                          per inversion.left.outer &x &z.
   - intro h.
     euclid &x
-      = &op (&op &x &y) (&inv &y)   per <- inversion.right.outer &y &x
+      = &op (&op &x &y) (&inv &y)   per inversion.right.outer &y &x
       = &op (&op &z &y) (&inv &y)   per &h
       = &z                          per inversion.right.outer &y &z.
 Qed.

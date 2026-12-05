@@ -79,7 +79,7 @@ Proof.
     match (Group.inverse (op := &add) &x) with | _ i end.
     match (annihilation &y) with | a _ end.
     euclid &add (&mul &x &y) (&mul (&negate &x) &y)
-      = &mul (&add &x (&negate &x)) &y   per <- &d
+      = &mul (&add &x (&negate &x)) &y   per &d
       = &mul &zero &y                    per &i
       = &zero                            per &a.
   }
@@ -103,7 +103,7 @@ Proof.
     match (Group.inverse (op := &add) &y) with | _ i end.
     match (annihilation &x) with | _ a end.
     euclid &add (&mul &x &y) (&mul &x (&negate &y))
-      = &mul &x (&add &y (&negate &y))   per <- &d
+      = &mul &x (&add &y (&negate &y))   per &d
       = &mul &x &zero                    per &i
       = &zero                            per &a.
   }
