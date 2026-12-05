@@ -2970,6 +2970,13 @@ Example types_collection_all_delivers_map_sorted_mapping_values
       Map.Sorted.values (Map.Sorted.map f m) = List.map f (Map.Sorted.values m)
   := @Map.Sorted.mapping.values.
 
+Example types_collection_all_delivers_map_sorted_mapping_conversion
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (W : Type)
+      (f : V -> W) (m : Map.Sorted compare V),
+      Map.Sorted.convert.into.list (Map.Sorted.map f m)
+      = List.map (Product.map.second f) (Map.Sorted.convert.into.list m)
+  := @Map.Sorted.mapping.conversion.
+
 Example types_collection_all_delivers_map_sorted_mapping_size
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (W : Type)
       (f : V -> W) (m : Map.Sorted compare V),
