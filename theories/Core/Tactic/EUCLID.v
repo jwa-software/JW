@@ -189,16 +189,21 @@ Notation "x -> y 'per' t" := (EUCLID.start x EUCLID.Conditional y t)
 Notation "x <-> y 'per' t" := (EUCLID.start x EUCLID.Biconditional y t)
   (only parsing).
 
+(* The law that joins two steps of one relation,
+ * [forall {A : Type} {R : A -> A -> Prop} {T : Transitive R} (x : A) (y : A)
+ * (z : A), R x y -> R y z -> R x z], set by the file that states the class;
+ * until then no two such steps join.
+ *)
+Ltac2 mutable transitivity : unit -> constr option := fun () => None.
+
 (* What a step with an order is read by, and the laws that join two such
  * steps: the class of strict orders, the reflexive closure, the
- * transitivity of a relation and of its closure, the two laws by which a
- * strict step absorbs one with equality, and the law that weakens a strict
- * statement.
+ * transitivity of the closure, the two laws by which a strict step absorbs
+ * one with equality, and the law that weakens a strict statement.
  *)
 Ltac2 Type order_laws := {
   strict_order : constr;
   closure : constr;
-  transitivity : constr;
   closed_transitivity : constr;
   left_absorption : constr;
   right_absorption : constr;
@@ -607,13 +612,20 @@ Ltac2 join
               (@Identity.symmetry $ty $x $y $e) $p) in
   let carried_up (r : constr) (p : constr) (e : constr) : constr :=
     constr:(@Identity.Leibniz $ty $y $z (fun (w : $ty) . $r $x w) $e $p) in
+  let unjoined () :=
+    Local.refuse [at_step index; says "the step does not join the ones before it: the ";
+                  says "two relations are not one, or it has no Transitive instance"] in
   let by_law (build : order_laws -> constr) : constr :=
     let laws := the_orders () in
-    Control.once_plus
-      (fun () => build laws)
-      (fun _ =>
-        Local.refuse [at_step index; says "the step does not join the ones before it: the ";
-                      says "two relations are not one, or it has no Transitive instance"]) in
+    Control.once_plus (fun () => build laws) (fun _ => unjoined ()) in
+  let transitive (r : constr) (p : constr) (q : constr) : constr option :=
+    match transitivity () with
+    | Some law =>
+        Control.once_plus
+          (fun () => Some constr:($law $ty $r _ $x $y $z $p $q))
+          (fun _ => None)
+    | None => None
+    end in
   let apart () :=
     Local.refuse [at_step index; says "the step does not join the ones before it: no law ";
                   says "takes a step of "; Message.of_constr (relation_of l1);
@@ -628,8 +640,10 @@ Ltac2 join
       match l2 with
       | Same e => Strict s (carried_up s p e)
       | Strict _ q =>
-          Strict s (by_law (fun laws =>
-            let law := laws.(transitivity) in constr:($law $ty $s _ $x $y $z $p $q)))
+          match transitive s p q with
+          | Some t => Strict s t
+          | None => unjoined ()
+          end
       | Weak _ _ q =>
           Strict s (by_law (fun laws =>
             let law := laws.(right_absorption) in constr:($law $ty $s _ $x $y $z $p $q)))
@@ -650,16 +664,7 @@ Ltac2 join
       match l2 with
       | Same e => Named r (carried_up r p e)
       | Named _ q =>
-          let transitive () : constr option :=
-            match orders () with
-            | Some laws =>
-                let law := laws.(transitivity) in
-                Control.once_plus
-                  (fun () => Some constr:($law $ty $r _ $x $y $z $p $q))
-                  (fun _ => None)
-            | None => None
-            end in
-          match transitive () with
+          match transitive r p q with
           | Some t => Named r t
           | None =>
               match first_join (joins ()) p q with

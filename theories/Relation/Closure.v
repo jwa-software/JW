@@ -256,7 +256,6 @@ Instance Closure_Transitive_transitive
   Some {
     EUCLID.strict_order := constr:(@Order.Partial.Strict.T);
     EUCLID.closure := constr:(@Closure.Reflexive.T);
-    EUCLID.transitivity := constr:(@Transitive.transitivity);
     EUCLID.closed_transitivity := constr:(@Closure.Reflexive.transitivity);
     EUCLID.left_absorption := constr:(@Closure.Reflexive.left.absorption);
     EUCLID.right_absorption := constr:(@Closure.Reflexive.right.absorption);
