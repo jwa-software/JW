@@ -124,12 +124,11 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 - [Layout](docs/layout.md): the layers and what each depends on.
 - [The tactic language](docs/tactic.md): the tactics that take the place of Rocq's own.
 - [Algebra](docs/algebra.md): the algebraic classes, `Magma`, `Monoid`, `Ring`, etc.
-- [Relations](docs/relations.md): the properties of a relation, equivalences and well-founded relations.
-- [Order](docs/order.md): the order classes, and `Ordered`, which gives a type its `<`, `<=`, etc.
-- [Lattice](docs/lattice.md): lattices over a preorder.
+- [Relations](docs/relations.md): the properties of a relation, well-founded relations, and from there the orders and the lattices.
 - [Base types](docs/base.md): the types whose values can be listed, `Bool`, `Comparison`, etc.
 - [Numbers](docs/numbers.md): the number types, their arithmetic and their literals.
 - [Collections](docs/collections.md): lists, trees, sets, maps, etc.
+- [Option](docs/option.md): a value or none.
 - [Result](docs/result.md): a value or an error.
 - [Assignment](docs/assignment.md): a key given a value, with `store` and `select`.
 - [Machine units](docs/machine.md): bits, bytes, words, fixed-width integers, etc.
