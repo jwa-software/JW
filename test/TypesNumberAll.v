@@ -1086,7 +1086,7 @@ Definition types_number_all_delivers_rational_narrowing_nat_failure
           \/ (Rational.numerator x <= Integer.Zero)%z
   := Rational.narrowing.nat.failure.
 
-Theorem types_number_all_delivers_unwrap_of_a_narrowing
+Example types_number_all_delivers_unwrap_of_a_narrowing
   : forall (n : Integer) (h : ~ (Rational.convert.into.integer n = None)),
       Option.unwrap (Rational.convert.into.integer n) h = n.
 Proof.
@@ -1097,7 +1097,7 @@ Proof.
       (Identity.transitivity r (Rational.narrowing.integer.retraction n))).
 Qed.
 
-Theorem types_number_all_delivers_coercion_nat_to_nat0
+Example types_number_all_delivers_coercion_nat_to_nat0
   : forall (n : Nat),
       Nat0.add n n = Nat0.add (Nat0.Positive n) (Nat0.Positive n).
 Proof.
@@ -1105,28 +1105,28 @@ Proof.
   quod idem est.
 Qed.
 
-Theorem types_number_all_delivers_coercion_nat_to_integer
+Example types_number_all_delivers_coercion_nat_to_integer
   : forall (n : Nat), Integer.negate n = Integer.negate (Integer.Positive n).
 Proof.
   intro n.
   quod idem est.
 Qed.
 
-Theorem types_number_all_delivers_coercion_nat0_to_integer
+Example types_number_all_delivers_coercion_nat0_to_integer
   : forall (w : Nat0), Integer.negate w = Integer.negate (Integer.convert.from.nat0 w).
 Proof.
   intro w.
   quod idem est.
 Qed.
 
-Theorem types_number_all_delivers_coercion_integer_to_rational
+Example types_number_all_delivers_coercion_integer_to_rational
   : forall (z : Integer), Rational.negate z = Rational.negate (Rational.convert.from.integer z).
 Proof.
   intro z.
   quod idem est.
 Qed.
 
-Theorem types_number_all_delivers_coercion_nat_to_rational
+Example types_number_all_delivers_coercion_nat_to_rational
   : forall (n : Nat),
       Rational.negate n = Rational.negate (Rational.convert.from.integer (Integer.Positive n)).
 Proof.
@@ -1134,7 +1134,7 @@ Proof.
   quod idem est.
 Qed.
 
-Theorem types_number_all_delivers_coercion_nat0_to_rational
+Example types_number_all_delivers_coercion_nat0_to_rational
   : forall (w : Nat0),
       Rational.negate w = Rational.negate (Rational.convert.from.integer (Integer.convert.from.nat0 w)).
 Proof.
@@ -1315,7 +1315,7 @@ Definition types_number_all_delivers_nat0_fast_large_product
     = 11111111111111100000000000000001%nat0_fast
   := Identity.reflexivity _.
 
-Theorem types_number_all_delivers_coercion_nat_fast_to_nat0_fast
+Example types_number_all_delivers_coercion_nat_fast_to_nat0_fast
   : forall (b : Nat.Fast), Nat0.Fast.increment b = Nat0.Fast.increment (Nat0.Fast.Positive b).
 Proof.
   intro b.
@@ -1385,7 +1385,7 @@ Definition types_number_all_delivers_bin_signed_maximum_computes
   : Bin.Signed.max 1011%b (-1011)%b = 1011%b
   := Identity.reflexivity _.
 
-Theorem types_number_all_delivers_coercion_nat_fast_to_nat_fast
+Example types_number_all_delivers_coercion_nat_fast_to_nat_fast
   : forall (b : Nat.Fast),
       Bin.Signed.negate b = Bin.Signed.negate (Bin.Signed.Positive b).
 Proof.

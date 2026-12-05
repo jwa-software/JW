@@ -663,7 +663,7 @@ Definition types_collection_all_countdown_next
       | Nat0.Positive (Nat.Successor m) => Some (n, Nat0.Positive m)%prod
       end.
 
-Theorem types_collection_all_countdown_wf
+Example types_collection_all_countdown_wf
   : WF (fun (s' : Nat0) (s : Nat0) .
           forsome (a : Nat0), types_collection_all_countdown_next s = Some (a, s')%prod).
 Proof.
@@ -1523,7 +1523,7 @@ Definition types_collection_all_delivers_tree_avl_iteration_specification
       = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree t)
   := @Tree.Avl.iteration.specification.
 
-Theorem types_collection_all_delivers_tree_avl_membership_notation
+Example types_collection_all_delivers_tree_avl_membership_notation
   : (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)
       contains_member 2%n0)%container.
 Proof.
@@ -1624,7 +1624,7 @@ Definition types_collection_all_delivers_tree_heap_iteration_specification
       List.convert.from.iterator (Iterable.seed h) = Tree.Heap.convert.into.list h
   := @Tree.Heap.iteration.specification.
 
-Theorem types_collection_all_delivers_tree_heap_membership_notation
+Example types_collection_all_delivers_tree_heap_membership_notation
   : (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
       (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0 Tree.Heap.Leaf)
       contains_member 2%n0)%container.
@@ -2111,7 +2111,7 @@ Definition types_collection_all_delivers_menge_predicate_lattice_complete_infimu
       forsome (m : Menge.Predicate A), Lattice.Infimum S m
   := fun (A : Type) (S : Menge.Predicate A -> Prop) . Lattice.Complete.infimum S.
 
-Theorem types_collection_all_delivers_menge_predicate_knaster_tarski_minimum
+Example types_collection_all_delivers_menge_predicate_knaster_tarski_minimum
   : forsome (x : Menge.Predicate Nat0),
       Lattice.Fixed
         (fun (s : Menge.Predicate Nat0) .
@@ -2179,7 +2179,7 @@ Definition types_collection_all_delivers_menge_predicate_container
   := fun (A : Type) (a : A) (s : Menge.Predicate A) .
       Identity.reflexivity (Menge.Predicate.Contains a s).
 
-Theorem types_collection_all_delivers_menge_predicate_membership_notation
+Example types_collection_all_delivers_menge_predicate_membership_notation
   : (Menge.Predicate.union (fun (n : Nat0) . n = 1%n0) (fun (n : Nat0) . n = 2%n0)
       contains_member 2%n0)%container.
 Proof.
@@ -2465,7 +2465,7 @@ Definition types_collection_all_delivers_bag_sorted_iteration_specification
       List.convert.from.iterator (Iterable.seed x) = Bag.Sorted.convert.into.list x
   := @Bag.Sorted.iteration.specification.
 
-Theorem types_collection_all_delivers_bag_sorted_membership_notation
+Example types_collection_all_delivers_bag_sorted_membership_notation
   : (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list
       contains_member 2%n0)%container.
 Proof.
@@ -3370,7 +3370,7 @@ Definition types_collection_all_delivers_interval_container
   := fun (A : Type) (compare : A -> A -> Comparison) (x : A) (i : Interval compare) .
       Identity.reflexivity (Interval.Contains x i).
 
-Theorem types_collection_all_delivers_interval_membership_notation
+Example types_collection_all_delivers_interval_membership_notation
   : (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0)
       contains_member 3%n0)%container.
 Proof.

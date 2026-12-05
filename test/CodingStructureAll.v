@@ -110,7 +110,7 @@ Definition coding_structure_all_delivers_queue_iteration_specification
       List.convert.from.iterator (Iterable.seed q) = Queue.convert.into.list q
   := @Queue.iteration.specification.
 
-Theorem coding_structure_all_delivers_queue_membership_notation
+Example coding_structure_all_delivers_queue_membership_notation
   : (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty) contains_member 2%n0)%container.
 Proof.
   simpl Container.Contains, Queue_container, Queue.Contains in |- *.
@@ -180,7 +180,7 @@ Definition coding_structure_all_delivers_queue_de_iteration_specification
       List.convert.from.iterator (Iterable.seed d) = Queue.DE.convert.into.list d
   := @Queue.DE.iteration.specification.
 
-Theorem coding_structure_all_delivers_queue_de_membership_notation
+Example coding_structure_all_delivers_queue_de_membership_notation
   : (Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty)
       contains_member 2%n0)%container.
 Proof.

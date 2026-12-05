@@ -12,7 +12,7 @@ Definition core_all_delivers
       (_ : A <-> B)
       (_ : ~ Falsum) . I.
 
-Theorem core_all_delivers_proof_mode
+Example core_all_delivers_proof_mode
   : forall (A : Type) (x : A), x = x.
 Proof.
   intros A x.

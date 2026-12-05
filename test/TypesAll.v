@@ -82,7 +82,7 @@ Definition types_all_delivers_option_unwrap_or_of_a_value
   : Option.unwrap.or false (Some true) = true
   := Identity.reflexivity true.
 
-Theorem types_all_delivers_some_is_not_none
+Example types_all_delivers_some_is_not_none
   : ~ (Some true = None).
 Proof.
   simpl (~ _) in |- *.

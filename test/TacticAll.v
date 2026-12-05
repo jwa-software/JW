@@ -4,7 +4,7 @@
 
 From Principia Require Import Tactic.All.
 
-Theorem tactic_all_delivers
+Example tactic_all_delivers
   : forall (A : Prop) (B : Prop) (_ : (fun (X : Prop) => X) A) (_ : B), A.
 Proof.
   intros A B a b.

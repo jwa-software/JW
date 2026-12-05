@@ -57,14 +57,14 @@ Definition axioms_all_delivers_completeness_nat0_divisibility_knaster_tarski
                 Lattice.Fixed (L := Nat0.lattice.divisibility) f y -> Nat0.Divides x y)
   := Lattice.Complete.Knaster.Tarski.minimum (C := Classical.completeness.nat0.divisibility).
 
-Theorem axioms_all_delivers_dne
+Example axioms_all_delivers_dne
   : forall (A : Prop), ~ ~ A -> A.
 Proof.
   intros A nna.
   ipso (dne &nna).
 Qed.
 
-Theorem axioms_all_delivers_dne_as
+Example axioms_all_delivers_dne_as
   : forall (A : Prop), ~ ~ A -> A.
 Proof.
   intros A nna.
@@ -72,7 +72,7 @@ Proof.
   ipso facto.
 Qed.
 
-Theorem axioms_all_delivers_dne_turnstile
+Example axioms_all_delivers_dne_turnstile
   : forall (A : Prop), ~ ~ A -> A.
 Proof.
   intros A nna.
@@ -80,7 +80,7 @@ Proof.
   ipso facto.
 Qed.
 
-Theorem axioms_all_delivers_dne_in_hypothesis
+Example axioms_all_delivers_dne_in_hypothesis
   : forall (A : Prop), ~ ~ A -> A.
 Proof.
   intros A nna.
@@ -88,7 +88,7 @@ Proof.
   ipso &nna.
 Qed.
 
-Theorem axioms_all_delivers_dne_in_goal
+Example axioms_all_delivers_dne_in_goal
   : forall (A : Prop), ~ ~ A -> A.
 Proof.
   intros A nna.
@@ -96,7 +96,7 @@ Proof.
   ipso &nna.
 Qed.
 
-Theorem axioms_all_delivers_dne_in_refusing_a_single_negation
+Example axioms_all_delivers_dne_in_refusing_a_single_negation
   : forall (A : Prop), ~ A -> ~ A.
 Proof.
   intros A na.

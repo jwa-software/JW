@@ -82,7 +82,7 @@ Definition types_typeclass_all_countdown_next
       | Nat0.Positive (Nat.Successor m) => Some (n, Nat0.Positive m)%prod
       end.
 
-Theorem types_typeclass_all_countdown_wf
+Example types_typeclass_all_countdown_wf
   : WF (fun (s' : Nat0) (s : Nat0) .
           forsome (a : Nat0), types_typeclass_all_countdown_next s = Some (a, s')%prod).
 Proof.

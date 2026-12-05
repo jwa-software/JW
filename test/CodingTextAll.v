@@ -276,7 +276,7 @@ Definition coding_text_all_delivers_ascii_string_iteration_specification
       List.convert.from.iterator (Iterable.seed s) = Ascii.String.convert.into.list s
   := Ascii.String.iteration.specification.
 
-Theorem coding_text_all_delivers_ascii_string_membership_notation
+Example coding_text_all_delivers_ascii_string_membership_notation
   : ("abc"%a contains_member "b"%ac)%container.
 Proof.
   simpl Container.Contains, Ascii_String_container, Ascii.String.Contains in |- *.
@@ -595,7 +595,7 @@ Definition coding_text_all_delivers_utf8_string_iteration_specification
       List.convert.from.iterator (Iterable.seed s) = Utf8.String.convert.into.list s
   := Utf8.String.iteration.specification.
 
-Theorem coding_text_all_delivers_utf8_string_membership_notation
+Example coding_text_all_delivers_utf8_string_membership_notation
   : ("abc"%utf8 contains_member "b"%utf8c)%container.
 Proof.
   simpl Container.Contains, Utf8_String_container, Utf8.String.Contains in |- *.
