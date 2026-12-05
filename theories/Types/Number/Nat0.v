@@ -487,26 +487,55 @@ Definition composite := fun (n : Nat0) .
 
 End test. (* Nat0.test *)
 
+(* What stands for the bits of [n] above the highest bit of [m]: [n] itself
+ * where [keep] holds, and [0] where it does not.
+ *)
+(* Nat0.bitwise_rest *)
+(* [Bool -> Nat0 -> Nat0] *)
+Local Definition bitwise_rest := fun (keep : Bool) (n : Nat0) .
+  match keep with
+  | true  => n
+  | false => 0
+  end.
+
+(* [op] on the bits of [m] and [n], from the lowest, one step for each unit
+ * of [bound]; the last step takes [m] to have no bit above its lowest, so
+ * the answer is right once [m] is at most [bound]. [and], [or] and [xor] are
+ * this one function at three operations of [Bool].
+ *)
+(* Nat0.bitwise_with_fuel *)
+(* [(Bool -> Bool -> Bool) -> Bool -> Nat -> Nat0 -> Nat0 -> Nat0] *)
+Local Fixpoint bitwise_with_fuel (op : Bool -> Bool -> Bool) (keep : Bool) (bound : Nat)
+  (m : Nat0) (n : Nat0) : Nat0 :=
+  match m with
+  | 0   => bitwise_rest keep n
+  | + _ =>
+      match bound with
+      | Nat.One =>
+          append.bit (op (test.bit m 0) (test.bit n 0)) (bitwise_rest keep (halve n))
+      | Nat.Successor bound' =>
+          append.bit (op (test.bit m 0) (test.bit n 0))
+            (bitwise_with_fuel op keep bound' (halve m) (halve n))
+      end
+  end.
+
+(* [op] on the bits of [m] and [n], [m + 1] serving as the fuel. *)
+(* Nat0.bitwise *)
+(* [(Bool -> Bool -> Bool) -> Bool -> Nat0 -> Nat0 -> Nat0] *)
+Local Definition bitwise
+  := fun (op : Bool -> Bool -> Bool) (keep : Bool) (m : Nat0) (n : Nat0) .
+  bitwise_with_fuel op keep (successor m) m n.
+
 Module and. (* Nat0.and *)
 
 Module with'. (* Nat0.and.with' *)
 
-(* Bit by bit from the lowest, one step for each unit of [bound]; the last
- * step takes [m] to have no bit above its lowest, so the answer is right
- * once [m] is at most [bound].
+(* Each bit the conjunction of the two; no bit of [n] stays above the highest
+ * bit of [m].
  *)
 (* Nat0.and.with'.fuel *)
 (* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Fixpoint fuel (bound : Nat) (m : Nat0) (n : Nat0) : Nat0 :=
-  match m with
-  | 0   => 0
-  | + _ =>
-      match bound with
-      | Nat.One => append.bit (test.bit m 0 && test.bit n 0)%bool 0
-      | Nat.Successor bound' =>
-          append.bit (test.bit m 0 && test.bit n 0)%bool (fuel bound' (halve m) (halve n))
-      end
-  end.
+Definition fuel := bitwise_with_fuel Bool.and false.
 
 End with'. (* Nat0.and.with' *)
 
@@ -527,16 +556,7 @@ Module with'. (* Nat0.or.with' *)
 (* As [and.with'.fuel], each bit the disjunction of the two. *)
 (* Nat0.or.with'.fuel *)
 (* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Fixpoint fuel (bound : Nat) (m : Nat0) (n : Nat0) : Nat0 :=
-  match m with
-  | 0   => n
-  | + _ =>
-      match bound with
-      | Nat.One => append.bit (test.bit m 0 || test.bit n 0)%bool (halve n)
-      | Nat.Successor bound' =>
-          append.bit (test.bit m 0 || test.bit n 0)%bool (fuel bound' (halve m) (halve n))
-      end
-  end.
+Definition fuel := bitwise_with_fuel Bool.or true.
 
 End with'. (* Nat0.or.with' *)
 
@@ -556,16 +576,7 @@ Module with'. (* Nat0.xor.with' *)
 (* As [and.with'.fuel], each bit the exclusive disjunction of the two. *)
 (* Nat0.xor.with'.fuel *)
 (* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Fixpoint fuel (bound : Nat) (m : Nat0) (n : Nat0) : Nat0 :=
-  match m with
-  | 0   => n
-  | + _ =>
-      match bound with
-      | Nat.One => append.bit (test.bit m 0 ^^ test.bit n 0)%bool (halve n)
-      | Nat.Successor bound' =>
-          append.bit (test.bit m 0 ^^ test.bit n 0)%bool (fuel bound' (halve m) (halve n))
-      end
-  end.
+Definition fuel := bitwise_with_fuel Bool.xor true.
 
 End with'. (* Nat0.xor.with' *)
 
@@ -6124,6 +6135,54 @@ Qed.
 
 End bit. (* Nat0.bit *)
 
+(* What [false] does on each side of the three operations of [Bool]: it
+ * absorbs under [&&], where no bit is kept, and is neutral under [||] and
+ * [^^], where every bit is.
+ *)
+(* Nat0.bitwise_and_left *)
+Local Lemma bitwise_and_left : forall (c : Bool), (false && c)%bool = (false && c)%bool.
+Proof.
+  intro c.
+  quod idem est.
+Qed.
+
+(* Nat0.bitwise_and_right *)
+Local Lemma bitwise_and_right : forall (b : Bool), (b && false)%bool = (false && b)%bool.
+Proof.
+  intro b.
+  match &b with | | end; simpl in |- *; quod idem est.
+Qed.
+
+(* Nat0.bitwise_or_left *)
+Local Lemma bitwise_or_left : forall (c : Bool), (false || c)%bool = (true && c)%bool.
+Proof.
+  intro c.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* Nat0.bitwise_or_right *)
+Local Lemma bitwise_or_right : forall (b : Bool), (b || false)%bool = (true && b)%bool.
+Proof.
+  intro b.
+  match &b with | | end; simpl in |- *; quod idem est.
+Qed.
+
+(* Nat0.bitwise_xor_left *)
+Local Lemma bitwise_xor_left : forall (c : Bool), (false ^^ c)%bool = (true && c)%bool.
+Proof.
+  intro c.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* Nat0.bitwise_xor_right *)
+Local Lemma bitwise_xor_right : forall (b : Bool), (b ^^ false)%bool = (true && b)%bool.
+Proof.
+  intro b.
+  match &b with | | end; simpl in |- *; quod idem est.
+Qed.
+
 Module appending. (* Nat0.appending *)
 
 (* Nat0.appending.decomposition *)
@@ -6241,12 +6300,13 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.appending.fuel.conjunction *)
-Lemma conjunction
-  : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
-      m <= + f -> m <= + g -> and.with'.fuel f m n = and.with'.fuel g m n.
+(* Any fuel that covers [m] gives the same answer, whatever [op] is. *)
+(* Nat0.appending.fuel.every_operation *)
+Local Lemma every_operation
+  : forall (op : Bool -> Bool -> Bool) (keep : Bool) (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
+      m <= + f -> m <= + g -> bitwise_with_fuel op keep f m n = bitwise_with_fuel op keep g m n.
 Proof.
-  intro f.
+  intros op keep f.
   match &f with | One | Successor (f' by IH) end per Nat.induction.
   -
     intros g m n hf hg.
@@ -6273,6 +6333,14 @@ Proof.
             (appending.fuel.bound &p &f' &hf) (appending.fuel.bound &p &g' &hg))
           in |- *.
         quod idem est.
+Qed.
+
+(* Nat0.appending.fuel.conjunction *)
+Lemma conjunction
+  : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
+      m <= + f -> m <= + g -> and.with'.fuel f m n = and.with'.fuel g m n.
+Proof.
+  ipso (appending.fuel.every_operation Bool.and false).
 Qed.
 
 (* Nat0.appending.fuel.disjunction *)
@@ -6280,33 +6348,7 @@ Lemma disjunction
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> or.with'.fuel f m n = or.with'.fuel g m n.
 Proof.
-  intro f.
-  match &f with | One | Successor (f' by IH) end per Nat.induction.
-  -
-    intros g m n hf hg.
-    match &m with | | p end.
-    + match &g with | | g' end; simpl in |- *; quod idem est.
-    + leibniz (appending.fuel.exhaustion &p &hf) in |- *.
-      match &g with | | g' end.
-      * quod idem est.
-      * simpl in |- *.
-        leibniz appending.fuel.halving in |- *.
-        match &g' with | | g'' end; simpl in |- *; quod idem est.
-  -
-    intros g m n hf hg.
-    match &m with | | p end.
-    + match &g with | | g' end; simpl in |- *; quod idem est.
-    + match &g with | | g' end.
-      * leibniz (appending.fuel.exhaustion &p &hg) in |- *.
-        simpl in |- *.
-        leibniz appending.fuel.halving in |- *.
-        match &f' with | | f'' end; simpl in |- *; quod idem est.
-      * simpl in |- *.
-        leibniz
-          (&IH &g' (halve (+ &p)) (halve &n)
-            (appending.fuel.bound &p &f' &hf) (appending.fuel.bound &p &g' &hg))
-          in |- *.
-        quod idem est.
+  ipso (appending.fuel.every_operation Bool.or true).
 Qed.
 
 (* Nat0.appending.fuel.sejunction *)
@@ -6314,33 +6356,7 @@ Lemma sejunction
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> xor.with'.fuel f m n = xor.with'.fuel g m n.
 Proof.
-  intro f.
-  match &f with | One | Successor (f' by IH) end per Nat.induction.
-  -
-    intros g m n hf hg.
-    match &m with | | p end.
-    + match &g with | | g' end; simpl in |- *; quod idem est.
-    + leibniz (appending.fuel.exhaustion &p &hf) in |- *.
-      match &g with | | g' end.
-      * quod idem est.
-      * simpl in |- *.
-        leibniz appending.fuel.halving in |- *.
-        match &g' with | | g'' end; simpl in |- *; quod idem est.
-  -
-    intros g m n hf hg.
-    match &m with | | p end.
-    + match &g with | | g' end; simpl in |- *; quod idem est.
-    + match &g with | | g' end.
-      * leibniz (appending.fuel.exhaustion &p &hg) in |- *.
-        simpl in |- *.
-        leibniz appending.fuel.halving in |- *.
-        match &f' with | | f'' end; simpl in |- *; quod idem est.
-      * simpl in |- *.
-        leibniz
-          (&IH &g' (halve (+ &p)) (halve &n)
-            (appending.fuel.bound &p &f' &hf) (appending.fuel.bound &p &g' &hg))
-          in |- *.
-        quod idem est.
+  ipso (appending.fuel.every_operation Bool.xor true).
 Qed.
 
 (* The fuel [successor m] covers [m]. *)
@@ -6392,24 +6408,36 @@ Module distributivity. (* Nat0.appending.distributivity *)
 
 Module over. (* Nat0.appending.distributivity.over *)
 
-(* Nat0.appending.distributivity.over.conjunction *)
-Theorem conjunction
-  : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      append.bit (b && c)%bool (m && n) = append.bit b m && append.bit c n.
+(* A bit on each argument comes out as [op] of the two bits, for every [op]
+ * whose value at [false] on the left is the one [keep] names.
+ *)
+(* Nat0.appending.distributivity.over.every_operation *)
+Local Lemma every_operation
+  : forall (op : Bool -> Bool -> Bool) (keep : Bool),
+      (forall (c : Bool), op false c = Bool.and keep c) ->
+      forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
+        append.bit (op b c) (bitwise op keep m n)
+        = bitwise op keep (append.bit b m) (append.bit c n).
 Proof.
-  intros b c m n.
-  simpl and in |- *.
+  intros op keep left b c m n.
+  simpl bitwise in |- *.
   match (append.bit &b &m) with | Zero | Positive p end |- e.
   -
     match (appending.fuel.zero &b &m &e) with | first second end.
     leibniz &first, &second in |- *.
     simpl in |- *.
-    quod idem est.
+    leibniz (&left &c) in |- *.
+    match &keep with | | end.
+    + simpl bitwise_rest, Bool.and in |- *.
+      quod idem est.
+    + simpl bitwise_rest, Bool.and in |- *.
+      simpl in |- *.
+      quod idem est.
   -
     lemma step
-      : and.with'.fuel (successor (+ &p)) (+ &p) (append.bit &c &n)
-        = append.bit (test.bit (+ &p) 0 && test.bit (append.bit &c &n) 0)%bool
-            (and.with'.fuel &p (halve (+ &p)) (halve (append.bit &c &n))).
+      : bitwise_with_fuel &op &keep (successor (+ &p)) (+ &p) (append.bit &c &n)
+        = append.bit (&op (test.bit (+ &p) 0) (test.bit (append.bit &c &n) 0))
+            (bitwise_with_fuel &op &keep &p (halve (+ &p)) (halve (append.bit &c &n))).
     {
       simpl in |- *.
       quod idem est.
@@ -6423,9 +6451,18 @@ Proof.
     leibniz
       (bit.parity &b &m), (bit.parity &c &n),
       (halving.retraction &b &m), (halving.retraction &c &n),
-      (appending.fuel.conjunction (successor &m) &p &m &n (appending.fuel.sufficiency &m) &reach)
+      (appending.fuel.every_operation &op &keep (successor &m) &p &m &n
+        (appending.fuel.sufficiency &m) &reach)
       in |- *.
     quod idem est.
+Qed.
+
+(* Nat0.appending.distributivity.over.conjunction *)
+Theorem conjunction
+  : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
+      append.bit (b && c)%bool (m && n) = append.bit b m && append.bit c n.
+Proof.
+  ipso (appending.distributivity.over.every_operation Bool.and false bitwise_and_left).
 Qed.
 
 (* Nat0.appending.distributivity.over.disjunction *)
@@ -6433,35 +6470,7 @@ Theorem disjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       append.bit (b || c)%bool (m || n) = append.bit b m || append.bit c n.
 Proof.
-  intros b c m n.
-  simpl or in |- *.
-  match (append.bit &b &m) with | Zero | Positive p end |- e.
-  -
-    match (appending.fuel.zero &b &m &e) with | first second end.
-    leibniz &first, &second in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    lemma step
-      : or.with'.fuel (successor (+ &p)) (+ &p) (append.bit &c &n)
-        = append.bit (test.bit (+ &p) 0 || test.bit (append.bit &c &n) 0)%bool
-            (or.with'.fuel &p (halve (+ &p)) (halve (append.bit &c &n))).
-    {
-      simpl in |- *.
-      quod idem est.
-    }
-    lemma reach : &m <= + &p.
-    {
-      leibniz <- &e in |- *.
-      ipso (appending.fuel.extent &b &m).
-    }
-    leibniz &step, <- &e in |- *.
-    leibniz
-      (bit.parity &b &m), (bit.parity &c &n),
-      (halving.retraction &b &m), (halving.retraction &c &n),
-      (appending.fuel.disjunction (successor &m) &p &m &n (appending.fuel.sufficiency &m) &reach)
-      in |- *.
-    quod idem est.
+  ipso (appending.distributivity.over.every_operation Bool.or true bitwise_or_left).
 Qed.
 
 (* Nat0.appending.distributivity.over.sejunction *)
@@ -6469,35 +6478,7 @@ Theorem sejunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       append.bit (b ^^ c)%bool (m ^^ n) = append.bit b m ^^ append.bit c n.
 Proof.
-  intros b c m n.
-  simpl xor in |- *.
-  match (append.bit &b &m) with | Zero | Positive p end |- e.
-  -
-    match (appending.fuel.zero &b &m &e) with | first second end.
-    leibniz &first, &second in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    lemma step
-      : xor.with'.fuel (successor (+ &p)) (+ &p) (append.bit &c &n)
-        = append.bit (test.bit (+ &p) 0 ^^ test.bit (append.bit &c &n) 0)%bool
-            (xor.with'.fuel &p (halve (+ &p)) (halve (append.bit &c &n))).
-    {
-      simpl in |- *.
-      quod idem est.
-    }
-    lemma reach : &m <= + &p.
-    {
-      leibniz <- &e in |- *.
-      ipso (appending.fuel.extent &b &m).
-    }
-    leibniz &step, <- &e in |- *.
-    leibniz
-      (bit.parity &b &m), (bit.parity &c &n),
-      (halving.retraction &b &m), (halving.retraction &c &n),
-      (appending.fuel.sejunction (successor &m) &p &m &n (appending.fuel.sufficiency &m) &reach)
-      in |- *.
-    quod idem est.
+  ipso (appending.distributivity.over.every_operation Bool.xor true bitwise_xor_left).
 Qed.
 
 End over. (* Nat0.appending.distributivity.over *)
@@ -6506,6 +6487,195 @@ End distributivity. (* Nat0.appending.distributivity *)
 
 End appending. (* Nat0.appending *)
 
+(* A law of [op] on [Bool] is a law of [bitwise op]: the laws below carry the
+ * zero, the commutativity, the associativity and the diagonal over.
+ *)
+(* Nat0.bitwise_left_zero *)
+Local Lemma bitwise_left_zero
+  : forall (op : Bool -> Bool -> Bool) (keep : Bool) (n : Nat0),
+      bitwise op keep 0 n = bitwise_rest keep n.
+Proof.
+  intros op keep n.
+  simpl bitwise in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* Nat0.bitwise_right_zero *)
+Local Lemma bitwise_right_zero
+  : forall (op : Bool -> Bool -> Bool) (keep : Bool),
+      (forall (c : Bool), op false c = Bool.and keep c) ->
+      (forall (b : Bool), op b false = Bool.and keep b) ->
+      forall (n : Nat0), bitwise op keep n 0 = bitwise_rest keep n.
+Proof.
+  intros op keep left right n.
+  match &n with | | b n' by IH end per appending.induction.
+  - ipso (bitwise_left_zero &op &keep 0).
+  -
+    lemma zero : append.bit false 0 = 0.
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    lemma split
+      : bitwise &op &keep (append.bit &b &n') 0
+        = append.bit (&op &b false) (bitwise &op &keep &n' 0).
+    {
+      leibniz
+        (appending.distributivity.over.every_operation &op &keep &left &b false &n' 0), &zero
+        in |- *.
+      quod idem est.
+    }
+    leibniz &split, &IH, (&right &b) in |- *.
+    match &keep with | | end.
+    + simpl bitwise_rest, Bool.and in |- *.
+      quod idem est.
+    + simpl bitwise_rest, Bool.and in |- *.
+      simpl in |- *.
+      quod idem est.
+Qed.
+
+(* Nat0.bitwise_commutativity *)
+Local Lemma bitwise_commutativity
+  : forall (op : Bool -> Bool -> Bool) (keep : Bool),
+      (forall (c : Bool), op false c = Bool.and keep c) ->
+      (forall (b : Bool), op b false = Bool.and keep b) ->
+      (forall (b : Bool) (c : Bool), op b c = op c b) ->
+      forall (m : Nat0) (n : Nat0), bitwise op keep m n = bitwise op keep n m.
+Proof.
+  intros op keep left right commutes m.
+  match &m with | | b m' by IH end per appending.induction.
+  -
+    intro n.
+    leibniz (bitwise_left_zero &op &keep &n), (bitwise_right_zero &op &keep &left &right &n)
+      in |- *.
+    quod idem est.
+  -
+    intro n.
+    match &n with | | c n' by _ end per appending.induction.
+    +
+      leibniz
+        (bitwise_left_zero &op &keep (append.bit &b &m')),
+        (bitwise_right_zero &op &keep &left &right (append.bit &b &m'))
+        in |- *.
+      quod idem est.
+    +
+      leibniz
+        <- (appending.distributivity.over.every_operation &op &keep &left &b &c &m' &n'),
+        <- (appending.distributivity.over.every_operation &op &keep &left &c &b &n' &m')
+        in |- *.
+      leibniz (&IH &n'), (&commutes &b &c) in |- *.
+      quod idem est.
+Qed.
+
+(* Nat0.bitwise_associativity *)
+Local Lemma bitwise_associativity
+  : forall (op : Bool -> Bool -> Bool) (keep : Bool),
+      (forall (c : Bool), op false c = Bool.and keep c) ->
+      (forall (b : Bool), op b false = Bool.and keep b) ->
+      (forall (b : Bool) (c : Bool) (d : Bool), op (op b c) d = op b (op c d)) ->
+      forall (m : Nat0) (n : Nat0) (o : Nat0),
+        bitwise op keep (bitwise op keep m n) o = bitwise op keep m (bitwise op keep n o).
+Proof.
+  intros op keep left right associates m.
+  match &m with | | b m' by IH end per appending.induction.
+  -
+    intros n o.
+    leibniz
+      (bitwise_left_zero &op &keep &n), (bitwise_left_zero &op &keep (bitwise &op &keep &n &o))
+      in |- *.
+    match &keep with | | end.
+    + simpl bitwise_rest in |- *.
+      quod idem est.
+    + simpl bitwise_rest in |- *.
+      ipso (bitwise_left_zero &op false &o).
+  -
+    intros n o.
+    match &n with | | c n' by _ end per appending.induction.
+    +
+      leibniz
+        (bitwise_right_zero &op &keep &left &right (append.bit &b &m')),
+        (bitwise_left_zero &op &keep &o)
+        in |- *.
+      match &keep with | | end.
+      * simpl bitwise_rest in |- *.
+        quod idem est.
+      * simpl bitwise_rest in |- *.
+        leibniz
+          (bitwise_left_zero &op false &o),
+          (bitwise_right_zero &op false &left &right (append.bit &b &m'))
+          in |- *.
+        simpl bitwise_rest in |- *.
+        quod idem est.
+    +
+      match &o with | | d o' by _ end per appending.induction.
+      *
+        leibniz
+          (bitwise_right_zero &op &keep &left &right
+            (bitwise &op &keep (append.bit &b &m') (append.bit &c &n'))),
+          (bitwise_right_zero &op &keep &left &right (append.bit &c &n'))
+          in |- *.
+        match &keep with | | end.
+        -- simpl bitwise_rest in |- *.
+           quod idem est.
+        -- simpl bitwise_rest in |- *.
+           leibniz (bitwise_right_zero &op false &left &right (append.bit &b &m')) in |- *.
+           simpl bitwise_rest in |- *.
+           quod idem est.
+      *
+        leibniz
+          <- (appending.distributivity.over.every_operation &op &keep &left &b &c &m' &n'),
+          <- (appending.distributivity.over.every_operation &op &keep &left (&op &b &c) &d
+              (bitwise &op &keep &m' &n') &o'),
+          <- (appending.distributivity.over.every_operation &op &keep &left &c &d &n' &o'),
+          <- (appending.distributivity.over.every_operation &op &keep &left &b (&op &c &d) &m'
+              (bitwise &op &keep &n' &o'))
+          in |- *.
+        leibniz (&IH &n' &o'), (&associates &b &c &d) in |- *.
+        quod idem est.
+Qed.
+
+(* Nat0.bitwise_idempotence *)
+Local Lemma bitwise_idempotence
+  : forall (op : Bool -> Bool -> Bool) (keep : Bool),
+      (forall (c : Bool), op false c = Bool.and keep c) ->
+      (forall (b : Bool), op b b = b) ->
+      forall (n : Nat0), bitwise op keep n n = n.
+Proof.
+  intros op keep left idempotent n.
+  match &n with | | b n' by IH end per appending.induction.
+  -
+    leibniz (bitwise_left_zero &op &keep 0) in |- *.
+    match &keep with | | end; simpl bitwise_rest in |- *; quod idem est.
+  -
+    leibniz
+      <- (appending.distributivity.over.every_operation &op &keep &left &b &b &n' &n')
+      in |- *.
+    leibniz &IH, (&idempotent &b) in |- *.
+    quod idem est.
+Qed.
+
+(* Nat0.bitwise_nilpotence *)
+Local Lemma bitwise_nilpotence
+  : forall (op : Bool -> Bool -> Bool) (keep : Bool),
+      (forall (c : Bool), op false c = Bool.and keep c) ->
+      (forall (b : Bool), op b b = false) ->
+      forall (n : Nat0), bitwise op keep n n = 0.
+Proof.
+  intros op keep left nilpotent n.
+  match &n with | | b n' by IH end per appending.induction.
+  -
+    leibniz (bitwise_left_zero &op &keep 0) in |- *.
+    match &keep with | | end; simpl bitwise_rest in |- *; quod idem est.
+  -
+    leibniz
+      <- (appending.distributivity.over.every_operation &op &keep &left &b &b &n' &n')
+      in |- *.
+    leibniz &IH, (&nilpotent &b) in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
 Module conjunction. (* Nat0.conjunction *)
 
 (* Nat0.conjunction.annihilation *)
@@ -6513,55 +6683,18 @@ Theorem annihilation
   : forall (n : Nat0), (0 && n = 0) /\ (n && 0 = 0).
 Proof.
   intro n.
-  divide et impera.
-  -
-    simpl and in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    match &n with | | b n' by IH end per appending.induction.
-    +
-      simpl and in |- *.
-      simpl in |- *.
-      quod idem est.
-    +
-      lemma zero : append.bit false 0 = 0.
-      {
-        simpl in |- *.
-        quod idem est.
-      }
-      leibniz <- &zero in |- *.
-      leibniz <- (appending.distributivity.over.conjunction &b false &n' 0) in |- *.
-      leibniz &IH, (Bool.conjunction.commutativity &b false) in |- *.
-      simpl in |- *.
-      quod idem est.
+  ipso
+    (conjoin (bitwise_left_zero Bool.and false &n),
+      (bitwise_right_zero Bool.and false bitwise_and_left bitwise_and_right &n)).
 Qed.
 
 (* Nat0.conjunction.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m && n = n && m.
 Proof.
-  intro m.
-  match &m with | | b m' by IH end per appending.induction.
-  -
-    intro n.
-    let proof a := conjunction.annihilation &n.
-    match &a with | l r end.
-    leibniz &l, &r in |- *.
-    quod idem est.
-  -
-    intro n.
-    match &n with | | c n' by _ end per appending.induction.
-    +
-      let proof a := conjunction.annihilation (append.bit &b &m').
-      match &a with | l r end.
-      leibniz &r, &l in |- *.
-      quod idem est.
-    +
-      leibniz <- (appending.distributivity.over.conjunction &b &c &m' &n'),
-              <- (appending.distributivity.over.conjunction &c &b &n' &m') in |- *.
-      leibniz (&IH &n'), (Bool.conjunction.commutativity &b &c) in |- *.
-      quod idem est.
+  ipso
+    (bitwise_commutativity Bool.and false bitwise_and_left bitwise_and_right
+      Bool.conjunction.commutativity).
 Qed.
 
 (* Nat0.conjunction.associativity *)
@@ -6569,58 +6702,16 @@ Theorem associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0),
       (m && n) && o = m && (n && o).
 Proof.
-  intro m.
-  match &m with | | b m' by IH end per appending.induction.
-  -
-    intros n o.
-    simpl and in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    intros n o.
-    match &n with | | c n' by _ end per appending.induction.
-    +
-      let proof a := conjunction.annihilation (append.bit &b &m').
-      let proof a' := conjunction.annihilation &o.
-      match &a with | l r end.
-      match &a' with | l' r' end.
-      leibniz &r, &l', &r in |- *.
-      quod idem est.
-    +
-      match &o with | | d o' by _ end per appending.induction.
-      *
-        let proof a := conjunction.annihilation (append.bit &b &m' && append.bit &c &n').
-        let proof a' := conjunction.annihilation (append.bit &c &n').
-        let proof a'' := conjunction.annihilation (append.bit &b &m').
-        match &a with | l r end.
-        match &a' with | l' r' end.
-        match &a'' with | l'' r'' end.
-        leibniz &r, &r', &r'' in |- *.
-        quod idem est.
-      *
-        leibniz <- (appending.distributivity.over.conjunction &b &c &m' &n'),
-                <- (appending.distributivity.over.conjunction (&b && &c)%bool &d (&m' && &n') &o'),
-                <- (appending.distributivity.over.conjunction &c &d &n' &o'),
-                <- (appending.distributivity.over.conjunction &b (&c && &d)%bool &m' (&n' && &o'))
-          in |- *.
-        leibniz (&IH &n' &o'), (Bool.conjunction.associativity &b &c &d) in |- *.
-        quod idem est.
+  ipso
+    (bitwise_associativity Bool.and false bitwise_and_left bitwise_and_right
+      Bool.conjunction.associativity).
 Qed.
 
 (* Nat0.conjunction.idempotence *)
 Theorem idempotence
   : forall (n : Nat0), n && n = n.
 Proof.
-  intro n.
-  match &n with | | b n' by IH end per appending.induction.
-  -
-    simpl and in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    leibniz <- (appending.distributivity.over.conjunction &b &b &n' &n') in |- *.
-    leibniz &IH in |- *.
-    match &b with | | end; simpl in |- *; quod idem est.
+  ipso (bitwise_idempotence Bool.and false bitwise_and_left Bool.conjunction.idempotence).
 Qed.
 
 End conjunction. (* Nat0.conjunction *)
@@ -6632,55 +6723,18 @@ Theorem identity
   : forall (n : Nat0), (0 || n = n) /\ (n || 0 = n).
 Proof.
   intro n.
-  divide et impera.
-  -
-    simpl or in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    match &n with | | b n' by IH end per appending.induction.
-    +
-      simpl or in |- *.
-      simpl in |- *.
-      quod idem est.
-    +
-      lemma zero : append.bit false 0 = 0.
-      {
-        simpl in |- *.
-        quod idem est.
-      }
-      leibniz <- &zero in |- *.
-      leibniz <- (appending.distributivity.over.disjunction &b false &n' 0) in |- *.
-      leibniz &IH, (Bool.disjunction.commutativity &b false) in |- *.
-      simpl in |- *.
-      quod idem est.
+  ipso
+    (conjoin (bitwise_left_zero Bool.or true &n),
+      (bitwise_right_zero Bool.or true bitwise_or_left bitwise_or_right &n)).
 Qed.
 
 (* Nat0.disjunction.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m || n = n || m.
 Proof.
-  intro m.
-  match &m with | | b m' by IH end per appending.induction.
-  -
-    intro n.
-    let proof i := disjunction.identity &n.
-    match &i with | l r end.
-    leibniz &l, &r in |- *.
-    quod idem est.
-  -
-    intro n.
-    match &n with | | c n' by _ end per appending.induction.
-    +
-      let proof i := disjunction.identity (append.bit &b &m').
-      match &i with | l r end.
-      leibniz &r, &l in |- *.
-      quod idem est.
-    +
-      leibniz <- (appending.distributivity.over.disjunction &b &c &m' &n'),
-              <- (appending.distributivity.over.disjunction &c &b &n' &m') in |- *.
-      leibniz (&IH &n'), (Bool.disjunction.commutativity &b &c) in |- *.
-      quod idem est.
+  ipso
+    (bitwise_commutativity Bool.or true bitwise_or_left bitwise_or_right
+      Bool.disjunction.commutativity).
 Qed.
 
 (* Nat0.disjunction.associativity *)
@@ -6688,56 +6742,16 @@ Theorem associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0),
       (m || n) || o = m || (n || o).
 Proof.
-  intro m.
-  match &m with | | b m' by IH end per appending.induction.
-  -
-    intros n o.
-    simpl or in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    intros n o.
-    match &n with | | c n' by _ end per appending.induction.
-    +
-      let proof i := disjunction.identity (append.bit &b &m').
-      let proof i' := disjunction.identity &o.
-      match &i with | l r end.
-      match &i' with | l' r' end.
-      leibniz &r, &l' in |- *.
-      quod idem est.
-    +
-      match &o with | | d o' by _ end per appending.induction.
-      *
-        let proof i := disjunction.identity (append.bit &b &m' || append.bit &c &n').
-        let proof i' := disjunction.identity (append.bit &c &n').
-        match &i with | l r end.
-        match &i' with | l' r' end.
-        leibniz &r, &r' in |- *.
-        quod idem est.
-      *
-        leibniz <- (appending.distributivity.over.disjunction &b &c &m' &n'),
-                <- (appending.distributivity.over.disjunction (&b || &c)%bool &d (&m' || &n') &o'),
-                <- (appending.distributivity.over.disjunction &c &d &n' &o'),
-                <- (appending.distributivity.over.disjunction &b (&c || &d)%bool &m' (&n' || &o'))
-          in |- *.
-        leibniz (&IH &n' &o'), (Bool.disjunction.associativity &b &c &d) in |- *.
-        quod idem est.
+  ipso
+    (bitwise_associativity Bool.or true bitwise_or_left bitwise_or_right
+      Bool.disjunction.associativity).
 Qed.
 
 (* Nat0.disjunction.idempotence *)
 Theorem idempotence
   : forall (n : Nat0), n || n = n.
 Proof.
-  intro n.
-  match &n with | | b n' by IH end per appending.induction.
-  -
-    simpl or in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    leibniz <- (appending.distributivity.over.disjunction &b &b &n' &n') in |- *.
-    leibniz &IH in |- *.
-    match &b with | | end; simpl in |- *; quod idem est.
+  ipso (bitwise_idempotence Bool.or true bitwise_or_left Bool.disjunction.idempotence).
 Qed.
 
 End disjunction. (* Nat0.disjunction *)
@@ -6749,55 +6763,18 @@ Theorem identity
   : forall (n : Nat0), (0 ^^ n = n) /\ (n ^^ 0 = n).
 Proof.
   intro n.
-  divide et impera.
-  -
-    simpl xor in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    match &n with | | b n' by IH end per appending.induction.
-    +
-      simpl xor in |- *.
-      simpl in |- *.
-      quod idem est.
-    +
-      lemma zero : append.bit false 0 = 0.
-      {
-        simpl in |- *.
-        quod idem est.
-      }
-      leibniz <- &zero in |- *.
-      leibniz <- (appending.distributivity.over.sejunction &b false &n' 0) in |- *.
-      leibniz &IH, (Bool.sejunction.commutativity &b false) in |- *.
-      simpl in |- *.
-      quod idem est.
+  ipso
+    (conjoin (bitwise_left_zero Bool.xor true &n),
+      (bitwise_right_zero Bool.xor true bitwise_xor_left bitwise_xor_right &n)).
 Qed.
 
 (* Nat0.sejunction.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m ^^ n = n ^^ m.
 Proof.
-  intro m.
-  match &m with | | b m' by IH end per appending.induction.
-  -
-    intro n.
-    let proof i := sejunction.identity &n.
-    match &i with | l r end.
-    leibniz &l, &r in |- *.
-    quod idem est.
-  -
-    intro n.
-    match &n with | | c n' by _ end per appending.induction.
-    +
-      let proof i := sejunction.identity (append.bit &b &m').
-      match &i with | l r end.
-      leibniz &r, &l in |- *.
-      quod idem est.
-    +
-      leibniz <- (appending.distributivity.over.sejunction &b &c &m' &n'),
-              <- (appending.distributivity.over.sejunction &c &b &n' &m') in |- *.
-      leibniz (&IH &n'), (Bool.sejunction.commutativity &b &c) in |- *.
-      quod idem est.
+  ipso
+    (bitwise_commutativity Bool.xor true bitwise_xor_left bitwise_xor_right
+      Bool.sejunction.commutativity).
 Qed.
 
 (* Nat0.sejunction.associativity *)
@@ -6805,57 +6782,16 @@ Theorem associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0),
       (m ^^ n) ^^ o = m ^^ (n ^^ o).
 Proof.
-  intro m.
-  match &m with | | b m' by IH end per appending.induction.
-  -
-    intros n o.
-    simpl xor in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    intros n o.
-    match &n with | | c n' by _ end per appending.induction.
-    +
-      let proof i := sejunction.identity (append.bit &b &m').
-      let proof i' := sejunction.identity &o.
-      match &i with | l r end.
-      match &i' with | l' r' end.
-      leibniz &r, &l' in |- *.
-      quod idem est.
-    +
-      match &o with | | d o' by _ end per appending.induction.
-      *
-        let proof i := sejunction.identity (append.bit &b &m' ^^ append.bit &c &n').
-        let proof i' := sejunction.identity (append.bit &c &n').
-        match &i with | l r end.
-        match &i' with | l' r' end.
-        leibniz &r, &r' in |- *.
-        quod idem est.
-      *
-        leibniz <- (appending.distributivity.over.sejunction &b &c &m' &n'),
-                <- (appending.distributivity.over.sejunction (&b ^^ &c)%bool &d (&m' ^^ &n') &o'),
-                <- (appending.distributivity.over.sejunction &c &d &n' &o'),
-                <- (appending.distributivity.over.sejunction &b (&c ^^ &d)%bool &m' (&n' ^^ &o'))
-          in |- *.
-        leibniz (&IH &n' &o'), (Bool.sejunction.associativity &b &c &d) in |- *.
-        quod idem est.
+  ipso
+    (bitwise_associativity Bool.xor true bitwise_xor_left bitwise_xor_right
+      Bool.sejunction.associativity).
 Qed.
 
 (* Nat0.sejunction.irreflexivity *)
 Theorem irreflexivity
   : forall (n : Nat0), n ^^ n = 0.
 Proof.
-  intro n.
-  match &n with | | b n' by IH end per appending.induction.
-  -
-    simpl xor in |- *.
-    simpl in |- *.
-    quod idem est.
-  -
-    leibniz <- (appending.distributivity.over.sejunction &b &b &n' &n') in |- *.
-    leibniz &IH, (Bool.sejunction.irreflexivity &b) in |- *.
-    simpl in |- *.
-    quod idem est.
+  ipso (bitwise_nilpotence Bool.xor true bitwise_xor_left Bool.sejunction.irreflexivity).
 Qed.
 
 (* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
