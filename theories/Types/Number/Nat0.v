@@ -10604,19 +10604,26 @@ Proof.
           let proof wider
             := &addition_order_strict_monotonicity
                 (&q * &q) _ (&q * &q) _ (Closure.Reflexive.reflexivity _) &gap.
-          ipso
-            (Closure.Reflexive.right.absorption
-              (Closure.Reflexive.left.absorption &wide &wider) &product).
+          euclid &n
+            <= &q * &q + (&q + &q)                          per &wide
+            <  &q * &q + ((&q + &q) + (+ Nat.Fast.Unity))   per &wider
+            <= &u * &u                                      per &product.
         }
-        ex (&order_strict_irreflexivity _ (Closure.Reflexive.right.absorption &beyond &le))
-          quodlibet.
+        euclid &n
+          <  &u * &u   per &beyond
+          <= &n        per &le
+          |- loop.
+        ex (&order_strict_irreflexivity &n &loop) quodlibet.
   - intro le.
     let proof a := radication.square.multiplication_left_order_monotonicity &u _ _ &le.
     let proof b := radication.square.multiplication_left_order_monotonicity &q _ _ &le.
     leibniz (multiplication.commutativity &q &u) in &b.
     let proof c := &addition_right_order_extensivity &rho (&q * &q).
     leibniz (addition.commutativity &rho (&q * &q)), &h in &c.
-    ipso (Closure.Reflexive.transitivity _ _ _ (Closure.Reflexive.transitivity _ _ _ &a &b) &c).
+    euclid &u * &u
+      <= &u * &q   per &a
+      <= &q * &q   per &b
+      <= &n        per &c.
 Qed.
 
 End square. (* Nat0.Fast.radication.square *)

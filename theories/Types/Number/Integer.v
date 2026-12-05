@@ -1376,14 +1376,12 @@ End right. (* Integer.subtraction.right *)
 Theorem anticommutativity : forall (x : Integer) (y : Integer), negate (x - y) = y - x.
 Proof.
   intros x y.
-  leibniz
-    (subtraction.specification &x &y),
-    (subtraction.specification &y &x),
-    (negation.additivity &x (negate &y)),
-    (negation.involution &y),
-    (addition.commutativity (negate &x) &y)
-    in |- *.
-  quod idem est.
+  euclid negate (&x - &y)
+    = negate (&x + negate &y)          per subtraction.specification &x &y
+    = negate &x + negate (negate &y)   per negation.additivity &x (negate &y)
+    = negate &x + &y                   per negation.involution &y
+    = &y + negate &x                   per addition.commutativity (negate &x) &y
+    = &y - &x                          per <- subtraction.specification &y &x.
 Qed.
 
 End subtraction. (* Integer.subtraction *)
