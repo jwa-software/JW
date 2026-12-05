@@ -2,21 +2,21 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Ring.
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Integer.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Number.Rational.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Rational.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
 

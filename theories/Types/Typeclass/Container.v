@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
+From Principia Require Import Core.All.
 
 Module Container. (* Container *)
 
@@ -24,13 +24,13 @@ Abbreviation Container := Container.T.
  * arguments swapped, so no law is stated for them.
  *)
 Notation "c 'contains_member' a" := (Container.Contains a c)
-  : jw_container_scope.
+  : principia_container_scope.
 
 Notation "a 'belongs_to' c" := (Container.Contains a c) (only parsing)
-  : jw_container_scope.
+  : principia_container_scope.
 
 Notation "c 'does_not_contain_member' a" := (~ (Container.Contains a c))
-  : jw_container_scope.
+  : principia_container_scope.
 
 Notation "a 'does_not_belong_to' c" := (~ (Container.Contains a c)) (only parsing)
-  : jw_container_scope.
+  : principia_container_scope.

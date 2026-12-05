@@ -2,26 +2,26 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Modular.
-From JW Require Import Coding.Machine.Unsigned.
-From JW Require Import Coding.Machine.Word.W32.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Modular.
+From Principia Require Import Coding.Machine.Unsigned.
+From Principia Require Import Coding.Machine.Word.W32.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
 
@@ -266,7 +266,7 @@ End add. (* U32.add *)
 Definition add := fun (x : U32) (y : U32) . (pi_2 (add.with'.carry 0 x y))%prod.
 
 Notation "x + y" := (add x y) (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 Module sub. (* U32.sub *)
 
@@ -346,7 +346,7 @@ End sub. (* U32.sub *)
 Definition sub := fun (x : U32) (y : U32) . (pi_2 (sub.with'.borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 (* The two's complement: [x] taken from [Zero], wrapping. *)
 (* U32.negate *)
@@ -355,7 +355,7 @@ Definition negate := fun (x : U32) . sub Zero x.
 
 Notation "- x" := (negate x)
   (at level 35, right associativity, only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 4294967296.
@@ -381,7 +381,7 @@ Definition mul := fun (x : U32) (y : U32) .
   end.
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 Module convert. (* U32.convert *)
 
@@ -562,7 +562,7 @@ Definition divide := fun (x : U32) (y : U32) .
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 (* The remainder through [Nat0.Fast], [None] when [y] is zero. *)
 (* U32.modulo *)
@@ -574,7 +574,7 @@ Definition modulo := fun (x : U32) (y : U32) .
   end.
 
 Notation "x %. y" := (modulo x y) (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 (* U32.LessThan *)
 (* [U32 -> U32 -> Prop] *)
@@ -582,24 +582,24 @@ Definition LessThan := fun (x : U32) (y : U32) .
   (convert.into.nat0.fast x < convert.into.nat0.fast y)%nat0_fast.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 (* U32.LessThanOrEqualTo *)
 (* [U32 -> U32 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_u32_scope.
+  : principia_u32_scope.
 
 (* U32.compare *)
 (* [U32 -> U32 -> Comparison] *)
@@ -627,7 +627,7 @@ Abbreviation min := (Ordered.min compare).
 (* [U32 -> U32 -> U32] *)
 Abbreviation max := (Ordered.max compare).
 
-Local Open Scope jw_u32_scope.
+Local Open Scope principia_u32_scope.
 
 Module conversion. (* U32.conversion *)
 
@@ -2157,9 +2157,9 @@ Export (notations) U32.
  * scope, [200%u32] or [0xFF%u32], and a closed one prints in decimal.
  *)
 Number Notation U32.T U32.convert.from.numeral U32.convert.into.numeral
-  : jw_u32_scope.
+  : principia_u32_scope.
 
-Bind Scope jw_u32_scope with U32.T.
+Bind Scope principia_u32_scope with U32.T.
 
 (* A [U32] stands wherever a [Nat0.Fast] is expected, read as its value; the
  * conversion is printed where it happened.

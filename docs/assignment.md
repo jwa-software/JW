@@ -17,7 +17,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The brackets are those of substitution.** In the lambda calculus `M[x := N]` puts `N` for `x` in `M`. Here the assignment stands alone, and `store` puts it into a function.
 - **Why brackets.** A bare `k := v` cannot be a notation: Rocq would read the `T := ...` of every typed definition, `Inductive T : Type := ...` among them, as one, in every file that imports it. Inside the brackets `:=` means the assignment and nothing else.
-- **The scope.** The notation lives in `jw_assignment_scope` under the key `%assignment`, bound to the type, so an argument that takes an assignment needs no key: `Assignment.McCarthy.store f [k := v]`. Elsewhere write `[true := false]%assignment`.
+- **The scope.** The notation lives in `principia_assignment_scope` under the key `%assignment`, bound to the type, so an argument that takes an assignment needs no key: `Assignment.McCarthy.store f [k := v]`. Elsewhere write `[true := false]%assignment`.
 - **The parts.** `Assignment.key [k := v]` is `k` and `Assignment.value [k := v]` is `v`.
 - **Equality.** `Assignment.equal_to` compares the keys and the values with their `Comparable` tests, `Assignment.equality.reflection` states that it decides equality, and `Assignment_comparable` makes an assignment `Comparable` when its key and value types are.
 

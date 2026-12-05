@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -29,7 +29,7 @@ Inductive T : Type :=
 Abbreviation Weekday := T.
 
 (* A weekday's place is written in decimal. *)
-Local Open Scope jw_nat_fast_decimal_scope.
+Local Open Scope principia_nat_fast_decimal_scope.
 
 Module days. (* Weekday.days *)
 

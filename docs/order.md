@@ -21,7 +21,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 - **None of the five adds a law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
 - **`Ordered` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and all five order classes.
 
-`From JW Require Import Relation.Order` brings the five classes, `Relation.Closure` the five with the reflexive and the transitive closure, and `Types.Typeclass.Ordered` the sixth. The examples on this page are in `Nat0`, under the key `%n0`.
+`From Principia Require Import Relation.Order` brings the five classes, `Relation.Closure` the five with the reflexive and the transitive closure, and `Types.Typeclass.Ordered` the sixth. The examples on this page are in `Nat0`, under the key `%n0`.
 
 ---
 
@@ -155,8 +155,8 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 A law stated over an order class is proved once and holds of every order of that kind:
 
 ```
-From JW Require Import Coding.All.
-From JW Require Import Relation.All.
+From Principia Require Import Coding.All.
+From Principia Require Import Relation.All.
 
 Theorem asymmetry
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} (x : A) (y : A),

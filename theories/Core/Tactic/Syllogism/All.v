@@ -3,5 +3,5 @@
  *)
 
 (* The syllogisms: two premises meeting in a middle term compose into a third. *)
-From JW Require Export Core.Tactic.Syllogism.BARBARA.
-From JW Require Export Core.Tactic.Syllogism.HS.
+From Principia Require Export Core.Tactic.Syllogism.BARBARA.
+From Principia Require Export Core.Tactic.Syllogism.HS.

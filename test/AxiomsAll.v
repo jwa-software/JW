@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Axioms.All.
-From JW Require Import Core.All.
-From JW Require Import Relation.Lattice.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Number.Nat0.
+From Principia Require Import Axioms.All.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Number.Nat0.
 
 Definition axioms_all_delivers_excluded_middle
   : forall (P : Prop), P \/ ~ P

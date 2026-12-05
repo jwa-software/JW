@@ -18,7 +18,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The years count from 1.** There is no year 0 and no negative year, so every number is a binary number without a sign: `Nat.Fast` for the year and the day, which are never 0, and `Nat0.Fast` for a count of days. `Date.v` names them `Year`, `Day` and `Days`.
 - **Day 0 is 0001-01-01.** `Date.day.number` counts the days from it.
 
-`From JW Require Import Coding.Calendar.All` brings the three types. The laws are written with the type's prefix: `Date.year.succession`.
+`From Principia Require Import Coding.Calendar.All` brings the three types. The laws are written with the type's prefix: `Date.year.succession`.
 
 ---
 
@@ -51,7 +51,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
   ```
 
   `Date.make y m d` checks at run time and answers `None` for a date that does not exist. Two dates with the same year, month and day are equal, the proofs being equal by `Assert.uniqueness`.
-- **Write the numbers in decimal.** Under `jw_nat_fast_decimal_scope`, `2024` is a `Nat.Fast` and stands for a `Nat0.Fast` wherever one is expected. The binary scopes read `2024` as binary digits and refuse it.
+- **Write the numbers in decimal.** Under `principia_nat_fast_decimal_scope`, `2024` is a `Nat.Fast` and stands for a `Nat0.Fast` wherever one is expected. The binary scopes read `2024` as binary digits and refuse it.
 
 ### The leap rule
 
@@ -120,7 +120,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 ### The order of dates
 
 - **By year, then by month, then by day.** `Date.compare` compares the dates that way, and `Date.LessThan x1 x2` states that `x1` comes first. `Date.LessThanOrEqualTo x1 x2` states that `x1` comes first or is `x2`. `Date.Date_ordered` makes it an instance of `Ordered`.
-- **The notations.** Under `jw_date_scope`, key `%date`, `(x1 < x2)%date`, `<=`, `>` and `>=` stand for the order. The scope is not opened, so a date's `<` and a number's `<` can share a file.
+- **The notations.** Under `principia_date_scope`, key `%date`, `(x1 < x2)%date`, `<=`, `>` and `>=` stand for the order. The scope is not opened, so a date's `<` and a number's `<` can share a file.
 - **The order is the order of the day numbers.** `Date.number.comparison` states `Date.compare x1 x2 = Nat0.Fast.compare (Date.day.number x1) (Date.day.number x2)`, and `Date.number.order` states that `x1` comes first exactly when its day number is the smaller.
 - **A day number names one date.** `Date.number.injectivity` states that two dates with the same day number are the same date, and `Date.extensionality` that two dates with the same year, month and day are the same date.
 

@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Tactic.All.
-From JW Require Import Types.All.
+From Principia Require Import Core.Tactic.All.
+From Principia Require Import Types.All.
 
 Ltac2 Notation "lazy_match!" t(tactic(6)) "with" m(constr_matching) "end" : 0 :=
   Pattern.lazy_match0 t m.

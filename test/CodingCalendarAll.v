@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Calendar.All.
+From Principia Require Import Coding.Calendar.All.
 
-Local Open Scope jw_nat_fast_decimal_scope.
+Local Open Scope principia_nat_fast_decimal_scope.
 
 Definition coding_calendar_all_delivers_month
   : Month

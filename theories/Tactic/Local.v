@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Tactic.Ltac.
+From Principia Require Export Tactic.Ltac.
 From Ltac2 Require Char Constr Control Fresh Ident Int List Message Std String.
 
 (* A name of the context is written [&h] in every tactic of this library: a

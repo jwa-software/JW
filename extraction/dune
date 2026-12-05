@@ -1,28 +1,28 @@
 ; SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; Extract.v writes JW.ml and JW.mli; dune has to know the module names
+; Extract.v writes Principia.ml and Principia.mli; dune has to know the module names
 ; before it runs the extraction, so they are listed here.
 
 (rocq.extraction
  (prelude Extract)
- (extracted_modules JW)
+ (extracted_modules Principia)
  (theories
   Ltac2
-  JW
-  JW.Tactic
-  JW.Core
-  JW.Algebra
-  JW.Relation
-  JW.Types
-  JW.Coding))
+  Principia
+  Principia.Tactic
+  Principia.Core
+  Principia.Algebra
+  Principia.Relation
+  Principia.Types
+  Principia.Coding))
 
 ; The extracted code is generated: an unused variable or an unused match case
 ; in it says nothing about the library, so its warnings are off.
 
 (library
- (name jw_extraction)
- (modules JW)
+ (name principia_extraction)
+ (modules Principia)
  (wrapped false)
  (flags
   (:standard -w -a)))
@@ -32,4 +32,4 @@
 (test
  (name extraction_test)
  (modules extraction_test)
- (libraries jw_extraction))
+ (libraries principia_extraction))

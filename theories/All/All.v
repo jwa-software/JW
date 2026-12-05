@@ -6,9 +6,9 @@
  * it needs an axiom.
  *)
 
-From JW Require Export Algebra.All.
-From JW Require Export Coding.All.
-From JW Require Export Core.All.
-From JW Require Export Relation.All.
-From JW Require Export Tactic.All.
-From JW Require Export Types.All.
+From Principia Require Export Algebra.All.
+From Principia Require Export Coding.All.
+From Principia Require Export Core.All.
+From Principia Require Export Relation.All.
+From Principia Require Export Tactic.All.
+From Principia Require Export Types.All.

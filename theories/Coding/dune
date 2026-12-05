@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ; A subdirectory becomes a segment of the module path: Machine/Byte.v
-; is the module JW.Coding.Machine.Byte.
+; is the module Principia.Coding.Machine.Byte.
 
 ; The full dependency closure is listed, not only the direct dependencies,
 ; so the position of this layer in the stack can be read off this file.
@@ -10,6 +10,12 @@
 (include_subdirs qualified)
 
 (rocq.theory
- (name JW.Coding)
- (package rocq-jw)
- (theories Ltac2 JW.Tactic JW.Core JW.Algebra JW.Relation JW.Types))
+ (name Principia.Coding)
+ (package rocq-principia)
+ (theories
+  Ltac2
+  Principia.Tactic
+  Principia.Core
+  Principia.Algebra
+  Principia.Relation
+  Principia.Types))

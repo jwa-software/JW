@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Tactic.SIMPL.
-From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Induced.
-From JW Require Import Relation.Induction.
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Induced.
+From Principia Require Import Relation.Induction.
 
 (* [R y x] says that [y] is below [x]. *)
 

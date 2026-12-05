@@ -7,11 +7,11 @@
  * [Literal.Unsigned], [Literal.Signed] and [Literal.Fractional] for either.
  *)
 
-From JW Require Export Core.All.
+From Principia Require Export Core.All.
 
-From JW Require Export Types.Base.Bool.
-From JW Require Export Types.Typeclass.Comparable.
+From Principia Require Export Types.Base.Bool.
+From Principia Require Export Types.Typeclass.Comparable.
 
-From JW Require Export Types.Literal.DEC.
-From JW Require Export Types.Literal.HEX.
-From JW Require Export Types.Literal.Literal.
+From Principia Require Export Types.Literal.DEC.
+From Principia Require Export Types.Literal.HEX.
+From Principia Require Export Types.Literal.Literal.

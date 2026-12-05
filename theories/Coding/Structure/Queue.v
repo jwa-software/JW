@@ -2,18 +2,18 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Collection.Tree.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Iterable.
-From JW Require Import Types.Typeclass.Sized.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Tree.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -30,8 +30,8 @@ Arguments introduction {A} front rear.
 
 Abbreviation Queue := T.
 
-Local Open Scope jw_list_scope.
-Local Open Scope jw_product_scope.
+Local Open Scope principia_list_scope.
+Local Open Scope principia_product_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Queue.induction *)

@@ -2,20 +2,20 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Idempotent.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
@@ -45,7 +45,7 @@ Definition flip := fun (b : Bit) .
   end.
 
 Notation "~. b" := (flip b) (only parsing)
-  : jw_bit_scope.
+  : principia_bit_scope.
 
 (* Bit.and *)
 (* [Bit -> Bit -> Bit] *)
@@ -56,7 +56,7 @@ Definition and := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Notation "b1 &. b2" := (and b1 b2) (only parsing)
-  : jw_bit_scope.
+  : principia_bit_scope.
 
 (* Bit.or *)
 (* [Bit -> Bit -> Bit] *)
@@ -67,7 +67,7 @@ Definition or := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Notation "b1 |. b2" := (or b1 b2) (only parsing)
-  : jw_bit_scope.
+  : principia_bit_scope.
 
 (* Bit.xor *)
 (* [Bit -> Bit -> Bit] *)
@@ -78,7 +78,7 @@ Definition xor := fun (b1 : Bit) (b2 : Bit) .
   end.
 
 Notation "b1 ^. b2" := (xor b1 b2) (only parsing)
-  : jw_bit_scope.
+  : principia_bit_scope.
 
 Module convert. (* Bit.convert *)
 
@@ -181,7 +181,7 @@ Definition equal_to := fun (b1 : Bit) (b2 : Bit) .
   | _,    _    => false
   end.
 
-Local Open Scope jw_bit_scope.
+Local Open Scope principia_bit_scope.
 
 Module distinctness. (* Bit.distinctness *)
 
@@ -923,9 +923,9 @@ Export (notations) Bit.
 
 (* A bit is written [0%bit] or [1%bit], and a closed one prints the same way. *)
 Number Notation Bit.T Bit.convert.from.numeral Bit.convert.into.numeral
-  : jw_bit_scope.
+  : principia_bit_scope.
 
-Bind Scope jw_bit_scope with Bit.T.
+Bind Scope principia_bit_scope with Bit.T.
 
 Instance Bit_and_monoid
   : Monoid Bit.and 1%bit :=

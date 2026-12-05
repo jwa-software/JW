@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
+From Principia Require Import Core.All.
 
 Definition core_all_delivers
   : forall (A : Prop) (B : Prop),

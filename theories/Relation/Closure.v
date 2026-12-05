@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Relation.Order.
+From Principia Require Export Relation.Order.
 
 Local Unset Elimination Schemes.
 

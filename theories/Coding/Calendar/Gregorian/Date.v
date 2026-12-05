@@ -2,20 +2,20 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Calendar.Month.
-From JW Require Import Coding.Calendar.Weekday.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Integer.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Coding.Calendar.Month.
+From Principia Require Import Coding.Calendar.Weekday.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -28,9 +28,9 @@ Module Date. (* Date *)
  * stands for a [Nat0.Fast] wherever one is expected, so only zero carries
  * its key.
  *)
-Local Open Scope jw_nat0_fast_scope.
-Local Open Scope jw_nat_fast_decimal_scope.
-Local Open Scope jw_product_scope.
+Local Open Scope principia_nat0_fast_scope.
+Local Open Scope principia_nat_fast_decimal_scope.
+Local Open Scope principia_product_scope.
 
 Abbreviation Year := Nat.Fast (only parsing).
 Abbreviation Day := Nat.Fast (only parsing).
@@ -473,19 +473,19 @@ Abbreviation max := (Ordered.max compare).
 Definition LessThan := fun (x1 : Date) (x2 : Date) . compare x1 x2 = Comparison.Less.
 
 Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
-  : jw_date_scope.
+  : principia_date_scope.
 
 (* Date.LessThanOrEqualTo *)
 (* [Date -> Date -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x1 <= x2" := (LessThanOrEqualTo x1 x2) (only parsing)
-  : jw_date_scope.
+  : principia_date_scope.
 
 Notation "x1 > x2" := (LessThan x2 x1) (only parsing)
-  : jw_date_scope.
+  : principia_date_scope.
 Notation "x1 >= x2" := (LessThanOrEqualTo x2 x1) (only parsing)
-  : jw_date_scope.
+  : principia_date_scope.
 
 (* Date.antisymmetry *)
 Theorem antisymmetry
@@ -560,8 +560,8 @@ Qed.
 Module leap. (* Date.leap *)
 
 (* The statement adds years, so [+] is read as [Nat.Fast]'s. *)
-Local Open Scope jw_nat_fast_scope.
-Local Open Scope jw_nat_fast_decimal_scope.
+Local Open Scope principia_nat_fast_scope.
+Local Open Scope principia_nat_fast_decimal_scope.
 
 (* Date.leap.periodicity *)
 Theorem periodicity : forall (y : Year), test.leap (y + 400) = test.leap y.
@@ -618,8 +618,8 @@ Module months. (* Date.months *)
 Module length. (* Date.months.length *)
 
 (* The statement compares days of a month, so [<=] is read as [Nat.Fast]'s. *)
-Local Open Scope jw_nat_fast_scope.
-Local Open Scope jw_nat_fast_decimal_scope.
+Local Open Scope principia_nat_fast_scope.
+Local Open Scope principia_nat_fast_decimal_scope.
 
 (* Date.months.length.boundedness *)
 Theorem boundedness

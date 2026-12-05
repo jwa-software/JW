@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.All.
+From Principia Require Import Algebra.All.
 
 Definition algebra_all_delivers
   : forall (A : Type) (op : A -> A -> A) (e : A),

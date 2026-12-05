@@ -2,12 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Guards [JW.Types.Number.Binary.All] by importing that umbrella and nothing
+(* Guards [Principia.Types.Number.Binary.All] by importing that umbrella and nothing
  * else, so anything it fails to re-export is a build failure here. What
  * [Types.Number.All] forwards from it is guarded separately in
  * [TypesNumberAll.v].
  *)
-From JW Require Import Types.Number.Binary.All.
+From Principia Require Import Types.Number.Binary.All.
 
 Import Nat.Fast.Bits.
 

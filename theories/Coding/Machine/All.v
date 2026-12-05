@@ -9,46 +9,46 @@
  * [F32] and [F64], which read a [U32] or a [U64] as IEEE 754 does.
  *)
 
-From JW Require Export Core.All.
+From Principia Require Export Core.All.
 
 (* The types the machine units name, so that a file that imports this
  * umbrella can write down what they take and return.
  *)
-From JW Require Export Types.Base.Bool.
-From JW Require Export Types.Base.Comparison.
-From JW Require Export Types.Collection.List.
-From JW Require Export Types.Former.Option.
-From JW Require Export Types.Former.Product.
-From JW Require Export Types.Literal.Literal.
-From JW Require Export Types.Number.Binary.Bin.
-From JW Require Export Types.Number.Integer.
-From JW Require Export Types.Number.Nat.
-From JW Require Export Types.Number.Nat0.
-From JW Require Export Types.Typeclass.Ordered.
+From Principia Require Export Types.Base.Bool.
+From Principia Require Export Types.Base.Comparison.
+From Principia Require Export Types.Collection.List.
+From Principia Require Export Types.Former.Option.
+From Principia Require Export Types.Former.Product.
+From Principia Require Export Types.Literal.Literal.
+From Principia Require Export Types.Number.Binary.Bin.
+From Principia Require Export Types.Number.Integer.
+From Principia Require Export Types.Number.Nat.
+From Principia Require Export Types.Number.Nat0.
+From Principia Require Export Types.Typeclass.Ordered.
 
-From JW Require Export Coding.Machine.Bit.
-From JW Require Export Coding.Machine.Byte.
-From JW Require Export Coding.Machine.Endian.
-From JW Require Export Coding.Machine.Float.IEEE754.
-From JW Require Export Coding.Machine.Float.IEEE754.F32.
-From JW Require Export Coding.Machine.Float.IEEE754.F64.
-From JW Require Export Coding.Machine.Modular.
-From JW Require Export Coding.Machine.Signed.
-From JW Require Export Coding.Machine.Signed.I16.
-From JW Require Export Coding.Machine.Signed.I32.
-From JW Require Export Coding.Machine.Signed.I64.
-From JW Require Export Coding.Machine.Signed.I8.
-From JW Require Export Coding.Machine.Unsigned.
-From JW Require Export Coding.Machine.Unsigned.U16.
-From JW Require Export Coding.Machine.Unsigned.U32.
-From JW Require Export Coding.Machine.Unsigned.U64.
-From JW Require Export Coding.Machine.Unsigned.U8.
-From JW Require Export Coding.Machine.Word.
-From JW Require Export Coding.Machine.Word.ARM.
-From JW Require Export Coding.Machine.Word.MIPS.
-From JW Require Export Coding.Machine.Word.RISCV.
-From JW Require Export Coding.Machine.Word.W128.
-From JW Require Export Coding.Machine.Word.W16.
-From JW Require Export Coding.Machine.Word.W32.
-From JW Require Export Coding.Machine.Word.W64.
-From JW Require Export Coding.Machine.Word.X86.
+From Principia Require Export Coding.Machine.Bit.
+From Principia Require Export Coding.Machine.Byte.
+From Principia Require Export Coding.Machine.Endian.
+From Principia Require Export Coding.Machine.Float.IEEE754.
+From Principia Require Export Coding.Machine.Float.IEEE754.F32.
+From Principia Require Export Coding.Machine.Float.IEEE754.F64.
+From Principia Require Export Coding.Machine.Modular.
+From Principia Require Export Coding.Machine.Signed.
+From Principia Require Export Coding.Machine.Signed.I16.
+From Principia Require Export Coding.Machine.Signed.I32.
+From Principia Require Export Coding.Machine.Signed.I64.
+From Principia Require Export Coding.Machine.Signed.I8.
+From Principia Require Export Coding.Machine.Unsigned.
+From Principia Require Export Coding.Machine.Unsigned.U16.
+From Principia Require Export Coding.Machine.Unsigned.U32.
+From Principia Require Export Coding.Machine.Unsigned.U64.
+From Principia Require Export Coding.Machine.Unsigned.U8.
+From Principia Require Export Coding.Machine.Word.
+From Principia Require Export Coding.Machine.Word.ARM.
+From Principia Require Export Coding.Machine.Word.MIPS.
+From Principia Require Export Coding.Machine.Word.RISCV.
+From Principia Require Export Coding.Machine.Word.W128.
+From Principia Require Export Coding.Machine.Word.W16.
+From Principia Require Export Coding.Machine.Word.W32.
+From Principia Require Export Coding.Machine.Word.W64.
+From Principia Require Export Coding.Machine.Word.X86.

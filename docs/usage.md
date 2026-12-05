@@ -7,16 +7,16 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ## 1. Install
 
-The opam package is **`rocq-jw`**; its logical root is `JW`. Numbered releases are in the opam repository [`jwa-software/opam-repository`](https://github.com/jwa-software/opam-repository), not in the default one. Add it to your switch once, then install a version by its number:
+The opam package is **`rocq-principia`**; its logical root is `Principia`. Numbered releases are in the opam repository [`jwa-software/opam-repository`](https://github.com/jwa-software/opam-repository), not in the default one. Add it to your switch once, then install a version by its number:
 
 ```
 opam repository add jwa-software git+https://github.com/jwa-software/opam-repository.git
-opam install rocq-jw.0.7.0
+opam install rocq-principia.0.17.0
 ```
 
-- **An opam package of your own** depends on a version with `depends: [ "rocq-jw" {= "0.7.0"} ]`.
+- **An opam package of your own** depends on a version with `depends: [ "rocq-principia" {= "0.17.0"} ]`.
 - **The versions**, each with its commit and license, are listed in the repository's README.
-- **To follow `main`** instead of a release, pin it: `opam pin add rocq-jw git+https://github.com/jwa-software/JW.git`.
+- **To follow `main`** instead of a release, pin it: `opam pin add rocq-principia git+https://github.com/jwa-software/rocq-principia.git`.
 
 ## 2. Declare the dependency
 
@@ -27,24 +27,24 @@ In a dune project whose `dune-project` declares `(using rocq 0.11)`, list `Ltac2
  (name my_theory)
  (theories
   Ltac2
-  JW
-  JW.Tactic
-  JW.Core
-  JW.Algebra
-  JW.Relation
-  JW.Types
-  JW.Coding)
+  Principia
+  Principia.Tactic
+  Principia.Core
+  Principia.Algebra
+  Principia.Relation
+  Principia.Types
+  Principia.Coding)
  (flags :standard -noinit))
 ```
 
-**Classical logic is a layer of its own**, `JW.Axioms`, which no other layer depends on. A theory that uses it lists `JW.Axioms` beside the layers above, since it depends on `JW.Types` and every layer below it. See [Layout](layout.md).
+**Classical logic is a layer of its own**, `Principia.Axioms`, which no other layer depends on. A theory that uses it lists `Principia.Axioms` beside the layers above, since it depends on `Principia.Types` and every layer below it. See [Layout](layout.md).
 
 ## 3. Import and prove
 
 A file of that theory imports the layers it needs. This one proves the commutativity of `Nat0` addition from the library's own law, and checks that `U8` addition wraps:
 
 ```
-From JW Require Import Coding.All.
+From Principia Require Import Coding.All.
 
 Theorem commutation
   : forall (m : Nat0) (n : Nat0), (m + n = n + m)%n0.

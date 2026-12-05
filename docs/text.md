@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Text
 
-`JW.Coding` holds the text types under `Coding/Text/`:
+`Principia.Coding` holds the text types under `Coding/Text/`:
 
 | Type | What it is | Literals |
 |:---|:---|:---|

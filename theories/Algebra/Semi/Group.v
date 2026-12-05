@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Magma.
-From JW Require Import Core.All.
+From Principia Require Import Algebra.Magma.
+From Principia Require Import Core.All.
 
 Module Semi. (* Semi *)
 

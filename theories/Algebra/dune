@@ -7,6 +7,6 @@
 (include_subdirs qualified)
 
 (rocq.theory
- (name JW.Algebra)
- (package rocq-jw)
- (theories Ltac2 JW.Tactic JW.Core))
+ (name Principia.Algebra)
+ (package rocq-principia)
+ (theories Ltac2 Principia.Tactic Principia.Core))

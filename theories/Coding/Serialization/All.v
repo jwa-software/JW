@@ -4,20 +4,20 @@
 
 (* The formats a value is written in as text and read back from. *)
 
-From JW Require Export Core.All.
+From Principia Require Export Core.All.
 
 (* The types [Json] names, so that a file that imports this umbrella can
  * write down what [Json] takes and returns.
  *)
-From JW Require Export Coding.Text.Utf8.
-From JW Require Export Types.Base.Bool.
-From JW Require Export Types.Collection.List.
-From JW Require Export Types.Collection.Map.
-From JW Require Export Types.Former.Option.
-From JW Require Export Types.Former.Product.
-From JW Require Export Types.Former.Result.
-From JW Require Export Types.Number.Binary.Bin.
-From JW Require Export Types.Number.Nat0.
-From JW Require Export Types.Typeclass.Comparable.
+From Principia Require Export Coding.Text.Utf8.
+From Principia Require Export Types.Base.Bool.
+From Principia Require Export Types.Collection.List.
+From Principia Require Export Types.Collection.Map.
+From Principia Require Export Types.Former.Option.
+From Principia Require Export Types.Former.Product.
+From Principia Require Export Types.Former.Result.
+From Principia Require Export Types.Number.Binary.Bin.
+From Principia Require Export Types.Number.Nat0.
+From Principia Require Export Types.Typeclass.Comparable.
 
-From JW Require Export Coding.Serialization.Json.
+From Principia Require Export Coding.Serialization.Json.

@@ -7,20 +7,20 @@
  * and [Assert b], the proposition a [Bool] reads as.
  *)
 
-From JW Require Export Core.All.
+From Principia Require Export Core.All.
 
 (* The types and classes the formers name, so that a file that imports this
  * umbrella can write down what they take and return.
  *)
-From JW Require Export Types.Base.Bool.
-From JW Require Export Types.Typeclass.Comparable.
-From JW Require Export Types.Typeclass.Functor.
-From JW Require Export Types.Typeclass.Monad.
+From Principia Require Export Types.Base.Bool.
+From Principia Require Export Types.Typeclass.Comparable.
+From Principia Require Export Types.Typeclass.Functor.
+From Principia Require Export Types.Typeclass.Monad.
 
-From JW Require Export Types.Former.Assert.
-From JW Require Export Types.Former.Assignment.
-From JW Require Export Types.Former.Coproduct.
-From JW Require Export Types.Former.Option.
-From JW Require Export Types.Former.Product.
-From JW Require Export Types.Former.Result.
-From JW Require Export Types.Former.Sigma.
+From Principia Require Export Types.Former.Assert.
+From Principia Require Export Types.Former.Assignment.
+From Principia Require Export Types.Former.Coproduct.
+From Principia Require Export Types.Former.Option.
+From Principia Require Export Types.Former.Product.
+From Principia Require Export Types.Former.Result.
+From Principia Require Export Types.Former.Sigma.

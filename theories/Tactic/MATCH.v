@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Tactic.Ltac.
-From JW Require Import Tactic.Local.
+From Principia Require Export Tactic.Ltac.
+From Principia Require Import Tactic.Local.
 From Ltac2 Require Array Constr Control Env Ident Ind Int List Message Std.
 
 (* match <H> with end                          destruct <H>

@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Deduction.Biconditional.
-From JW Require Import Core.Deduction.Conditional.
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.All.
+From Principia Require Import Core.Deduction.Biconditional.
+From Principia Require Import Core.Deduction.Conditional.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.All.
 
 Local Unset Elimination Schemes.
 
@@ -20,7 +20,7 @@ Arguments Conjunction.introduction {A} {B} a b.
 Abbreviation Conjunction := T.
 
 Notation "A /\ B" := (Conjunction A B)
-  : jw_type_scope.
+  : principia_type_scope.
 
 (* [conjoin a, b] : [A /\ B], from [a : A] and [b : B]. *)
 Notation "'conjoin' a , b" := (Conjunction.introduction a b) (only parsing).

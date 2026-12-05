@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Guards [JW.Types.Former.All] by importing that umbrella and nothing else,
+(* Guards [Principia.Types.Former.All] by importing that umbrella and nothing else,
  * so anything it fails to re-export is a build failure here.
  *)
-From JW Require Import Types.Former.All.
+From Principia Require Import Types.Former.All.
 
 Definition types_former_all_delivers_types
   : forall (A : Type) (B : Type),

@@ -3,10 +3,10 @@
  *)
 
 (* The countdown iterator below proves its own [wf], which no collection needs. *)
-From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Equivalence.
-From JW Require Import Relation.Lattice.
-From JW Require Import Types.Collection.All.
+From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Equivalence.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Types.Collection.All.
 
 Definition types_collection_all_delivers
   : forall (A : Type) (a : A), List A

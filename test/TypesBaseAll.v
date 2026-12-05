@@ -5,8 +5,8 @@
 (* [Relation.Lattice] names the class and its notation, which the umbrella does
  * not export; the [Bool] instance under guard comes from the umbrella.
  *)
-From JW Require Import Relation.Lattice.
-From JW Require Import Types.Base.All.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Types.Base.All.
 
 Definition types_base_all_delivers_bool
   : Bool

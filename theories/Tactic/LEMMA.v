@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Tactic.Ltac.
-From JW Require Import Tactic.Local.
+From Principia Require Export Tactic.Ltac.
+From Principia Require Import Tactic.Local.
 From Ltac2 Require Control Ident List Message Std.
 
 (* lemma <H> : <T>    assert (<H> : <T>)

@@ -2,27 +2,27 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Modular.
-From JW Require Import Coding.Machine.Signed.
-From JW Require Import Coding.Machine.Word.W64.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Integer.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Modular.
+From Principia Require Import Coding.Machine.Signed.
+From Principia Require Import Coding.Machine.Word.W64.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
 
@@ -453,7 +453,7 @@ End add. (* I64.add *)
 Definition add := fun (x : I64) (y : I64) . (pi_2 (add.with'.carry 0 x y))%prod.
 
 Notation "x + y" := (add x y) (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 
 Module sub. (* I64.sub *)
 
@@ -598,7 +598,7 @@ End sub. (* I64.sub *)
 Definition sub := fun (x : I64) (y : I64) . (pi_2 (sub.with'.borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 
 (* [x] taken from [Zero], wrapping. *)
 (* I64.negate *)
@@ -610,7 +610,7 @@ Definition negate := fun (x : I64) . sub Zero x.
  *)
 Notation "- x" := (negate x)
   (at level 35, right associativity, only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 18446744073709551616.
@@ -644,7 +644,7 @@ Definition mul := fun (x : I64) (y : I64) .
   end.
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 
 Module convert. (* I64.convert *)
 
@@ -829,31 +829,31 @@ Definition divide := fun (x : I64) (y : I64) .
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 
 (* I64.LessThan *)
 (* [I64 -> I64 -> Prop] *)
 Definition LessThan := fun (x : I64) (y : I64) . (convert.into.bin.signed x < convert.into.bin.signed y)%b.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 
 (* I64.LessThanOrEqualTo *)
 (* [I64 -> I64 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_i64_scope.
+  : principia_i64_scope.
 
 (* I64.compare *)
 (* [I64 -> I64 -> Comparison] *)
@@ -880,7 +880,7 @@ Abbreviation min := (Ordered.min compare).
 (* [I64 -> I64 -> I64] *)
 Abbreviation max := (Ordered.max compare).
 
-Local Open Scope jw_i64_scope.
+Local Open Scope principia_i64_scope.
 
 Module reinterpretation. (* I64.reinterpretation *)
 
@@ -3764,9 +3764,9 @@ Export (notations) I64.
  * in decimal.
  *)
 Number Notation I64.T I64.convert.from.numeral I64.convert.into.numeral
-  : jw_i64_scope.
+  : principia_i64_scope.
 
-Bind Scope jw_i64_scope with I64.T.
+Bind Scope principia_i64_scope with I64.T.
 
 (* An [I64] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement; the conversion is printed where it happened.

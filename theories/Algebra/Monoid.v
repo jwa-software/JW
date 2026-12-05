@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Cancellative.
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
+From Principia Require Import Algebra.Cancellative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
 
 Module Monoid. (* Monoid *)
 

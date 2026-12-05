@@ -7,8 +7,8 @@
  * rather than stated, and [Core.Tactic.All] is what writes them. A type this
  * file can name only because it imported it would defeat the guard.
  *)
-From JW Require Import Core.Tactic.All.
-From JW Require Import Types.Number.All.
+From Principia Require Import Core.Tactic.All.
+From Principia Require Import Types.Number.All.
 
 Import Nat.Fast.Bits.
 

@@ -7,18 +7,18 @@
  * answer back into the semiring.
  *)
 
-From JW Require Export Core.All.
+From Principia Require Export Core.All.
 
 (* The classes and types the operations name, so that a file that imports
  * this umbrella can write down what they take and return.
  *)
-From JW Require Export Algebra.All.
-From JW Require Export Types.Base.Bool.
-From JW Require Export Types.Collection.List.
-From JW Require Export Types.Number.Nat.
-From JW Require Export Types.Number.Nat0.
-From JW Require Export Types.Typeclass.Comparable.
-From JW Require Export Types.Typeclass.Ordered.
+From Principia Require Export Algebra.All.
+From Principia Require Export Types.Base.Bool.
+From Principia Require Export Types.Collection.List.
+From Principia Require Export Types.Number.Nat.
+From Principia Require Export Types.Number.Nat0.
+From Principia Require Export Types.Typeclass.Comparable.
+From Principia Require Export Types.Typeclass.Ordered.
 
-From JW Require Export Types.Derived.Power.
-From JW Require Export Types.Derived.Support.
+From Principia Require Export Types.Derived.Power.
+From Principia Require Export Types.Derived.Support.

@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
 
 Module Stack. (* Stack *)
 
@@ -26,7 +26,7 @@ Abbreviation top := List.head.
 
 Abbreviation pop := List.pop.
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 Module pushing. (* Stack.pushing *)
 

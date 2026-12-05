@@ -14,11 +14,11 @@
  * takes [Core] writes its proofs, and without the tactic language it would fall
  * back to Rocq's default proof mode, where every built-in tactic is open again.
  *)
-From JW Require Export Core.Deduction.All.
-From JW Require Export Core.Identity.
-From JW Require Export Core.Notations.
-From JW Require Export Core.Tactic.All.
-From JW Require Export Tactic.All.
+From Principia Require Export Core.Deduction.All.
+From Principia Require Export Core.Identity.
+From Principia Require Export Core.Notations.
+From Principia Require Export Core.Tactic.All.
+From Principia Require Export Tactic.All.
 
 (* Instance resolution looks up a hint database named [typeclass_instances],
  * and [class_tactics.ml] expects it to already exist rather than creating it.

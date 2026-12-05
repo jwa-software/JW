@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Structure.All.
+From Principia Require Import Coding.Structure.All.
 
 Definition coding_structure_all_delivers_tuple
   : Tuple (Nat0 :: Bool :: [])%list

@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Induction.
-From JW Require Import Relation.Lattice.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
 
 (* Classical logic: one axiom, excluded middle, and what follows from it. *)
 Module Classical. (* Classical *)

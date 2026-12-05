@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Build entry points for JW.
+# Build entry points for Principia.
 #
 #   make            build every theory and the test suite (default target)
 #   make test       run the tests that execute, such as the extracted OCaml
 #   make fmt        format the dune files
 #   make fmt-check  report the dune files that are not formatted, changing none
 #   make clean      remove the build directory
-#   make opam       regenerate opam/rocq-jw.opam from dune-project
+#   make opam       regenerate opam/rocq-principia.opam from dune-project
 #   make deps       install the build dependencies and ocamlformat into the
 #                   current opam switch
 #
@@ -36,11 +36,11 @@ clean:
 
 # dune 3.21 provides no @opam alias; the file is built by its path.
 opam:
-	$(OPAM_EXEC) dune build opam/rocq-jw.opam
+	$(OPAM_EXEC) dune build opam/rocq-principia.opam
 
 # The dependencies are those declared in the generated opam file: dune,
 # rocq-core, which also provides Ltac2, and ocamlformat at the version that
 # .ocamlformat pins. ocamlformat is a development dependency, so only
 # --with-dev-setup installs it, and that flag needs opam 2.2 or later.
 deps:
-	opam install --deps-only --with-dev-setup --yes ./opam/rocq-jw.opam
+	opam install --deps-only --with-dev-setup --yes ./opam/rocq-principia.opam

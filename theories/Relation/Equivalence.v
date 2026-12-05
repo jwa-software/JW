@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Relation.Reflexive.
-From JW Require Import Relation.Symmetric.
-From JW Require Import Relation.Transitive.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Reflexive.
+From Principia Require Import Relation.Symmetric.
+From Principia Require Import Relation.Transitive.
 
 Module Equivalence. (* Equivalence *)
 

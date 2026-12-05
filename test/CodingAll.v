@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.All.
+From Principia Require Import Coding.All.
 
 Definition coding_all_delivers_bit
   : forall (b : Bit), (b ^. b)%bit = 0%bit

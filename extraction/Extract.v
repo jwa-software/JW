@@ -6,8 +6,8 @@
  * standard library, so loading it brings in nothing but the command.
  *)
 From Corelib Require Extraction.
-From JW Require Import Coding.All.
-From JW Require Import Types.All.
+From Principia Require Import Coding.All.
+From Principia Require Import Types.All.
 
 (* Each name below is a module, and also the prefix of the abbreviation of
  * the same name inside it, as [Bool.Bool]; extraction warns of the two
@@ -32,64 +32,64 @@ Extraction Language OCaml.
  * catch. [Result] takes its value type first and its error type second, as
  * OCaml's [('a, 'e) result] does.
  *)
-Extract Inductive JW.Types.Base.Bool.Bool.T       => "bool"   [ "true" "false" ].
-Extract Inductive JW.Types.Former.Option.Option.T        => "option" [ "None" "Some" ].
-Extract Inductive JW.Types.Former.Product.Product.T      => "( * )"  [ "(,)" ].
-Extract Inductive JW.Types.Former.Result.Result.T        => "result" [ "Ok" "Error" ].
-Extract Inductive JW.Types.Collection.List.List.T => "list"   [ "[]" "(::)" ].
+Extract Inductive Principia.Types.Base.Bool.Bool.T       => "bool"   [ "true" "false" ].
+Extract Inductive Principia.Types.Former.Option.Option.T        => "option" [ "None" "Some" ].
+Extract Inductive Principia.Types.Former.Product.Product.T      => "( * )"  [ "(,)" ].
+Extract Inductive Principia.Types.Former.Result.Result.T        => "result" [ "Ok" "Error" ].
+Extract Inductive Principia.Types.Collection.List.List.T => "list"   [ "[]" "(::)" ].
 
 (* Every module of [Types] and [Coding] that computes, and [Tropical] of
- * [Algebra], into one file [JW.ml]: the proofs are erased, so
+ * [Algebra], into one file [Principia.ml]: the proofs are erased, so
  * [Menge.Sorted.T] and [Map.Sorted.T] become the [Tree.Avl.T] each holds.
  *)
-Extraction "JW.ml"
-  JW.Algebra.Tropical.Tropical
-  JW.Types.Base.Bool.Bool
-  JW.Types.Base.Comparison.Comparison
-  JW.Types.Base.Empty.Empty
-  JW.Types.Base.Kleene3.Kleene3
-  JW.Types.Base.Unit.Unit
-  JW.Coding.Calendar.Month.Month
-  JW.Coding.Calendar.Weekday.Weekday
-  JW.Coding.Calendar.Gregorian.Date.Date
-  JW.Coding.Calendar.Gregorian.IsoWeekDate.IsoWeekDate
-  JW.Types.Typeclass.Comparable.Comparable
-  JW.Types.Former.Coproduct.Coproduct
-  JW.Types.Former.Option.Option
-  JW.Types.Typeclass.Ordered.Ordered
-  JW.Types.Derived.Power.Power
-  JW.Types.Former.Product.Product
-  JW.Types.Former.Assignment.Assignment
-  JW.Types.Former.Result.Result
-  JW.Types.Former.Sigma.Sigma
-  JW.Types.Derived.Support.Support
-  JW.Types.Number.Nat.Nat
-  JW.Types.Number.Nat0.Nat0
-  JW.Types.Number.Integer.Integer
-  JW.Types.Number.Rational.Rational
-  JW.Types.Literal.DEC.Literal.DEC
-  JW.Types.Literal.HEX.Literal.HEX
-  JW.Types.Literal.Literal.Literal
-  JW.Types.Number.Binary.Bin.Bin
-  JW.Coding.Machine.Bit.Bit
-  JW.Coding.Machine.Byte.Byte
-  JW.Coding.Machine.Endian.Endian
-  JW.Coding.Machine.Word.W16.Word.W16
-  JW.Coding.Machine.Word.W32.Word.W32
-  JW.Coding.Machine.Word.W64.Word.W64
-  JW.Coding.Machine.Word.W128.Word.W128
-  JW.Coding.Machine.Unsigned.U8.U8
-  JW.Coding.Machine.Unsigned.U16.U16
-  JW.Coding.Machine.Unsigned.U32.U32
-  JW.Coding.Machine.Unsigned.U64.U64
-  JW.Coding.Machine.Signed.I8.I8
-  JW.Coding.Machine.Signed.I16.I16
-  JW.Coding.Machine.Signed.I32.I32
-  JW.Coding.Machine.Signed.I64.I64
-  JW.Types.Collection.List.List
-  JW.Types.Collection.Tree.Tree
-  JW.Types.Collection.Menge.Menge
-  JW.Types.Collection.Map.Map
-  JW.Coding.Text.Ascii.Ascii
-  JW.Coding.Text.Utf8.Utf8
-  JW.Coding.Serialization.Json.Json.
+Extraction "Principia.ml"
+  Principia.Algebra.Tropical.Tropical
+  Principia.Types.Base.Bool.Bool
+  Principia.Types.Base.Comparison.Comparison
+  Principia.Types.Base.Empty.Empty
+  Principia.Types.Base.Kleene3.Kleene3
+  Principia.Types.Base.Unit.Unit
+  Principia.Coding.Calendar.Month.Month
+  Principia.Coding.Calendar.Weekday.Weekday
+  Principia.Coding.Calendar.Gregorian.Date.Date
+  Principia.Coding.Calendar.Gregorian.IsoWeekDate.IsoWeekDate
+  Principia.Types.Typeclass.Comparable.Comparable
+  Principia.Types.Former.Coproduct.Coproduct
+  Principia.Types.Former.Option.Option
+  Principia.Types.Typeclass.Ordered.Ordered
+  Principia.Types.Derived.Power.Power
+  Principia.Types.Former.Product.Product
+  Principia.Types.Former.Assignment.Assignment
+  Principia.Types.Former.Result.Result
+  Principia.Types.Former.Sigma.Sigma
+  Principia.Types.Derived.Support.Support
+  Principia.Types.Number.Nat.Nat
+  Principia.Types.Number.Nat0.Nat0
+  Principia.Types.Number.Integer.Integer
+  Principia.Types.Number.Rational.Rational
+  Principia.Types.Literal.DEC.Literal.DEC
+  Principia.Types.Literal.HEX.Literal.HEX
+  Principia.Types.Literal.Literal.Literal
+  Principia.Types.Number.Binary.Bin.Bin
+  Principia.Coding.Machine.Bit.Bit
+  Principia.Coding.Machine.Byte.Byte
+  Principia.Coding.Machine.Endian.Endian
+  Principia.Coding.Machine.Word.W16.Word.W16
+  Principia.Coding.Machine.Word.W32.Word.W32
+  Principia.Coding.Machine.Word.W64.Word.W64
+  Principia.Coding.Machine.Word.W128.Word.W128
+  Principia.Coding.Machine.Unsigned.U8.U8
+  Principia.Coding.Machine.Unsigned.U16.U16
+  Principia.Coding.Machine.Unsigned.U32.U32
+  Principia.Coding.Machine.Unsigned.U64.U64
+  Principia.Coding.Machine.Signed.I8.I8
+  Principia.Coding.Machine.Signed.I16.I16
+  Principia.Coding.Machine.Signed.I32.I32
+  Principia.Coding.Machine.Signed.I64.I64
+  Principia.Types.Collection.List.List
+  Principia.Types.Collection.Tree.Tree
+  Principia.Types.Collection.Menge.Menge
+  Principia.Types.Collection.Map.Map
+  Principia.Coding.Text.Ascii.Ascii
+  Principia.Coding.Text.Utf8.Utf8
+  Principia.Coding.Serialization.Json.Json.

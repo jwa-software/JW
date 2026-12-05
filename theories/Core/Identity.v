@@ -2,12 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Deduction.Conditional.
-From JW Require Import Core.Deduction.Disjunction.
-From JW Require Import Core.Deduction.Falsum.
-From JW Require Import Core.Deduction.Negation.
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.All.
+From Principia Require Import Core.Deduction.Conditional.
+From Principia Require Import Core.Deduction.Disjunction.
+From Principia Require Import Core.Deduction.Falsum.
+From Principia Require Import Core.Deduction.Negation.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.All.
 
 Local Unset Elimination Schemes.
 
@@ -36,13 +36,13 @@ Abbreviation Identity := T.
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
 Notation "x = y" := (Identity x y)
-  : jw_type_scope.
+  : principia_type_scope.
 
 (* The same with no arguments, for where the relation is passed rather than
  * applied.
  *)
 Notation "'(=)'" := Identity (only parsing)
-  : jw_type_scope.
+  : principia_type_scope.
 
 (* Carries a proof across the equation. The tactics fill the slots of
  * [core.eq.ind] by position, so this order -- [P] before the proof and

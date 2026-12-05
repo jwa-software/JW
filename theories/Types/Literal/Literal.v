@@ -2,12 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Types.Literal.DEC.
-From JW Require Export Types.Literal.HEX.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Typeclass.Comparable.
+From Principia Require Export Types.Literal.DEC.
+From Principia Require Export Types.Literal.HEX.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Typeclass.Comparable.
 
 (* Loads the plugin behind [Number Notation] and [String Notation]; a file that
  * declares either requires this one.
@@ -1178,6 +1178,6 @@ Register Literal.Fractional.T             as num.number.type.
 Register Literal.Byte.T as core.byte.type.
 
 Number Notation Literal.Byte.T Literal.Byte.convert.from.numeral Literal.Byte.convert.into.numeral
-  : jw_literal_byte_scope.
+  : principia_literal_byte_scope.
 
-Bind Scope jw_literal_byte_scope with Literal.Byte.T.
+Bind Scope principia_literal_byte_scope with Literal.Byte.T.

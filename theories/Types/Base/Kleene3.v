@@ -2,18 +2,18 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Idempotent.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
-From JW Require Import Relation.Lattice.
-From JW Require Import Relation.Order.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Relation.Order.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -41,7 +41,7 @@ Definition negate := fun (v : Kleene3) .
   end.
 
 Notation "! v" := (negate v) (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 
 (* Kleene3.and *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
@@ -58,7 +58,7 @@ Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
   end.
 
 Notation "v1 && v2" := (and v1 v2) (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 
 (* Kleene3.or *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
@@ -75,9 +75,9 @@ Definition or := fun (v1 : Kleene3) (v2 : Kleene3) .
   end.
 
 Notation "v1 || v2" := (or v1 v2) (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 
-Local Open Scope jw_kleene3_scope.
+Local Open Scope principia_kleene3_scope.
 
 (* Kleene's implication, [! v1 || v2]: [implies unknown unknown] is
  * [unknown], not [true], since neither side is known.
@@ -217,7 +217,7 @@ Definition TruthLessThan := fun (v1 : Kleene3) (v2 : Kleene3) .
   end.
 
 Notation "v1 < v2" := (TruthLessThan v1 v2) (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 
 (* The truth order, [false <= unknown <= true]. *)
 (* Kleene3.TruthLessThanOrEqualTo *)
@@ -225,17 +225,17 @@ Notation "v1 < v2" := (TruthLessThan v1 v2) (only parsing)
 Definition TruthLessThanOrEqualTo := Closure.Reflexive TruthLessThan.
 
 Notation "v1 <= v2" := (TruthLessThanOrEqualTo v1 v2) (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 
 Notation "v1 > v2" := (TruthLessThan v2 v1) (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 Notation "v1 >= v2" := (TruthLessThanOrEqualTo v2 v1) (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 
 Notation "'(<)'" := TruthLessThan (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 Notation "'(<=)'" := TruthLessThanOrEqualTo (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 
 (* The information order: [unknown] lies below the two known values, which
  * are not comparable, so the order is not total.
@@ -246,7 +246,7 @@ Definition InformationLessThanOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
   v1 = unknown \/ v1 = v2.
 
 Notation "v1 [= v2" := (InformationLessThanOrEqualTo v1 v2) (only parsing)
-  : jw_kleene3_scope.
+  : principia_kleene3_scope.
 
 Module negation. (* Kleene3.negation *)
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Numbers
 
-`JW.Types` holds eight number types:
+`Principia.Types` holds eight number types:
 
 | Type | Values | Scope key |
 |:---|:---|:---|

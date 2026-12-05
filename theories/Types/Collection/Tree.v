@@ -2,22 +2,22 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Functor.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Iterable.
-From JW Require Import Types.Typeclass.Ordered.
-From JW Require Import Types.Typeclass.Sized.
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -38,8 +38,8 @@ Arguments Node {A} l a r.
 
 Abbreviation Binary := T.
 
-Local Open Scope jw_nat0_fast_scope.
-Local Open Scope jw_list_scope.
+Local Open Scope principia_nat0_fast_scope.
+Local Open Scope principia_list_scope.
 
 (* The eliminator that [match ... per] takes, written out. A node has two
  * subtrees, so its step takes two hypotheses, each stated right after the
@@ -919,7 +919,7 @@ Fixpoint insert {A : Type} (compare : A -> A -> Comparison) (a : A) (t : Tree.Bi
       end
   end.
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 Module pop. (* Tree.Bst.pop *)
 
@@ -1877,7 +1877,7 @@ Arguments Node {A} l a r h.
 
 Abbreviation Avl := T.
 
-Local Open Scope jw_nat0_fast_scope.
+Local Open Scope principia_nat0_fast_scope.
 
 (* The eliminator that [match ... per] takes, written out. Each hypothesis
  * stands right after the subtree it is about.
@@ -6288,9 +6288,9 @@ Arguments Node {A} l a r k.
 
 Abbreviation Heap := T.
 
-Local Open Scope jw_nat0_fast_scope.
-Local Open Scope jw_list_scope.
-Local Open Scope jw_product_scope.
+Local Open Scope principia_nat0_fast_scope.
+Local Open Scope principia_list_scope.
+Local Open Scope principia_product_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Tree.Heap.induction *)

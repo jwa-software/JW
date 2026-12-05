@@ -2,33 +2,33 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Algebra.Semi.Ring.
-From JW Require Import Core.All.
-From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Induction.
-From JW Require Import Relation.WF.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Tactic.SIMPL.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Base.Unit.
-From JW Require Import Types.Derived.Support.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Functor.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Iterable.
-From JW Require Import Types.Typeclass.Iterator.
-From JW Require Import Types.Typeclass.Monad.
-From JW Require Import Types.Typeclass.Ordered.
-From JW Require Import Types.Typeclass.Sized.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Algebra.Semi.Ring.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.WF.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Base.Unit.
+From Principia Require Import Types.Derived.Support.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -49,15 +49,15 @@ Abbreviation List := T.
 
 (* The token is [[]] as one piece; [[ ]] with a space is not it. *)
 Notation "[]" := Nil
-  : jw_list_scope.
+  : principia_list_scope.
 
 (* [a :: l] puts one element in front; with [[]] it spells a list out:
  * [a :: b :: []].
  *)
 Notation "a :: l" := (Cons a l)
-  : jw_list_scope.
+  : principia_list_scope.
 
-Local Open Scope jw_list_scope.
+Local Open Scope principia_list_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* List.induction *)
@@ -78,11 +78,11 @@ Definition induction
 (* [+] and [*] below are [Nat0.Fast]'s; the uses of [Nat0] and [Nat] keep their
  * prefix or delimiter.
  *)
-Local Open Scope jw_nat0_fast_scope.
+Local Open Scope principia_nat0_fast_scope.
 
-Local Open Scope jw_bool_scope.
+Local Open Scope principia_bool_scope.
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 (* Recursion is on the first list: [concat Nil l2] is [l2], and each [Cons]
  * of [l1] is put back in front of the result.
@@ -96,7 +96,7 @@ Fixpoint concat {A : Type} (l1 : List A) (l2 : List A) : List A :=
   end.
 
 Notation "l1 ++ l2" := (concat l1 l2)
-  : jw_list_scope.
+  : principia_list_scope.
 
 (* The other end from [Cons]: [append l a] puts [a] after everything in
  * [l]. Concatenation with a one-element list rather than a recursion of
@@ -200,7 +200,7 @@ Instance List_container
   : forall {A : Type}, Container (List A) A :=
   fun (A : Type) . ({| Container.Contains := @Contains A |}).
 
-Local Open Scope jw_container_scope.
+Local Open Scope principia_container_scope.
 
 (* [filter p] keeps the elements [p] answers [true] on, in their order. *)
 (* List.filter *)
@@ -2826,7 +2826,7 @@ Qed.
 End partitioning. (* List.partitioning *)
 
 (* The last law that spells a pair bare; a pair below takes the delimiter [%prod]. *)
-Local Close Scope jw_product_scope.
+Local Close Scope principia_product_scope.
 
 Module indexing. (* List.indexing *)
 
@@ -6072,24 +6072,24 @@ Arguments Cons {A} a x.
 
 Abbreviation Plus := T.
 
-(* [List] gives the same token its own meaning in [jw_list_scope]; a scope
+(* [List] gives the same token its own meaning in [principia_list_scope]; a scope
  * or a delimiter says which is meant.
  *)
 Notation "a :: x" := (Cons a x)
-  : jw_list_plus_scope.
+  : principia_list_plus_scope.
 
 (* [[a]] is the list of that one element, so a literal ends where [List]'s
  * ends with [[]]: [a :: b :: [c]] against [a :: b :: c :: []]. The
  * brackets are a closed token and take no level, as [[]] does not.
  *)
 Notation "[ a ]" := (One a)
-  : jw_list_plus_scope.
+  : principia_list_plus_scope.
 
 (* Both scopes are open; this type's own, opened later, wins where a token is
  * in both, so the [List] readings below carry [%list].
  *)
-Local Open Scope jw_list_scope.
-Local Open Scope jw_list_plus_scope.
+Local Open Scope principia_list_scope.
+Local Open Scope principia_list_plus_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* List.Plus.induction *)
@@ -6166,7 +6166,7 @@ Fixpoint concat {A : Type} (x : Plus A) (y : Plus A)
   end.
 
 Notation "x ++ y" := (concat x y)
-  : jw_list_plus_scope.
+  : principia_list_plus_scope.
 
 (* List.Plus.reverse *)
 (* [forall {A : Type}, Plus A -> Plus A] *)
@@ -6193,7 +6193,7 @@ Instance List_Plus_container
   : forall {A : Type}, Container (Plus A) A :=
   fun (A : Type) . ({| Container.Contains := @Contains A |}).
 
-Local Open Scope jw_container_scope.
+Local Open Scope principia_container_scope.
 
 (* List.Plus.map *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> Plus A -> Plus B] *)
@@ -6788,10 +6788,10 @@ Abbreviation Heterogeneous := T.
  * their own notations everywhere else.
  *)
 Notation "[]" := Unit.introduction (only parsing)
-  : jw_list_heterogeneous_scope.
+  : principia_list_heterogeneous_scope.
 
 Notation "a :: x" := (Product.introduction a x) (only parsing)
-  : jw_list_heterogeneous_scope.
+  : principia_list_heterogeneous_scope.
 
 (* The type at place [i], counted from [Nat0.Zero]; past the end it is [Unit],
  * a place where [get] answers [None].

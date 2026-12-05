@@ -2,15 +2,15 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Idempotent.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Algebra.Semi.Ring.
-From JW Require Import Core.All.
-From JW Require Import Relation.Lattice.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Algebra.Semi.Ring.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Lattice.
 
 Local Unset Elimination Schemes.
 
@@ -33,7 +33,7 @@ Definition negate := fun (b : Bool) .
   end.
 
 Notation "! b" := (negate b) (only parsing)
-  : jw_bool_scope.
+  : principia_bool_scope.
 
 (* Bool.and *)
 (* [Bool -> Bool -> Bool] *)
@@ -44,7 +44,7 @@ Definition and := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Notation "b1 && b2" := (and b1 b2) (only parsing)
-  : jw_bool_scope.
+  : principia_bool_scope.
 
 (* Bool.or *)
 (* [Bool -> Bool -> Bool] *)
@@ -55,7 +55,7 @@ Definition or := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Notation "b1 || b2" := (or b1 b2) (only parsing)
-  : jw_bool_scope.
+  : principia_bool_scope.
 
 (* Bool.xor *)
 (* [Bool -> Bool -> Bool] *)
@@ -66,7 +66,7 @@ Definition xor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 Notation "b1 ^^ b2" := (xor b1 b2) (only parsing)
-  : jw_bool_scope.
+  : principia_bool_scope.
 
 (* Bool.equal_to *)
 (* [Bool -> Bool -> Bool] *)
@@ -82,7 +82,7 @@ Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
 (* [Bool -> Bool -> Prop] *)
 Definition LessThanOrEqualTo := fun (a : Bool) (b : Bool) . a = true -> b = true.
 
-Local Open Scope jw_bool_scope.
+Local Open Scope principia_bool_scope.
 
 Module distinctness. (* Bool.distinctness *)
 

@@ -2,25 +2,25 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Modular.
-From JW Require Import Coding.Machine.Unsigned.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Modular.
+From Principia Require Import Coding.Machine.Unsigned.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
 
@@ -133,7 +133,7 @@ End add. (* U8.add *)
 Definition add := fun (x : U8) (y : U8) . (pi_2 (add.with'.carry 0 x y))%prod.
 
 Notation "x + y" := (add x y) (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 Module sub. (* U8.sub *)
 
@@ -174,7 +174,7 @@ End sub. (* U8.sub *)
 Definition sub := fun (x : U8) (y : U8) . (pi_2 (sub.with'.borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 (* The two's complement: [x] taken from [Zero], wrapping. *)
 (* U8.negate *)
@@ -183,7 +183,7 @@ Definition negate := fun (x : U8) . sub Zero x.
 
 Notation "- x" := (negate x)
   (at level 35, right associativity, only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 256.
@@ -203,7 +203,7 @@ Definition mul := fun (x : U8) (y : U8) .
   end.
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 Module convert. (* U8.convert *)
 
@@ -359,7 +359,7 @@ Definition divide := fun (x : U8) (y : U8) .
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 (* The remainder through [Nat0.Fast], [None] when [y] is zero. *)
 (* U8.modulo *)
@@ -371,7 +371,7 @@ Definition modulo := fun (x : U8) (y : U8) .
   end.
 
 Notation "x %. y" := (modulo x y) (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 (* U8.LessThan *)
 (* [U8 -> U8 -> Prop] *)
@@ -379,24 +379,24 @@ Definition LessThan := fun (x : U8) (y : U8) .
   (convert.into.nat0.fast x < convert.into.nat0.fast y)%nat0_fast.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 (* U8.LessThanOrEqualTo *)
 (* [U8 -> U8 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_u8_scope.
+  : principia_u8_scope.
 
 (* U8.compare *)
 (* [U8 -> U8 -> Comparison] *)
@@ -424,7 +424,7 @@ Abbreviation min := (Ordered.min compare).
 (* [U8 -> U8 -> U8] *)
 Abbreviation max := (Ordered.max compare).
 
-Local Open Scope jw_u8_scope.
+Local Open Scope principia_u8_scope.
 
 Module conversion. (* U8.conversion *)
 
@@ -1764,9 +1764,9 @@ Export (notations) U8.
  * scope, [200%u8] or [0xFF%u8], and a closed one prints in decimal.
  *)
 Number Notation U8.T U8.convert.from.numeral U8.convert.into.numeral
-  : jw_u8_scope.
+  : principia_u8_scope.
 
-Bind Scope jw_u8_scope with U8.T.
+Bind Scope principia_u8_scope with U8.T.
 
 (* A [U8] stands wherever a [Nat0.Fast] is expected, read as its value; the
  * conversion is printed where it happened.

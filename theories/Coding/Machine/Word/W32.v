@@ -2,19 +2,19 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Endian.
-From JW Require Import Coding.Machine.Word.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Endian.
+From Principia Require Import Coding.Machine.Word.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
@@ -78,7 +78,7 @@ Definition flip := fun (x : W32) .
     (Byte.flip (byte.three x)) (Byte.flip (byte.two x)) (Byte.flip (byte.one x)) (Byte.flip (byte.zero x)).
 
 Notation "~. x" := (flip x) (only parsing)
-  : jw_w32_scope.
+  : principia_w32_scope.
 
 (* Byte by byte. *)
 (* Word.W32.and *)
@@ -89,7 +89,7 @@ Definition and := fun (x : W32) (y : W32) .
     (Byte.and (byte.one x) (byte.one y)) (Byte.and (byte.zero x) (byte.zero y)).
 
 Notation "x &. y" := (and x y) (only parsing)
-  : jw_w32_scope.
+  : principia_w32_scope.
 
 (* Word.W32.or *)
 (* [W32 -> W32 -> W32] *)
@@ -99,7 +99,7 @@ Definition or := fun (x : W32) (y : W32) .
     (Byte.or (byte.one x) (byte.one y)) (Byte.or (byte.zero x) (byte.zero y)).
 
 Notation "x |. y" := (or x y) (only parsing)
-  : jw_w32_scope.
+  : principia_w32_scope.
 
 (* Word.W32.xor *)
 (* [W32 -> W32 -> W32] *)
@@ -109,7 +109,7 @@ Definition xor := fun (x : W32) (y : W32) .
     (Byte.xor (byte.one x) (byte.one y)) (Byte.xor (byte.zero x) (byte.zero y)).
 
 Notation "x ^. y" := (xor x y) (only parsing)
-  : jw_w32_scope.
+  : principia_w32_scope.
 
 Module rotate. (* Word.W32.rotate *)
 
@@ -453,7 +453,7 @@ End convert. (* Word.W32.convert *)
 Definition equal_to := fun (x : W32) (y : W32) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
-Local Open Scope jw_w32_scope.
+Local Open Scope principia_w32_scope.
 
 Module rotation. (* Word.W32.rotation *)
 
@@ -793,6 +793,6 @@ Export (notations) Word.W32.
  * significant byte [0x12] and the least significant [0x78].
  *)
 Number Notation Word.W32.T Word.W32.convert.from.numeral Word.W32.convert.into.numeral
-  : jw_w32_scope.
+  : principia_w32_scope.
 
-Bind Scope jw_w32_scope with Word.W32.T.
+Bind Scope principia_w32_scope with Word.W32.T.

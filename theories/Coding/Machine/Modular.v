@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
 
 (* A fixed-width integer whose arithmetic wraps modulo [modulus], read as a
  * value below it through [convert.into.nat0.fast]. Each [Parameter] is a field that
@@ -91,16 +91,16 @@ End Width. (* Modular.Width *)
 Module Laws (W : Width). (* Modular.Laws *)
 
 Local Notation "x + y" := (W.add x y) (only parsing)
-  : jw_modular_scope.
+  : principia_modular_scope.
 Local Notation "x - y" := (W.sub x y) (only parsing)
-  : jw_modular_scope.
+  : principia_modular_scope.
 Local Notation "- x" := (W.negate x)
   (at level 35, right associativity, only parsing)
-  : jw_modular_scope.
+  : principia_modular_scope.
 Local Notation "x * y" := (W.mul x y) (only parsing)
-  : jw_modular_scope.
-#[local] Bind Scope jw_modular_scope with W.T.
-Local Open Scope jw_modular_scope.
+  : principia_modular_scope.
+#[local] Bind Scope principia_modular_scope with W.T.
+Local Open Scope principia_modular_scope.
 
 Module addition. (* Modular.Laws.addition *)
 

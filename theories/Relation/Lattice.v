@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Idempotent.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
-From JW Require Export Relation.Order.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Export Relation.Order.
 
 Module Lattice. (* Lattice *)
 
@@ -35,9 +35,9 @@ Definition Below :=
     le a b.
 
 Notation "a [= b" := (Below a b) (only parsing)
-  : jw_lattice_scope.
+  : principia_lattice_scope.
 
-Local Open Scope jw_lattice_scope.
+Local Open Scope principia_lattice_scope.
 
 (* [a] is below [b], and [b] is not below [a]. *)
 (* Lattice.StrictlyBelow *)
@@ -50,7 +50,7 @@ Definition StrictlyBelow :=
     a [= b /\ ~ (b [= a).
 
 Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
-  : jw_lattice_scope.
+  : principia_lattice_scope.
 
 (* [a] and [b] are each below the other. *)
 (* Lattice.Equivalent *)

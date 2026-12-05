@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Tactic.Ltac.
+From Principia Require Export Tactic.Ltac.
 From Ltac2 Require Control Std.
 
 (* intros <patterns>    intro every premise, by the patterns given

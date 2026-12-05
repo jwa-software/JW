@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Relations
 
-`JW.Relation` holds the classes that name what a relation does, and the means to define a function by going down a relation:
+`Principia.Relation` holds the classes that name what a relation does, and the means to define a function by going down a relation:
 
 | Class | Its law | Holds of |
 |:---|:---|:---|
@@ -24,7 +24,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **A field is read behind the name of its class:** `Transitive.transitivity`, `Total.totality`.
 - **The seven properties have no instance of their own.** Each is held by a larger class: `Equivalence` for `=` and `<->`, the classes of [Order](order.md) for the `<` and `<=` of every type with an `Ordered` instance, and the preorder `Order.Pre`, which every [Lattice](lattice.md) holds, for the order of a lattice such as `Menge.Sorted.Included`. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
 
-`From JW Require Import Relation.All` brings the classes, and with them the orders of [Order](order.md) and the lattices of [Lattice](lattice.md), which are built from them. The examples on this page are in `Nat0`, under the key `%n0`.
+`From Principia Require Import Relation.All` brings the classes, and with them the orders of [Order](order.md) and the lattices of [Lattice](lattice.md), which are built from them. The examples on this page are in `Nat0`, under the key `%n0`.
 
 ---
 
@@ -127,8 +127,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 At a concrete relation, the instance is found from the goal. A law stated over the classes is proved once and holds of every relation that has them:
 
 ```
-From JW Require Import Relation.All.
-From JW Require Import Types.All.
+From Principia Require Import Relation.All.
+From Principia Require Import Types.All.
 
 Definition chain
   : forall (l : Nat0) (m : Nat0) (n : Nat0), (l < m -> m < n -> l < n)%n0

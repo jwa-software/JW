@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Tactic.Auxiliary.
-From JW Require Import Core.Deduction.Negation.
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.Local.
-From JW Require Import Tactic.Ltac.
+From Principia Require Tactic.Auxiliary.
+From Principia Require Import Core.Deduction.Negation.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.Local.
+From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control Std.
 
 (* modus tollendo ponens <H1>, <H2>    A \/ B, ~ A |- B

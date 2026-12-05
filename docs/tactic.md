@@ -7,8 +7,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 Proofs are written in **Ltac2, with Rocq's own tactic syntax hidden**. `theories/Tactic/Ltac.v` exports `Ltac2.Init` but never `Ltac2.Notations`, so `exact` is an `Unbound value`: a tactic exists only once this library declares it.
 
-- **`JW.Tactic`** declares the tactics that name no definition of the library.
-- **`Core.Tactic`**, inside `JW.Core`, declares those that apply its laws.
+- **`Principia.Tactic`** declares the tactics that name no definition of the library.
+- **`Core.Tactic`**, inside `Principia.Core`, declares those that apply its laws.
 - **One file per tactic**, named by the tactic in capitals: `SIMPL.v`, `LET_PROOF.v`, `EX_FALSO_QUODLIBET.v`. The moods, the syllogisms and the junctions each have a folder: `Core/Tactic/Modus/MODUS_PONENS.v`, `Core/Tactic/Syllogism/BARBARA.v`, `Core/Tactic/Join/CONJOIN.v`.
 
 **Every file with a proof imports the language**, through `Core.All` or `Tactic.All`. A file that does not falls back to Rocq's default proof mode, where every built-in tactic is open again.
@@ -72,7 +72,7 @@ Bare, each is a term: `ipso (modus ponens &hab, &a)`. Followed by `as <p>` or `|
 
 The proof is read as written first; when both readings fail, the error is the first one. `leibniz`, `trans` and `let` take their equation as written, since they build something new from it.
 
-`dne` (double negation elimination, `~ ~ A |- A`) is classical, so it is not in `Core.Tactic`: it comes with the axiom, from `From JW Require Import Axioms.All`, shaped like `dni`, and on the goal `dne in |- *` turns `A` into `~ ~ A`, which is proof by contradiction.
+`dne` (double negation elimination, `~ ~ A |- A`) is classical, so it is not in `Core.Tactic`: it comes with the axiom, from `From Principia Require Import Axioms.All`, shaped like `dni`, and on the goal `dne in |- *` turns `A` into `~ ~ A`, which is proof by contradiction.
 
 ---
 
@@ -120,4 +120,4 @@ Qed.
 
 ## Writing Ltac2 code
 
-**`let` and `match` take over Ltac2's own `let ... in` and `match ... with ... end`.** In a proof, and in any file that imports `Tactic.All` or `Core.All`, those two Ltac2 constructs no longer parse. Ltac2 code is therefore written only in files that import `Tactic.Ltac` and no tactic file, as the files of `JW.Tactic` and `Core.Tactic` do. A function that several tactics share lives in `Tactic/Auxiliary.v`; `Tactic/Local.v` holds the `&` check and its switch.
+**`let` and `match` take over Ltac2's own `let ... in` and `match ... with ... end`.** In a proof, and in any file that imports `Tactic.All` or `Core.All`, those two Ltac2 constructs no longer parse. Ltac2 code is therefore written only in files that import `Tactic.Ltac` and no tactic file, as the files of `Principia.Tactic` and `Core.Tactic` do. A function that several tactics share lives in `Tactic/Auxiliary.v`; `Tactic/Local.v` holds the `&` check and its switch.

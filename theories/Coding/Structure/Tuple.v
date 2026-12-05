@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Unit.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Former.Product.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Unit.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Product.
 
 Module Tuple. (* Tuple *)
 
