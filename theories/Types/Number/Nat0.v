@@ -8996,11 +8996,80 @@ Proof.
   quod idem est.
 Qed.
 
+(* A function that takes [0] on each side as [Nat0.bitwise op keep] does, and
+ * an appended bit on each argument as [op] of the two bits, converts into
+ * [Nat0.bitwise op keep].
+ *)
+(* Nat0.Fast.conversion.every_operation *)
+Local Lemma every_operation
+  : forall (op : Bool -> Bool -> Bool) (keep : Bool) (f : Fast -> Fast -> Fast),
+      (forall (c : Bool), op false c = Bool.and keep c) ->
+      (forall (b : Bool), op b false = Bool.and keep b) ->
+      (forall (n : Fast),
+        convert.into.nat0 (f 0 n) = Nat0.bitwise_rest keep (convert.into.nat0 n)) ->
+      (forall (m : Fast),
+        convert.into.nat0 (f m 0) = Nat0.bitwise_rest keep (convert.into.nat0 m)) ->
+      (forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
+        append.bit (op b c) (f m n) = f (append.bit b m) (append.bit c n)) ->
+      forall (m : Fast) (n : Fast),
+        convert.into.nat0 (f m n)
+        = Nat0.bitwise op keep (convert.into.nat0 m) (convert.into.nat0 n).
+Proof.
+  intros op keep f left right former latter appended.
+  lemma converted
+    : forall (b : Bool) (n : Fast),
+        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
+  {
+    intros b n.
+    ipso (conversion.appending &b &n).
+  }
+  lemma nothing : convert.into.nat0 0 = Nat0.Zero.
+  {
+    simpl in |- *.
+    quod idem est.
+  }
+  intro m.
+  match &m with | | b m' by IH end per Nat0.Fast.induction.
+  -
+    intro n.
+    leibniz (&former &n), &nothing,
+            (Nat0.bitwise_left_zero &op &keep (convert.into.nat0 &n))
+      in |- *.
+    quod idem est.
+  -
+    intro n.
+    match &n with | | c n' by _ end per Nat0.Fast.induction.
+    +
+      leibniz (&latter (append.bit &b &m')), &nothing,
+              (Nat0.bitwise_right_zero &op &keep &left &right
+                 (convert.into.nat0 (append.bit &b &m')))
+        in |- *.
+      quod idem est.
+    +
+      leibniz <- (&appended &b &c &m' &n'), (&converted (&op &b &c) (&f &m' &n')), (&IH &n'),
+              (&converted &b &m'), (&converted &c &n'),
+              <- (Nat0.appending.distributivity.over.every_operation
+                    &op &keep &left &b &c (convert.into.nat0 &m') (convert.into.nat0 &n'))
+        in |- *.
+      quod idem est.
+Qed.
+
 (* Nat0.Fast.conversion.conjunction *)
 Theorem conjunction
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m && n) = Nat0.and (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
+  lemma former : forall (n : Fast), convert.into.nat0 (0 && n) = Nat0.Zero.
+  {
+    intro n.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma latter : forall (m : Fast), convert.into.nat0 (m && 0) = Nat0.Zero.
+  {
+    intro m.
+    match &m with | | p end; simpl in |- *; quod idem est.
+  }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
         append.bit (b && c)%bool (m && n) = append.bit b m && append.bit c n.
@@ -9009,49 +9078,9 @@ Proof.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
       match &c with | | end; simpl in |- *; quod idem est.
   }
-  lemma converted
-    : forall (b : Bool) (n : Fast),
-        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
-  {
-    intros b n.
-    ipso (conversion.appending &b &n).
-  }
-  lemma nothing : convert.into.nat0 0 = Nat0.Zero.
-  {
-    simpl in |- *.
-    quod idem est.
-  }
-  intro m.
-  match &m with | | b m' by IH end per Nat0.Fast.induction.
-  -
-    intro n.
-    lemma zero : 0 && &n = 0.
-    {
-      simpl in |- *.
-      quod idem est.
-    }
-    match (Nat0.conjunction.annihilation (convert.into.nat0 &n)) with | left _ end.
-    leibniz &zero, &nothing, &left in |- *.
-    quod idem est.
-  -
-    intro n.
-    match &n with | | c n' by _ end per Nat0.Fast.induction.
-    +
-      lemma zero : append.bit &b &m' && 0 = 0.
-      {
-        match (append.bit &b &m') with | | p end; simpl in |- *; quod idem est.
-      }
-      match (Nat0.conjunction.annihilation (convert.into.nat0 (append.bit &b &m')))
-      with | _ right end.
-      leibniz &zero, &nothing, &right in |- *.
-      quod idem est.
-    +
-      leibniz <- (&appended &b &c &m' &n'), (&converted (&b && &c)%bool (&m' && &n')), (&IH &n'),
-              (&converted &b &m'), (&converted &c &n'),
-              <- (Nat0.appending.distributivity.over.conjunction
-                    &b &c (convert.into.nat0 &m') (convert.into.nat0 &n'))
-        in |- *.
-      quod idem est.
+  ipso
+    (every_operation Bool.and false Fast.and Nat0.bitwise_and_left Nat0.bitwise_and_right
+       &former &latter &appended).
 Qed.
 
 (* Nat0.Fast.conversion.disjunction *)
@@ -9059,6 +9088,17 @@ Theorem disjunction
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m || n) = Nat0.or (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
+  lemma former : forall (n : Fast), convert.into.nat0 (0 || n) = convert.into.nat0 n.
+  {
+    intro n.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma latter : forall (m : Fast), convert.into.nat0 (m || 0) = convert.into.nat0 m.
+  {
+    intro m.
+    match &m with | | p end; simpl in |- *; quod idem est.
+  }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
         append.bit (b || c)%bool (m || n) = append.bit b m || append.bit c n.
@@ -9067,48 +9107,9 @@ Proof.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
       match &c with | | end; simpl in |- *; quod idem est.
   }
-  lemma converted
-    : forall (b : Bool) (n : Fast),
-        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
-  {
-    intros b n.
-    ipso (conversion.appending &b &n).
-  }
-  lemma nothing : convert.into.nat0 0 = Nat0.Zero.
-  {
-    simpl in |- *.
-    quod idem est.
-  }
-  intro m.
-  match &m with | | b m' by IH end per Nat0.Fast.induction.
-  -
-    intro n.
-    lemma zero : 0 || &n = &n.
-    {
-      simpl in |- *.
-      quod idem est.
-    }
-    match (Nat0.disjunction.identity (convert.into.nat0 &n)) with | left _ end.
-    leibniz &zero, &nothing, &left in |- *.
-    quod idem est.
-  -
-    intro n.
-    match &n with | | c n' by _ end per Nat0.Fast.induction.
-    +
-      lemma zero : append.bit &b &m' || 0 = append.bit &b &m'.
-      {
-        match (append.bit &b &m') with | | p end; simpl in |- *; quod idem est.
-      }
-      match (Nat0.disjunction.identity (convert.into.nat0 (append.bit &b &m'))) with | _ right end.
-      leibniz &zero, &nothing, &right in |- *.
-      quod idem est.
-    +
-      leibniz <- (&appended &b &c &m' &n'), (&converted (&b || &c)%bool (&m' || &n')), (&IH &n'),
-              (&converted &b &m'), (&converted &c &n'),
-              <- (Nat0.appending.distributivity.over.disjunction
-                    &b &c (convert.into.nat0 &m') (convert.into.nat0 &n'))
-        in |- *.
-      quod idem est.
+  ipso
+    (every_operation Bool.or true Fast.or Nat0.bitwise_or_left Nat0.bitwise_or_right
+       &former &latter &appended).
 Qed.
 
 (* Nat0.Fast.conversion.sejunction *)
@@ -9116,6 +9117,17 @@ Theorem sejunction
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m ^^ n) = Nat0.xor (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
+  lemma former : forall (n : Fast), convert.into.nat0 (0 ^^ n) = convert.into.nat0 n.
+  {
+    intro n.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma latter : forall (m : Fast), convert.into.nat0 (m ^^ 0) = convert.into.nat0 m.
+  {
+    intro m.
+    match &m with | | p end; simpl in |- *; quod idem est.
+  }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
         append.bit (b ^^ c)%bool (m ^^ n) = append.bit b m ^^ append.bit c n.
@@ -9124,48 +9136,9 @@ Proof.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
       match &c with | | end; simpl in |- *; quod idem est.
   }
-  lemma converted
-    : forall (b : Bool) (n : Fast),
-        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
-  {
-    intros b n.
-    ipso (conversion.appending &b &n).
-  }
-  lemma nothing : convert.into.nat0 0 = Nat0.Zero.
-  {
-    simpl in |- *.
-    quod idem est.
-  }
-  intro m.
-  match &m with | | b m' by IH end per Nat0.Fast.induction.
-  -
-    intro n.
-    lemma zero : 0 ^^ &n = &n.
-    {
-      simpl in |- *.
-      quod idem est.
-    }
-    match (Nat0.sejunction.identity (convert.into.nat0 &n)) with | left _ end.
-    leibniz &zero, &nothing, &left in |- *.
-    quod idem est.
-  -
-    intro n.
-    match &n with | | c n' by _ end per Nat0.Fast.induction.
-    +
-      lemma zero : append.bit &b &m' ^^ 0 = append.bit &b &m'.
-      {
-        match (append.bit &b &m') with | | p end; simpl in |- *; quod idem est.
-      }
-      match (Nat0.sejunction.identity (convert.into.nat0 (append.bit &b &m'))) with | _ right end.
-      leibniz &zero, &nothing, &right in |- *.
-      quod idem est.
-    +
-      leibniz <- (&appended &b &c &m' &n'), (&converted (&b ^^ &c)%bool (&m' ^^ &n')), (&IH &n'),
-              (&converted &b &m'), (&converted &c &n'),
-              <- (Nat0.appending.distributivity.over.sejunction
-                    &b &c (convert.into.nat0 &m') (convert.into.nat0 &n'))
-        in |- *.
-      quod idem est.
+  ipso
+    (every_operation Bool.xor true Fast.xor Nat0.bitwise_xor_left Nat0.bitwise_xor_right
+       &former &latter &appended).
 Qed.
 
 (* Nat0.Fast.conversion.bit *)
