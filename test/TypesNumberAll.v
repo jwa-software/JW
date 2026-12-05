@@ -2216,6 +2216,10 @@ Example types_number_all_delivers_nat0_multiplication_left_doubling
   : forall (n : Nat0), (2 * n = n + n)%n0
   := Nat0.multiplication.left.doubling.
 
+Example types_number_all_delivers_nat0_multiplication_right_doubling
+  : forall (n : Nat0), (n * 2 = n + n)%n0
+  := Nat0.multiplication.right.doubling.
+
 Example types_number_all_delivers_nat0_multiplication_left_order_strict_cancellation
   : forall (k : Nat0) (m : Nat0) (n : Nat0), (k * m < k * n -> m < n)%n0
   := Nat0.multiplication.left.order.strict.cancellation.

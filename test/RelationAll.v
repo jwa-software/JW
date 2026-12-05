@@ -199,6 +199,12 @@ Example relation_all_delivers_lattice_meeting_laws
           (Lattice.meeting.associativity a b c),
           (conjoin (Lattice.meeting.idempotence a), (Lattice.meeting.monotonicity a a' b b'))).
 
+Example relation_all_delivers_lattice_duality
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
+      Lattice le meet join -> Lattice (fun (a : A) (b : A) . le b a) join meet
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) .
+      Lattice.duality.
+
 Example relation_all_delivers_lattice_joining_laws
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (a' : A) (b : A) (b' : A) (c : A),
@@ -383,6 +389,12 @@ Example relation_all_delivers_lattice_complete_laws
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (C : Lattice.Complete le meet join) (S : A -> Prop) .
       conjoin (Lattice.Complete.infimum S), (Lattice.Complete.supremum S).
+
+Example relation_all_delivers_lattice_complete_duality
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
+      Lattice.Complete le meet join -> Lattice.Complete (fun (a : A) (b : A) . le b a) join meet
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) .
+      Lattice.Complete.duality.
 
 Example relation_all_delivers_lattice_complete_knaster_tarski
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
