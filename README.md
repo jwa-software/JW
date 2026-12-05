@@ -96,8 +96,7 @@ make test
 |:---|:---|
 | `make deps` | Installs the dependencies into the active switch. |
 | `make` | Compiles every layer, the test suite and the extraction to OCaml. Silent on success. |
-| `make test` | Runs the extracted OCaml on known values, and checks that no layer but `Axioms` holds an axiom. |
-| `make check` | Has `rocqchk`, the checker that Rocq ships apart from its compiler, check every compiled proof again. It takes minutes, and runs on `main` after each merge. |
+| `make test` | Runs the extracted OCaml on known values. Has `rocqchk`, the checker that Rocq ships apart from its compiler, check every compiled proof again, and checks that no layer but `Axioms` holds an axiom. |
 | `make clean` | Deletes `_build/`. |
 
 [Development](docs/development.md) starts from a fresh opam installation, lists the remaining commands and describes the test suite.
