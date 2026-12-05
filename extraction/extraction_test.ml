@@ -289,14 +289,14 @@ let () =
     );
   let parity k = Nat0.modulo k (Nat.Successor Nat.One) in
   let by_parity =
-    Map.Sorted.Annotated.pushforward compare Nat0.add (nat0 0) compare parity counts
+    Map.Sorted.Annotated.Coq_push.forward compare Nat0.add (nat0 0) compare parity counts
   in
-  check "Map.Sorted.Annotated.pushforward" (numbers by_parity = [ 0, 5; 1, 10 ]);
+  check "Map.Sorted.Annotated.push.forward" (numbers by_parity = [ 0, 5; 1, 10 ]);
   check
     "Map.Sorted.Annotated.sum"
     (int_of_nat0 (Map.Sorted.Annotated.sum compare Nat0.add (nat0 0) by_parity) = 15);
   let by_sum =
-    Map.Sorted.Annotated.convolution
+    Map.Sorted.Annotated.convolve
       compare
       compare
       Nat0.add
@@ -308,7 +308,7 @@ let () =
       counts
   in
   check
-    "Map.Sorted.Annotated.convolution"
+    "Map.Sorted.Annotated.convolve"
     (numbers by_sum = [ 2, 9; 3, 30; 4, 67; 5, 70; 6, 49 ]
      && int_of_nat0 (Map.Sorted.Annotated.sum compare Nat0.add (nat0 0) by_sum) = 225);
   let with_zero =

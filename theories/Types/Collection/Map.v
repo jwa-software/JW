@@ -2290,30 +2290,34 @@ Definition add
       (m1 : Sorted compare A) (m2 : Sorted compare A) .
   accumulate plus zero (fun (k : K) . k) (fun (_ : K) (a : A) . a) m2 m1.
 
+Module push. (* Map.Sorted.Annotated.push *)
+
 (* The annotations summed along [h]: [h k] receives the sum over every key
  * [k] that [h] sends there.
  *)
-(* Map.Sorted.Annotated.pushforward *)
+(* Map.Sorted.Annotated.push.forward *)
 (* [forall {K : Type} {compare : K -> K -> Comparison} {A : Type}, (A -> A -> A) -> A ->
  *   forall {K' : Type} (compare' : K' -> K' -> Comparison) {lt' : K' -> K' -> Prop},
  *   Ordered compare' lt' -> (K -> K') -> Sorted compare A -> Sorted compare' A]
  *)
-Definition pushforward
+Definition forward
   := fun {K : Type} {compare : K -> K -> Comparison} {A : Type} (plus : A -> A -> A) (zero : A)
       {K' : Type} (compare' : K' -> K' -> Comparison) {lt' : K' -> K' -> Prop}
       {C' : Ordered compare' lt'} (h : K -> K') (m : Sorted compare A) .
   accumulate plus zero h (fun (_ : K) (a : A) . a) m (Map.Sorted.empty compare').
 
+End push. (* Map.Sorted.Annotated.push *)
+
 (* The product of the annotations of every two keys [k1] and [k2], summed at
  * [h k1 k2].
  *)
-(* Map.Sorted.Annotated.convolution *)
+(* Map.Sorted.Annotated.convolve *)
 (* [forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
  *   {compare2 : K2 -> K2 -> Comparison} {A : Type}, (A -> A -> A) -> A -> (A -> A -> A) ->
  *   forall {K' : Type} (compare' : K' -> K' -> Comparison) {lt' : K' -> K' -> Prop},
  *   Ordered compare' lt' -> (K1 -> K2 -> K') -> Sorted compare1 A -> Sorted compare2 A -> Sorted compare' A]
  *)
-Definition convolution
+Definition convolve
   := fun {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
       {compare2 : K2 -> K2 -> Comparison} {A : Type} (plus : A -> A -> A) (zero : A)
       (times : A -> A -> A) {K' : Type} (compare' : K' -> K' -> Comparison)
@@ -2677,6 +2681,27 @@ Proof.
   intro k.
   leibniz (scaling.specification &f &k &m1), (scaling.specification &f &k &m2), (&h &k) in |- *.
   quod idem est.
+Qed.
+
+(* Map.Sorted.Annotated.scaling.extensionality *)
+Theorem extensionality
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (f : K -> A) (g : K -> A) (m : Sorted compare A),
+      (forall (k : K), f k = g k \/ annotation zero k m = zero) ->
+      Coincident zero (scale times f m) (scale times g m).
+Proof.
+  intros K compare lt C A plus zero times one S f g m h.
+  simpl Coincident in |- *.
+  intro k.
+  leibniz (scaling.specification &f &k &m), (scaling.specification &g &k &m) in |- *.
+  match (&h &k) with | e | z end.
+  - leibniz &e in |- *.
+    quod idem est.
+  - match (Semi.Ring.annihilation (&f &k)) with | _ zf end.
+    match (Semi.Ring.annihilation (&g &k)) with | _ zg end.
+    leibniz &z, &zf, &zg in |- *.
+    quod idem est.
 Qed.
 
 (* Map.Sorted.Annotated.scaling.conversion *)
@@ -3859,7 +3884,7 @@ Theorem invariance
       {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K -> K') (m : Sorted compare A),
-      sum plus zero (pushforward plus zero compare' h m) = sum plus zero m.
+      sum plus zero (push.forward plus zero compare' h m) = sum plus zero m.
 Proof.
   intros K compare A K' compare' lt' C' plus zero times one S h m.
   lemma neutral
@@ -3872,10 +3897,10 @@ Proof.
     ipso &o.
   }
   leibniz
-    <- (&neutral &K' &compare' (pushforward &plus &zero &compare' &h &m)),
+    <- (&neutral &K' &compare' (push.forward &plus &zero &compare' &h &m)),
     <- (&neutral &K &compare &m)
     in |- *.
-  simpl pushforward in |- *.
+  simpl push.forward in |- *.
   leibniz
     (sum.weighting (plus := &plus) (fun (_ : &K') . &one) &h (fun (_ : &K) (a : &A) . a) &m
       (Map.Sorted.empty &compare'))
@@ -3899,7 +3924,7 @@ Theorem multiplicativity
       {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Sorted compare1 A)
       (m2 : Sorted compare2 A),
-      sum plus zero (convolution plus zero times compare' h m1 m2)
+      sum plus zero (convolve plus zero times compare' h m1 m2)
       = times (sum plus zero m1) (sum plus zero m2).
 Proof.
   intros K1 compare1 K2 compare2 A K' compare' lt' C' plus zero times one S h m1 m2.
@@ -3983,7 +4008,7 @@ Proof.
       ipso (Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _)).
   }
   lemma whole
-    : sum &plus &zero (convolution &plus &zero &times &compare' &h &m1 &m2)
+    : sum &plus &zero (convolve &plus &zero &times &compare' &h &m1 &m2)
       = &plus &zero
           (List.summation &plus &zero
             (fun (p : Product &K1 &A) . &times (Product.second p) (sum &plus &zero &m2))
@@ -4193,15 +4218,17 @@ Qed.
 
 End mapping. (* Map.Sorted.Annotated.mapping *)
 
-Module pushforward. (* Map.Sorted.Annotated.pushforward *)
+Module pushing. (* Map.Sorted.Annotated.pushing *)
 
-(* Map.Sorted.Annotated.pushforward.specification *)
+Module forward. (* Map.Sorted.Annotated.pushing.forward *)
+
+(* Map.Sorted.Annotated.pushing.forward.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type}
       {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K -> K') (m : Sorted compare A) (u : K'),
-      annotation zero u (pushforward plus zero compare' h m)
+      annotation zero u (push.forward plus zero compare' h m)
       = sum plus zero
           (scale times (fun (k : K) . Support.iverson zero one (Ordered.equal_to compare' (h k) u)) m).
 Proof.
@@ -4222,13 +4249,13 @@ Proof.
       ipso &z.
   }
   lemma e
-    : annotation &zero &u (pushforward &plus &zero &compare' &h &m)
+    : annotation &zero &u (push.forward &plus &zero &compare' &h &m)
       = List.summation &plus &zero
           (fun (p : Product &K &A) .
             Support.iverson &zero (Product.second p) (Ordered.equal_to &compare' (&h (Product.first p)) &u))
           (Map.Sorted.convert.into.list &m).
   {
-    simpl pushforward in |- *.
+    simpl push.forward in |- *.
     leibniz
       (accumulation.specification (plus := &plus) &h (fun (_ : &K) (a : &A) . a) &m
         (Map.Sorted.empty &compare') &u)
@@ -4259,15 +4286,15 @@ Proof.
           (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)) &m))).
 Qed.
 
-(* [pushforward] is an [accumulate] that keeps each value as it is. *)
-(* Map.Sorted.Annotated.pushforward.congruence *)
+(* [push.forward] is an [accumulate] that keeps each value as it is. *)
+(* Map.Sorted.Annotated.pushing.forward.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (h : K -> K') (m1 : Sorted compare A) (m2 : Sorted compare A),
       Coincident zero m1 m2 ->
-      Coincident zero (pushforward plus zero compare' h m1) (pushforward plus zero compare' h m2).
+      Coincident zero (push.forward plus zero compare' h m1) (push.forward plus zero compare' h m2).
 Proof.
   intros K compare lt C A K' compare' lt' C' plus zero M h m1 m2 c.
   ipso
@@ -4275,7 +4302,7 @@ Proof.
       (Map.Sorted.empty &compare') (fun (k : &K) . Identity.reflexivity &zero) &c).
 Qed.
 
-(* Map.Sorted.Annotated.pushforward.composition *)
+(* Map.Sorted.Annotated.pushing.forward.composition *)
 Theorem composition
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type}
       {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {lt1 : K1 -> K1 -> Prop}
@@ -4284,17 +4311,17 @@ Theorem composition
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h1 : K -> K1) (h2 : K1 -> K2) (m : Sorted compare A),
       Coincident zero
-        (pushforward plus zero compare2 h2 (pushforward plus zero compare1 h1 m))
-        (pushforward plus zero compare2 (fun (k : K) . h2 (h1 k)) m).
+        (push.forward plus zero compare2 h2 (push.forward plus zero compare1 h1 m))
+        (push.forward plus zero compare2 (fun (k : K) . h2 (h1 k)) m).
 Proof.
   intros K compare A K1 compare1 lt1 C1 K2 compare2 lt2 C2 plus zero times one S h1 h2 m.
   simpl Coincident in |- *.
   intro w.
   leibniz
-    (pushforward.specification (times := &times) &h2 (pushforward &plus &zero &compare1 &h1 &m) &w),
-    (pushforward.specification (times := &times) (fun (k : &K) . &h2 (&h1 k)) &m &w)
+    (pushing.forward.specification (times := &times) &h2 (push.forward &plus &zero &compare1 &h1 &m) &w),
+    (pushing.forward.specification (times := &times) (fun (k : &K) . &h2 (&h1 k)) &m &w)
     in |- *.
-  simpl pushforward in |- *.
+  simpl push.forward in |- *.
   leibniz
     (sum.weighting (plus := &plus)
       (fun (k1 : &K1) . Support.iverson &zero &one (Ordered.equal_to &compare2 (&h2 k1) &w)) &h1
@@ -4315,7 +4342,233 @@ Proof.
           (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare2 (&h2 (&h1 k)) &w)) &m))).
 Qed.
 
-End pushforward. (* Map.Sorted.Annotated.pushforward *)
+(* Map.Sorted.Annotated.pushing.forward.extensionality *)
+Theorem extensionality
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
+      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (h1 : K -> K') (h2 : K -> K') (m : Sorted compare A),
+      (forall (k : K), h1 k = h2 k \/ annotation zero k m = zero) ->
+      Coincident zero (push.forward plus zero compare' h1 m) (push.forward plus zero compare' h2 m).
+Proof.
+  intros K compare lt C A K' compare' lt' C' plus zero times one S h1 h2 m h.
+  simpl Coincident in |- *.
+  intro u.
+  lemma weights
+    : forall (k : &K),
+        Support.iverson &zero &one (Ordered.equal_to &compare' (&h1 k) &u)
+        = Support.iverson &zero &one (Ordered.equal_to &compare' (&h2 k) &u)
+        \/ annotation &zero k &m = &zero.
+  {
+    intro k.
+    match (&h k) with | e | z end.
+    - leibniz &e in |- *.
+      ipso (disjoin (refl _), _).
+    - ipso (disjoin _, &z).
+  }
+  leibniz
+    (pushing.forward.specification (times := &times) &h1 &m &u),
+    (pushing.forward.specification (times := &times) &h2 &m &u)
+    in |- *.
+  ipso
+    (sum.congruence _ _
+      (scaling.extensionality
+        (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h1 k) &u))
+        (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h2 k) &u))
+        &m &weights)).
+Qed.
+
+(* A relation that [plus] keeps holds between two maps pushed forward when it
+ * holds between their annotations at every key.
+ *)
+(* Map.Sorted.Annotated.pushing.forward.monotonicity *)
+Theorem monotonicity
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
+      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (R : A -> A -> Prop) (h : K -> K')
+      (m1 : Sorted compare A) (m2 : Sorted compare A) (u : K'),
+      R zero zero ->
+      (forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
+      (forall (k : K), R (annotation zero k m1) (annotation zero k m2)) ->
+      R (annotation zero u (push.forward plus zero compare' h m1))
+        (annotation zero u (push.forward plus zero compare' h m2)).
+Proof.
+  intros K compare lt C A K' compare' lt' C' plus zero times one S R h m1 m2 u base step below.
+  lemma weighted
+    : forall (k : &K),
+        &R
+          (annotation &zero k
+            (scale &times
+              (fun (j : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h j) &u))
+              &m1))
+          (annotation &zero k
+            (scale &times
+              (fun (j : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h j) &u))
+              &m2)).
+  {
+    intro k.
+    leibniz
+      (scaling.specification
+        (fun (j : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h j) &u)) &k &m1),
+      (scaling.specification
+        (fun (j : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h j) &u)) &k &m2)
+      in |- *.
+    simpl in |- *.
+    match (Ordered.equal_to &compare' (&h &k) &u) with | | end.
+    - simpl Support.iverson in |- *.
+      match (Monoid.identity (op := &times) (annotation &zero &k &m1)) with | o1 _ end.
+      match (Monoid.identity (op := &times) (annotation &zero &k &m2)) with | o2 _ end.
+      leibniz &o1, &o2 in |- *.
+      ipso (&below &k).
+    - simpl Support.iverson in |- *.
+      match (Semi.Ring.annihilation (annotation &zero &k &m1)) with | z1 _ end.
+      match (Semi.Ring.annihilation (annotation &zero &k &m2)) with | z2 _ end.
+      leibniz &z1, &z2 in |- *.
+      ipso &base.
+  }
+  leibniz
+    (pushing.forward.specification (times := &times) &h &m1 &u),
+    (pushing.forward.specification (times := &times) &h &m2 &u)
+    in |- *.
+  ipso (sum.monotonicity &R _ _ &base &step &weighted).
+Qed.
+
+(* Where [g] takes [h k] back to [k] at every key whose annotation is not
+ * [zero], the annotation at [u] comes from the key [g u] alone.
+ *)
+(* Map.Sorted.Annotated.pushing.forward.inversion *)
+Theorem inversion
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
+      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (h : K -> K') (g : K' -> K) (m : Sorted compare A)
+      (u : K'),
+      (forall (k : K), g (h k) = k \/ annotation zero k m = zero) ->
+      annotation zero u (push.forward plus zero compare' h m)
+      = Support.iverson zero (annotation zero (g u) m) (Ordered.equal_to compare' (h (g u)) u).
+Proof.
+  intros K compare lt C A K' compare' lt' C' plus zero times one S h g m u inverse.
+  lemma weights
+    : forall (k : &K),
+        Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)
+        = Support.iverson &zero
+            (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+            (Ordered.equal_to &compare k (&g &u))
+        \/ annotation &zero k &m = &zero.
+  {
+    intro k.
+    match (&inverse &k) with | e | z end.
+    - match (Ordered.equal_to &compare &k (&g &u)) with | | end |- d.
+      + let proof ek := modus aequans (Ordered.comparison.equality.reflection &k (&g &u)), &d.
+        leibniz &ek in |- *.
+        ipso (disjoin (refl _), _).
+      + match (Ordered.equal_to &compare' (&h &k) &u) with | | end |- d'.
+        * let proof hk := modus aequans (Ordered.comparison.equality.reflection (&h &k) &u), &d'.
+          leibniz &hk in &e.
+          match (Ordered.comparison.equality.reflection &k (&g &u)) with | _ back end.
+          let proof t := &back (Identity.symmetry &e).
+          leibniz &d in &t.
+          ex &t quodlibet.
+        * ipso (disjoin (refl _), _).
+    - ipso (disjoin _, &z).
+  }
+  lemma moved
+    : sum &plus &zero
+        (scale &times
+          (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)) &m)
+      = sum &plus &zero
+          (scale &times
+            (fun (k : &K) .
+              Support.iverson &zero
+                (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+                (Ordered.equal_to &compare k (&g &u)))
+            &m).
+  {
+    ipso
+      (sum.congruence _ _
+        (scaling.extensionality
+          (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u))
+          (fun (k : &K) .
+            Support.iverson &zero
+              (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+              (Ordered.equal_to &compare k (&g &u)))
+          &m &weights)).
+  }
+  lemma point
+    : forall (p : Product &K &A), (Map.Sorted.convert.into.list &m contains_member p)%list ->
+        &times
+          (Support.iverson &zero
+            (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+            (Ordered.equal_to &compare (Product.first p) (&g &u)))
+          (Product.second p)
+        = &times (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+            (Support.iverson &zero (Product.second p)
+              (Ordered.equal_to &compare (Product.first p) (&g &u))).
+  {
+    intros p _.
+    match (Ordered.equal_to &compare (Product.first &p) (&g &u)) with | | end.
+    - ipso (refl _).
+    - match (Semi.Ring.annihilation (Product.second &p)) with | zl _ end.
+      match
+        (Semi.Ring.annihilation
+          (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u)))
+        with | _ zr end.
+      ipso (Identity.transitivity &zl (Identity.symmetry &zr)).
+  }
+  lemma selection
+    : sum &plus &zero
+        (scale &times
+          (fun (k : &K) .
+            Support.iverson &zero
+              (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+              (Ordered.equal_to &compare k (&g &u)))
+          &m)
+      = &times (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+          (annotation &zero (&g &u) &m).
+  {
+    leibniz
+      (sum.scaling (plus := &plus) &times
+        (fun (k : &K) .
+          Support.iverson &zero
+            (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+            (Ordered.equal_to &compare k (&g &u)))
+        &m),
+      (annotation.expansion (plus := &plus) (&g &u) &m)
+      in |- *.
+    leibniz
+      <- (List.summation.homogeneity.left
+           (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+           (fun (p : Product &K &A) .
+             Support.iverson &zero (Product.second p)
+               (Ordered.equal_to &compare (Product.first p) (&g &u)))
+           (Map.Sorted.convert.into.list &m))
+      in |- *.
+    ipso
+      (List.summation.extensionality &plus &zero
+        (fun (p : Product &K &A) .
+          &times
+            (Support.iverson &zero
+              (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+              (Ordered.equal_to &compare (Product.first p) (&g &u)))
+            (Product.second p))
+        (fun (p : Product &K &A) .
+          &times (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+            (Support.iverson &zero (Product.second p)
+              (Ordered.equal_to &compare (Product.first p) (&g &u))))
+        (Map.Sorted.convert.into.list &m) &point).
+  }
+  leibniz (pushing.forward.specification (times := &times) &h &m &u), &moved, &selection in |- *.
+  match (Ordered.equal_to &compare' (&h (&g &u)) &u) with | | end.
+  - match (Monoid.identity (op := &times) (annotation &zero (&g &u) &m)) with | o _ end.
+    ipso &o.
+  - match (Semi.Ring.annihilation (annotation &zero (&g &u) &m)) with | z _ end.
+    ipso &z.
+Qed.
+
+End forward. (* Map.Sorted.Annotated.pushing.forward *)
+
+End pushing. (* Map.Sorted.Annotated.pushing *)
 
 Module convolution. (* Map.Sorted.Annotated.convolution *)
 
@@ -4331,11 +4584,11 @@ Theorem specification
       {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Sorted compare1 A)
       (m2 : Sorted compare2 A) (u : K'),
-      annotation zero u (convolution plus zero times compare' h m1 m2)
+      annotation zero u (convolve plus zero times compare' h m1 m2)
       = sum plus zero
           (scale times
             (fun (k2 : K2) .
-              annotation zero u (pushforward plus zero compare' (fun (k1 : K1) . h k1 k2) m1))
+              annotation zero u (push.forward plus zero compare' (fun (k1 : K1) . h k1 k2) m1))
             m2).
 Proof.
   intros K1 compare1 K2 compare2 A K' compare' lt' C' plus zero times one S h m1 m2 u.
@@ -4374,7 +4627,7 @@ Proof.
       ipso (Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _)).
   }
   lemma lhs
-    : annotation &zero &u (convolution &plus &zero &times &compare' &h &m1 &m2)
+    : annotation &zero &u (convolve &plus &zero &times &compare' &h &m1 &m2)
       = List.summation &plus &zero
           (fun (p1 : Product &K1 &A) .
             List.summation &plus &zero
@@ -4418,7 +4671,7 @@ Proof.
   }
   lemma inner
     : forall (k2 : &K2),
-        annotation &zero &u (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1)
+        annotation &zero &u (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1)
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
               &times (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (Product.first p1) k2) &u))
@@ -4428,7 +4681,7 @@ Proof.
     intro k2.
     ipso
       (Identity.transitivity
-        (pushforward.specification (times := &times) (fun (k1 : &K1) . &h k1 k2) &m1 &u)
+        (pushing.forward.specification (times := &times) (fun (k1 : &K1) . &h k1 k2) &m1 &u)
         (sum.scaling (plus := &plus) &times
           (fun (k1 : &K1) .
             Support.iverson &zero &one (Ordered.equal_to &compare' ((fun (k0 : &K1) . &h k0 k2) k1) &u))
@@ -4438,7 +4691,7 @@ Proof.
     : forall (p2 : Product &K2 &A), (Map.Sorted.convert.into.list &m2 contains_member p2)%list ->
         &times
           (annotation &zero &u
-            (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
+            (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
           (Product.second p2)
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
@@ -4491,7 +4744,7 @@ Proof.
   leibniz
     (sum.scaling (plus := &plus) &times
       (fun (k2 : &K2) .
-        annotation &zero &u (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+        annotation &zero &u (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
       &m2)
     in |- *.
   ipso
@@ -4506,7 +4759,7 @@ Proof.
           (fun (p2 : Product &K2 &A) .
             &times
               (annotation &zero &u
-                (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
+                (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
               (Product.second p2))
           (fun (p2 : Product &K2 &A) .
             List.summation &plus &zero
@@ -4527,8 +4780,8 @@ Theorem congruence
       {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Sorted compare1 A)
       (m1' : Sorted compare1 A) (m2 : Sorted compare2 A) (m2' : Sorted compare2 A),
       Coincident zero m1 m1' -> Coincident zero m2 m2' ->
-      Coincident zero (convolution plus zero times compare' h m1 m2)
-        (convolution plus zero times compare' h m1' m2').
+      Coincident zero (convolve plus zero times compare' h m1 m2)
+        (convolve plus zero times compare' h m1' m2').
 Proof.
   intros K1 compare1 lt1 C1 K2 compare2 lt2 C2 A K' compare' lt' C' plus zero times one S h m1 m1' m2 m2' c1 c2.
   simpl Coincident in |- *.
@@ -4541,16 +4794,16 @@ Proof.
     : forall (p : Product &K2 &A), (Map.Sorted.convert.into.list &m2' contains_member p)%list ->
         &times
           (annotation &zero &u
-            (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
+            (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
           (Product.second p)
         = &times
             (annotation &zero &u
-              (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
+              (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
             (Product.second p).
   {
     intros p _.
     leibniz
-      (pushforward.congruence (fun (k1 : &K1) . &h k1 (Product.first p)) &m1 &m1' &c1 &u)
+      (pushing.forward.congruence (fun (k1 : &K1) . &h k1 (Product.first p)) &m1 &m1' &c1 &u)
       in |- *.
     quod idem est.
   }
@@ -4559,39 +4812,39 @@ Proof.
       (sum.congruence
         (scale &times
           (fun (k2 : &K2) .
-            annotation &zero &u (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+            annotation &zero &u (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
           &m2)
         (scale &times
           (fun (k2 : &K2) .
-            annotation &zero &u (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+            annotation &zero &u (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
           &m2')
         (scaling.congruence
           (fun (k2 : &K2) .
-            annotation &zero &u (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+            annotation &zero &u (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
           &m2 &m2' &c2))
       (Identity.transitivity
         (sum.scaling (plus := &plus) &times
           (fun (k2 : &K2) .
-            annotation &zero &u (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+            annotation &zero &u (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
           &m2')
         (Identity.transitivity
           (List.summation.extensionality &plus &zero
             (fun (p : Product &K2 &A) .
               &times
                 (annotation &zero &u
-                  (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
+                  (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
                 (Product.second p))
             (fun (p : Product &K2 &A) .
               &times
                 (annotation &zero &u
-                  (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
+                  (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
                 (Product.second p))
             (Map.Sorted.convert.into.list &m2') &same)
           (Identity.symmetry
             (sum.scaling (plus := &plus) &times
               (fun (k2 : &K2) .
                 annotation &zero &u
-                  (pushforward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1'))
+                  (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1'))
               &m2'))))).
 Qed.
 
