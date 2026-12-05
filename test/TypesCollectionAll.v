@@ -3080,9 +3080,9 @@ Example types_collection_all_computes_map_sorted_annotated_scale
   := Identity.reflexivity _.
 
 (* The keys 1 and 3 go to 1, the key 2 to 0. *)
-Example types_collection_all_computes_map_sorted_annotated_pushforward
+Example types_collection_all_computes_map_sorted_annotated_push_forward
   : Map.Sorted.convert.into.list
-      (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare
+      (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare
         (fun (k : Nat0) . Nat0.modulo k (Nat.Successor Nat.One))
         types_collection_all_delivers_map_sorted_annotated)
     = (Product.introduction 0%n0 5%n0 :: Product.introduction 1%n0 10%n0 :: [])%list
@@ -3093,9 +3093,9 @@ Example types_collection_all_computes_map_sorted_annotated_sum
   := Identity.reflexivity _.
 
 (* Every two keys go to their sum, with the product of their counts. *)
-Example types_collection_all_computes_map_sorted_annotated_convolution
+Example types_collection_all_computes_map_sorted_annotated_convolve
   : Map.Sorted.convert.into.list
-      (Map.Sorted.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
+      (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
         types_collection_all_delivers_map_sorted_annotated types_collection_all_delivers_map_sorted_annotated)
     = (Product.introduction 2%n0 9%n0
         :: Product.introduction 3%n0 30%n0
@@ -3104,7 +3104,7 @@ Example types_collection_all_computes_map_sorted_annotated_convolution
         :: Product.introduction 6%n0 49%n0
         :: [])%list
     /\ Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-        (Map.Sorted.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
+        (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
           types_collection_all_delivers_map_sorted_annotated types_collection_all_delivers_map_sorted_annotated)
       = 225%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
@@ -3215,15 +3215,15 @@ Example types_collection_all_delivers_map_sorted_annotated_singleton_specificati
       = Support.iverson Nat0.Zero a (Ordered.equal_to Nat0.compare k u)
   := Map.Sorted.Annotated.singleton.specification Nat0.compare Nat0.Zero.
 
-Example types_collection_all_delivers_map_sorted_annotated_pushforward_specification
+Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_specification
   : forall (h : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0) (u : Nat0),
-      Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h m)
+      Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare h m)
       = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
           (Map.Sorted.Annotated.scale Nat0.mul
             (fun (k : Nat0) .
               Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to Nat0.compare (h k) u))
             m)
-  := Map.Sorted.Annotated.pushforward.specification.
+  := Map.Sorted.Annotated.pushing.forward.specification.
 
 Example types_collection_all_delivers_map_sorted_annotated_sum_splitting
   : forall (p : Nat0 -> Bool) (m : Map.Sorted Nat0.compare Nat0),
@@ -3275,7 +3275,7 @@ Example types_collection_all_delivers_map_sorted_annotated_sum_homogeneity
 
 Example types_collection_all_delivers_map_sorted_annotated_sum_invariance
   : forall (h : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0),
-      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h m)
+      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare h m)
       = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m
   := Map.Sorted.Annotated.sum.invariance.
 
@@ -3283,7 +3283,7 @@ Example types_collection_all_delivers_map_sorted_annotated_sum_multiplicativity
   : forall (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Sorted Nat0.compare Nat0)
       (m2 : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-        (Map.Sorted.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare h m1 m2)
+        (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.compare h m1 m2)
       = Nat0.mul (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2)
   := Map.Sorted.Annotated.sum.multiplicativity.
 
@@ -3308,24 +3308,64 @@ Example types_collection_all_delivers_map_sorted_annotated_sum_bound
       R (Map.Sorted.Annotated.annotation Nat0.Zero k m) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
   := Map.Sorted.Annotated.sum.bound.
 
-Example types_collection_all_delivers_map_sorted_annotated_pushforward_composition
+Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_composition
   : forall (h1 : Nat0 -> Nat0) (h2 : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.Coincident Nat0.Zero
-        (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h2
-          (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h1 m))
-        (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare (fun (k : Nat0) . h2 (h1 k)) m)
-  := Map.Sorted.Annotated.pushforward.composition.
+        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare h2
+          (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare h1 m))
+        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare (fun (k : Nat0) . h2 (h1 k)) m)
+  := Map.Sorted.Annotated.pushing.forward.composition.
+
+Example types_collection_all_delivers_map_sorted_annotated_scaling_extensionality
+  : forall (f : Nat0 -> Nat0) (g : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0),
+      (forall (k : Nat0), f k = g k \/ Map.Sorted.Annotated.annotation Nat0.Zero k m = Nat0.Zero) ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero
+        (Map.Sorted.Annotated.scale Nat0.mul f m) (Map.Sorted.Annotated.scale Nat0.mul g m)
+  := Map.Sorted.Annotated.scaling.extensionality.
+
+Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_extensionality
+  : forall (h1 : Nat0 -> Nat0) (h2 : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0),
+      (forall (k : Nat0), h1 k = h2 k \/ Map.Sorted.Annotated.annotation Nat0.Zero k m = Nat0.Zero) ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero
+        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare h1 m)
+        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare h2 m)
+  := Map.Sorted.Annotated.pushing.forward.extensionality.
+
+Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_monotonicity
+  : forall (R : Nat0 -> Nat0 -> Prop) (h : Nat0 -> Nat0) (m1 : Map.Sorted Nat0.compare Nat0)
+      (m2 : Map.Sorted Nat0.compare Nat0) (u : Nat0),
+      R Nat0.Zero Nat0.Zero ->
+      (forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
+        R a c -> R b d -> R (Nat0.add a b) (Nat0.add c d)) ->
+      (forall (k : Nat0),
+        R (Map.Sorted.Annotated.annotation Nat0.Zero k m1)
+          (Map.Sorted.Annotated.annotation Nat0.Zero k m2)) ->
+      R
+        (Map.Sorted.Annotated.annotation Nat0.Zero u
+          (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare h m1))
+        (Map.Sorted.Annotated.annotation Nat0.Zero u
+          (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare h m2))
+  := Map.Sorted.Annotated.pushing.forward.monotonicity.
+
+Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_inversion
+  : forall (h : Nat0 -> Nat0) (g : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0) (u : Nat0),
+      (forall (k : Nat0), g (h k) = k \/ Map.Sorted.Annotated.annotation Nat0.Zero k m = Nat0.Zero) ->
+      Map.Sorted.Annotated.annotation Nat0.Zero u
+        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare h m)
+      = Support.iverson Nat0.Zero (Map.Sorted.Annotated.annotation Nat0.Zero (g u) m)
+          (Ordered.equal_to Nat0.compare (h (g u)) u)
+  := Map.Sorted.Annotated.pushing.forward.inversion.
 
 Example types_collection_all_delivers_map_sorted_annotated_convolution_specification
   : forall (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Sorted Nat0.compare Nat0)
       (m2 : Map.Sorted Nat0.compare Nat0) (u : Nat0),
       Map.Sorted.Annotated.annotation Nat0.Zero u
-        (Map.Sorted.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare h m1 m2)
+        (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.compare h m1 m2)
       = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
           (Map.Sorted.Annotated.scale Nat0.mul
             (fun (k2 : Nat0) .
               Map.Sorted.Annotated.annotation Nat0.Zero u
-                (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare
+                (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare
                   (fun (k1 : Nat0) . h k1 k2) m1))
             m2)
   := Map.Sorted.Annotated.convolution.specification.
