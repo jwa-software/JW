@@ -33,6 +33,16 @@ From Ltac2 Require Array Bool Constr Control Ident Int List Message Std.
  * a hypothesis that is a local definition; [in *] passes over those and
  * fails only when nothing changes anywhere.
  *
+ *   leibniz? <e> in <places>                     leibniz -> <e>, or else leibniz <- <e>
+ *
+ * [leibniz?] finds the direction itself, over the same four places and
+ * with [->] and [<-] not written. With <e> : <a> = <b> it is
+ * [leibniz -> <e>] when <a> occurs in every place named, or else
+ * [leibniz <- <e>] when <b> does; under [in *], when the side occurs in
+ * some place. So [->] is taken where both sides occur. In a list each
+ * equation finds its own direction. Refused: an equation neither side of
+ * which occurs so.
+ *
  * The proof is built from Leibniz's law itself, proved where [=] is defined
  * and handed over with [Ltac2 Set]; Rocq's [rewrite] is not used.
  *)
@@ -293,3 +303,122 @@ Ltac2 leibniz_steps
 Ltac2 Notation "leibniz" steps(list1(seq(orient, preterm), ","))
   "in" hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*")) :=
   leibniz_steps steps (leibniz_place hypotheses goal everywhere).
+
+(* [true] when <side> occurs in the statement <t>. *)
+Ltac2 occurs (side : constr) (t : constr) : bool :=
+  Bool.neg (Constr.Unsafe.noccurn 1 (bind_occurrences side 0 t)).
+
+(* The first place named that <side> does not occur in: a hypothesis, or
+ * the goal as [Some None]; [None] when it occurs in each.
+ *)
+Ltac2 first_without (side : constr) (hypotheses : ident list) (goal : bool)
+  : ident option option :=
+  match List.find_opt
+          (fun h => Bool.neg (occurs side (Constr.type (Control.hyp h)))) hypotheses with
+  | Some h => Some (Some h)
+  | None =>
+      if goal
+      then (if occurs side (Control.goal ()) then None else Some None)
+      else None
+  end.
+
+Ltac2 place_message (place : ident option) : message :=
+  match place with
+  | Some h => Message.of_ident h
+  | None => says "the goal"
+  end.
+
+Ltac2 same_place (p : ident option) (q : ident option) : bool :=
+  match p with
+  | Some x => match q with Some y => Ident.equal x y | None => false end
+  | None => match q with Some _ => false | None => true end
+  end.
+
+(* [leibniz?] over the places named: every check that does not turn on the
+ * direction comes first, then the direction is chosen and the step is the
+ * one [leibniz] takes.
+ *)
+Ltac2 leibniz_either_named (e : preterm) (hypotheses : ident list) (goal : bool) :=
+  Control.enter (fun () =>
+    Local.check_preterm "leibniz?" e;
+    let c := constr:($preterm:e) in
+    match sides c with
+    | (_, a, b) =>
+        List.iter check_hypothesis hypotheses;
+        (if goal
+         then
+           if is_proposition (Control.goal ())
+           then ()
+           else Local.refuse [says "leibniz?: the goal is not a proposition"]
+         else ());
+        match first_without a hypotheses goal with
+        | None => leibniz_named (Some Std.LTR) e hypotheses goal
+        | Some without_a =>
+            match first_without b hypotheses goal with
+            | None => leibniz_named (Some Std.RTL) e hypotheses goal
+            | Some without_b =>
+                if same_place without_a without_b
+                then
+                  Local.refuse [says "leibniz?: neither "; Message.of_constr a; says " nor ";
+                                Message.of_constr b; says " occurs in ";
+                                place_message without_a]
+                else
+                  Local.refuse [says "leibniz?: "; Message.of_constr a;
+                                says " does not occur in "; place_message without_a;
+                                says ", and "; Message.of_constr b;
+                                says " does not occur in "; place_message without_b]
+            end
+        end
+    end).
+
+(* [true] when <side> occurs in the goal or in a hypothesis that [leibniz]
+ * rewrites under [in *]: a proposition other than <e> itself.
+ *)
+Ltac2 occurs_somewhere (e : constr) (side : constr) : bool :=
+  let is_e h := match Constr.Unsafe.kind e with
+                | Constr.Unsafe.Var x => Ident.equal x h
+                | _ => false
+                end in
+  let in_context :=
+    List.exist
+      (fun x =>
+        match x with
+        | (h, None, t) =>
+            if is_e h then false
+            else if is_proposition t then occurs side t
+            else false
+        | (_, Some _, _) => false
+        end)
+      (Control.hyps ()) in
+  if in_context
+  then true
+  else if is_proposition (Control.goal ()) then occurs side (Control.goal ()) else false.
+
+Ltac2 leibniz_either_everywhere (e : preterm) :=
+  Control.enter (fun () =>
+    Local.check_preterm "leibniz?" e;
+    let c := constr:($preterm:e) in
+    match sides c with
+    | (_, a, b) =>
+        if occurs_somewhere c a
+        then leibniz_everywhere (Some Std.LTR) e
+        else if occurs_somewhere c b
+        then leibniz_everywhere (Some Std.RTL) e
+        else
+          Local.refuse [says "leibniz?: neither "; Message.of_constr a; says " nor ";
+                        Message.of_constr b;
+                        says " occurs anywhere, neither in the context nor in the goal"]
+    end).
+
+Ltac2 leibniz_either_steps (steps : preterm list) (place : (ident list * bool) option) :=
+  List.iter
+    (fun e =>
+      match place with
+      | Some (hypotheses, goal) => leibniz_either_named e hypotheses goal
+      | None => leibniz_either_everywhere e
+      end)
+    steps.
+
+Ltac2 Notation "leibniz?" steps(list1(preterm, ","))
+  "in" hypotheses(opt(list1(context_name, ","))) goal(opt(seq("|-", "*"))) everywhere(opt("*")) :=
+  leibniz_either_steps steps (leibniz_place hypotheses goal everywhere).
