@@ -27,8 +27,8 @@ From Ltac2 Require Constr Control List Message Std String.
  * refused as well.
  *
  * Bare, it is a term: [ipso (de morgan h)], [let proof p := de morgan h].
- * [de morgan <H> as <p>], or equally [de morgan <H> |- <p>], is a tactic
- * adding the result. Nothing anywhere may be named [de] or [morgan].
+ * [de morgan <H> |- <p>] is a tactic adding the result. Nothing anywhere
+ * may be named [de] or [morgan].
  *
  *   de morgan in <hypotheses>          rewrites each in place
  *   de morgan in |- *                  rewrites the goal in place
@@ -101,10 +101,6 @@ Ltac2 de_morgan_of (h : constr) : constr :=
 Notation "'de' 'morgan' H" :=
   (ltac2:(Control.refine (fun () => de_morgan_of constr:($preterm:H))))
   (only parsing).
-
-Ltac2 Notation "de" "morgan" h(thunk(constr)) "as" p(intropattern) :=
-  Control.enter (fun () =>
-    Std.specialize (de_morgan_of (Local.checked "de morgan" h), Std.NoBindings) (Some p)).
 
 Ltac2 Notation "de" "morgan" h(thunk(constr)) "|-" p(intropattern) :=
   Control.enter (fun () =>

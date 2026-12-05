@@ -315,7 +315,7 @@ Ltac2 must_be_equation (who : string) (c : constr) :=
   | _ => not_an_equation who c
   end.
 
-(* The name an [as] or [|-] gives must be new. *)
+(* The name a [|-] gives must be new. *)
 Ltac2 must_be_new (who : string) (p : Std.intro_pattern) :=
   match p with
   | Std.IntroNaming (Std.IntroIdentifier x) =>

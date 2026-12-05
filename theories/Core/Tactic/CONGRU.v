@@ -14,10 +14,9 @@ From Ltac2 Require Control Message Std.
  *   congru <F>, <H>    x = y |- F x = F y
  *
  * <F> a function, <H> an equation between values of the type <F> takes.
- * Bare, it is a term; [congru <F>, <H> as <p>], or equally
- * [congru <F>, <H> |- <p>], is a tactic, and <p> must be new. An <H> that is
- * no equation, and an <F> that takes another type, are refused. Nothing
- * anywhere may be named [congru].
+ * Bare, it is a term; [congru <F>, <H> |- <p>] is a tactic, and <p> must be
+ * new. An <H> that is no equation, and an <F> that takes another type, are
+ * refused. Nothing anywhere may be named [congru].
  *)
 Notation "'congru' F , H" := (Identity.congruence F H)
   (only parsing).
@@ -26,7 +25,7 @@ Notation "'congru' F , H" := (Identity.congruence F H)
  * arguments of an <F> such as [first]; <F> alone is typed only to word the
  * refusal.
  *)
-Ltac2 congru_as (f : preterm) (h : preterm) (p : Std.intro_pattern) :=
+Ltac2 congru_turnstile (f : preterm) (h : preterm) (p : Std.intro_pattern) :=
   Control.enter (fun () =>
     Local.check_preterms "congru" [f; h];
     let ch := Local.elaborate h in
@@ -50,9 +49,6 @@ Ltac2 congru_as (f : preterm) (h : preterm) (p : Std.intro_pattern) :=
                       Message.of_string ", which does not take the sides of ";
                       Message.of_constr (Constr.type ch)])).
 
-Ltac2 Notation "congru" f(preterm) "," h(preterm) "as" p(intropattern) :=
-  congru_as f h p.
-
 Ltac2 Notation "congru" f(preterm) "," h(preterm) "|-" p(intropattern) :=
-  congru_as f h p.
+  congru_turnstile f h p.
 

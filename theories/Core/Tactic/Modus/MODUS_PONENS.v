@@ -12,9 +12,8 @@ From Ltac2 Require Control Std.
  * modus ponendo ponens <H1>, <H2>    the same rule, by its longer name
  *
  * Bare, it is a term: [ipso (modus ponens hab, ha)], [let proof b := modus
- * ponens hab, ha], or one nested in another. Only [... as <p>] is a tactic,
- * and [... |- <p>] spells the same tactic the way the rule reads. The
- * premises are taken in the order written, the connective first and the
+ * ponens hab, ha], or one nested in another. Only [... |- <p>] is a tactic.
+ * The premises are taken in the order written, the connective first and the
  * term second.
  *
  * A second premise that is an equation beneath any number of negations is
@@ -44,9 +43,6 @@ Ltac2 modus_ponens (who : string) (h1 : preterm) (h2 : preterm) (p : Std.intro_p
       (fun (m : preterm) => Std.specialize
           (Local.elaborate preterm:($preterm:h1 $preterm:m), Std.NoBindings) (Some p))).
 
-Ltac2 Notation "modus" "ponens" h1(preterm) "," h2(preterm) "as" p(intropattern) :=
-  modus_ponens "modus ponens" h1 h2 p.
-
 Ltac2 Notation "modus" "ponens" h1(preterm) "," h2(preterm) "|-" p(intropattern) :=
   modus_ponens "modus ponens" h1 h2 p.
 
@@ -55,10 +51,6 @@ Notation "'modus' 'ponendo' 'ponens' H1 , H2"
                 (fun (m : preterm) => Control.refine (fun () =>
                     constr:($preterm:H1 $preterm:m)))))
   (only parsing).
-
-Ltac2 Notation "modus" "ponendo" "ponens" h1(preterm) "," h2(preterm)
-    "as" p(intropattern) :=
-  modus_ponens "modus ponendo ponens" h1 h2 p.
 
 Ltac2 Notation "modus" "ponendo" "ponens" h1(preterm) "," h2(preterm)
     "|-" p(intropattern) :=

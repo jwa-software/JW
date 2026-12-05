@@ -20,19 +20,13 @@ From Ltac2 Require Constr Control List Message Std.
  *   dni <H>    A |- ~ ~ A
  *
  * Bare, it is a term: [ipso (dni a)], [let proof h := dni a], or one nested
- * in another. Only [dni <H> as <p>], or equally [dni <H> |- <p>], is a
- * tactic. Nothing anywhere may be named [dni].
+ * in another. Only [dni <H> |- <p>] is a tactic. Nothing anywhere may be
+ * named [dni].
  *)
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
 Notation "'dni' H" := (Negation.double.introduction H)
   (only parsing).
-
-Ltac2 Notation "dni" h(preterm) "as" p(intropattern) :=
-  Control.enter (fun () =>
-    Local.check_preterm "dni" h;
-    Std.specialize
-      (Local.elaborate preterm:(Negation.double.introduction $preterm:h), Std.NoBindings) (Some p)).
 
 Ltac2 Notation "dni" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>

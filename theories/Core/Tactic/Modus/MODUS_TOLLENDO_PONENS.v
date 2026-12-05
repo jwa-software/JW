@@ -13,10 +13,9 @@ From Ltac2 Require Control Std.
  *                                     A \/ B, ~ B |- A
  *
  * Bare, it is a term: [ipso (modus tollendo ponens h, na)], or one nested
- * in another. Only [... as <p>] is a tactic, and [... |- <p>] spells the
- * same tactic the way the rule reads. The premises are taken in the order
- * written, the connective first and the term second, and either side of
- * the disjunction is read.
+ * in another. Only [... |- <p>] is a tactic. The premises are taken in the
+ * order written, the connective first and the term second, and either side
+ * of the disjunction is read.
  *
  * A second premise that is an equation beneath any number of negations is
  * also taken flipped, [~ (b = a)] for [~ (a = b)], once every reading as
@@ -27,7 +26,7 @@ From Ltac2 Require Control Std.
  * be fixed by the other premise; the term form, whose body must try its
  * branches, does not, and there a premise that is a bare lemma name whose
  * implicits only the other premise would fix does not elaborate: give them
- * with [@], name the lemma first, or use the [as] form.
+ * with [@], name the lemma first, or use the [|-] form.
  *)
 
 Ltac2 tollendo_ponens_forms () := "A \/ B with ~ A, or A \/ B with ~ B".
@@ -58,10 +57,6 @@ Ltac2 modus_tollendo_ponens (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern
           (fun (m : preterm) => Std.specialize
             (Local.elaborate preterm:(Negation.elimination.right.disjunction
                         $preterm:h1 $preterm:m), Std.NoBindings) (Some p)) ])).
-
-Ltac2 Notation "modus" "tollendo" "ponens" h1(preterm) "," h2(preterm)
-    "as" p(intropattern) :=
-  modus_tollendo_ponens h1 h2 p.
 
 Ltac2 Notation "modus" "tollendo" "ponens" h1(preterm) "," h2(preterm)
     "|-" p(intropattern) :=
