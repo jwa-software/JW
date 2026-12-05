@@ -393,6 +393,19 @@ Reserved Notation "'sejoin' A , B"
 Reserved Notation "'abjoin' A , B"
   (at level 10, A at next level, B at next level).
 
+(* A chain of relations, each step with its reason, [euclid a = b per j = c
+ * per k]. The first step stands beside the relation it opens with and takes
+ * that relation's level; what follows its [per] is read by entries of its
+ * own, the reasons of a step and then the steps after it. The meanings
+ * belong to [Core.Tactic.EUCLID].
+ *)
+Declare Custom Entry euclid_reason.
+Declare Custom Entry euclid_tail.
+Reserved Notation "'euclid' c"
+  (at level 10, c at level 70).
+Reserved Notation "x = y 'per' t"
+  (at level 70, no associativity, t custom euclid_tail at level 100).
+
 (* [x binder] is what lets [x] be written with or without its type, and the
   [..] is what lets one [forsome] carry several of them. *)
 Reserved Notation "'forsome' x .. y , p"
