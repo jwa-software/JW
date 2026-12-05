@@ -5,22 +5,22 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Development
 
-How to build Principia from its repository, the commands that maintain it, and its test suite. To use the library in a project of your own, see [Usage](usage.md).
+How to build Principia from its repository, which commands maintain it, and how its tests work. To use the library in a project of your own, see [Usage](usage.md).
 
 ---
 
-## From a fresh opam installation
+## Setup
 
-The build needs an opam switch holding these packages, all from the default opam repository:
+The build needs opam 2.2 or later, and a switch that holds these packages from the default opam repository:
 
-| Package | Version | What it provides |
+| Package | Version | What it is for |
 |:---|:---|:---|
-| `rocq-core` | 9.3 | The prover, and Ltac2, the language the tactics are written in |
+| `rocq-core` | 9.3 | The prover, with Ltac2, the language of the tactics |
 | `dune` | 3.21 or later | The build |
-| `ocaml` | whatever `rocq-core` asks for | The compiler both are built with |
-| `ocamlformat` | 0.30.0 | The formatting of the OCaml files, which `make fmt-check` checks |
+| `ocaml` | the one `rocq-core` requires | The compiler of both |
+| `ocamlformat` | 0.30.0 | The format of the OCaml files |
 
-and opam 2.2 or later, for `make deps`. The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1.
+The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From a fresh opam installation:
 
 1. **Create a switch** and make it the active one:
 
@@ -29,42 +29,57 @@ and opam 2.2 or later, for `make deps`. The versions tested are `rocq-core` 9.3.
    eval $(opam env --switch=Principia)
    ```
 
-2. **Install the dependencies**, which `opam/rocq-principia.opam` declares:
+2. **Install the dependencies:**
 
    ```
    make deps
    ```
 
-3. **Build the library and run its tests**:
+3. **Build the library and run its tests:**
 
    ```
    make
    make test
    ```
 
-Every `make` target but `make deps` runs its command inside the switch through `opam exec`, so the shell need not have run `opam env` for those.
-
 ---
 
 ## Commands
 
-| Command | What it does | When to use it |
-|:---|:---|:---|
-| `make` | Compiles every layer to `.vo` under `_build/default/theories/`, the test suite, and the library extracted to OCaml under `_build/default/extraction/`. Silent on success. | After any change to a `.v` or `dune` file. |
-| `make test` | Runs the tests that execute: the extracted OCaml on known values. CI runs it after the build. | After `make`, before committing. |
-| `opam exec -- dune build theories/Types` | Compiles one layer and the layers it depends on. | Iterating on a single layer. |
-| `make opam` | Regenerates `opam/rocq-principia.opam` from `dune-project`, rewriting it in place. | After changing a field of `dune-project` that ends up in the opam file, such as the version or the dependencies. |
-| `make fmt-check` | Prints the formatting diff of the `dune` and OCaml files without touching them; CI runs it. The OCaml files need the version of `ocamlformat` that `.ocamlformat` pins, which `make deps` installs. | Before committing, to see what `make fmt` would change. |
-| `make fmt` | Reformats the `dune` and OCaml files in place. `.v` files are never touched. | When `make fmt-check` reports a diff you agree with. |
-| `opam exec -- dune build @install` | Builds exactly what an opam installation of the package would build. | Before a release, as a self-check. |
-| `make clean` | Deletes `_build/`. | When a build result looks stale or inconsistent. |
-| `make deps` | Installs the dependencies declared in `opam/rocq-principia.opam` into the active switch, `ocamlformat` among them. Needs opam 2.2 or later. | Once, on a new switch, and again whenever another project has changed the version of one of them. |
+**Every day**
+
+| Command | What it does |
+|:---|:---|
+| `make` | Compiles the library, the tests and the extraction to OCaml. It prints nothing on success. |
+| `make test` | Runs the extracted OCaml code on known values. |
+| `opam exec -- dune build theories/Types` | Compiles one layer and the layers below it. |
+| `make clean` | Deletes `_build/`. |
+
+**Before a commit**
+
+| Command | What it does |
+|:---|:---|
+| `make fmt-check` | Shows what `make fmt` would change, and changes nothing. |
+| `make fmt` | Reformats the `dune` and OCaml files in place. |
+
+**Before a release**
+
+| Command | What it does |
+|:---|:---|
+| `make opam` | Writes `opam/rocq-principia.opam` again from `dune-project`. |
+| `opam exec -- dune build @install` | Builds what an opam installation of the package builds. |
+
+- **`make deps` reads `opam/rocq-principia.opam`.** Run it once on a new switch, and again when another project has changed the version of a dependency.
+- **`make opam` follows a change of `dune-project`**, such as a new version or a new dependency.
+- **`make fmt` never touches a `.v` file.**
+- **No `make` target needs `opam env`**, except `make deps`: each runs its command inside the switch through `opam exec`.
+- **A pull request has to pass** `make`, `make test`, `make opam` with no change to the opam file, and `make fmt-check`.
 
 ---
 
-## No prelude
+## Plugins
 
-Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a file sees only what it requires by name. The library defines its own notations, connectives, equality and data types. The compiled plugins it uses are Rocq's own:
+The library loads no prelude, and the compiled plugins it uses are Rocq's own:
 
 - **Ltac2**, the tactic engine, loaded by `theories/Tactic/Ltac.v`;
 - **the literal reader** behind `Number Notation` and `String Notation`, loaded by `theories/Types/Literal/Literal.v`.
@@ -73,8 +88,23 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 
 ## Tests
 
-`test/` is the theory `principia_test`, **not part of the library**: `make` builds it, an opam installation leaves it out.
+`test/` holds the theory `principia_test`. `make` builds it, and an opam installation leaves it out.
 
-- **One file per umbrella** (`TypesAll.v`, `CodingMachineAll.v`, etc.), each importing that umbrella alone. An umbrella defines nothing, so only an import in isolation shows whether it forwards everything it should.
-- **The laws of `=` are named in full**, as `Identity.reflexivity` and `Identity.transitivity`, not as `refl` and `trans`. Those come from `Core.Tactic`, which a data umbrella does not forward, and a notation would find the law even where the umbrella fails to.
-- **`TacticAll.v`** and **`CoreTacticAll.v`** check every form of every tactic, and every refusal with `Fail`.
+**A test is a guard:** a definition whose type is a statement and whose body is the law that proves it, or a computation. The file compiles only while that law exists and states exactly that.
+
+```
+Definition coding_all_delivers_bit
+  : forall (b : Bit), (b ^. b)%bit = 0%bit
+  := Bit.sejunction.irreflexivity.
+
+Definition types_base_all_computes_kleene3_test_true_unknown
+  : Kleene3.test.true Kleene3.unknown = false
+  := Identity.reflexivity _.
+```
+
+- **Each file guards one umbrella.** `TypesAll.v` imports `Types.All` and nothing else, so it also shows that this one import brings every name its guards use.
+- **A guard is named after its file**, then `delivers` for a law or `computes` for a computation, then what it guards.
+- **The laws of `=` are written in full** in a guard, as `Identity.reflexivity`. The short forms `refl` and `trans` come with the tactics, which an umbrella of types does not bring.
+- **The tactics have files of their own.** `TacticAll.v` and `CoreTacticAll.v` use the tactics in proofs, and `Fail` marks a step that a tactic has to refuse.
+
+**To add a guard**, write it in the file of the umbrella that has to deliver the name, then run `make`.
