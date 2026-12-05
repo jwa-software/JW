@@ -4,7 +4,7 @@
 
 From Principia Require Import Core.Deduction.All.
 
-Definition core_deduction_all_delivers
+Example core_deduction_all_delivers
   : forall (A : Prop) (B : Prop) (T : Type) (Q : T -> Prop),
       A /\ B -> B \/ A -> A _\/_ B -> ~ A -> (A <-> B) -> A -/> B
       -> (forsome t, Q t) -> Falsum -> Verum
@@ -14,6 +14,6 @@ Definition core_deduction_all_delivers
       (_ : forsome t, Q t)
       (_ : Falsum) . I.
 
-Definition core_deduction_all_delivers_falsum_induction
+Example core_deduction_all_delivers_falsum_induction
   : forall (P : Falsum -> Prop) (f : Falsum), P f
   := Falsum.induction.

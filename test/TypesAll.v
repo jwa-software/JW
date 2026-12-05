@@ -4,85 +4,85 @@
 
 From Principia Require Import Types.All.
 
-Definition types_all_delivers_some
+Example types_all_delivers_some
   : forall (A : Type) (B : Type) (f : A -> B) (a : A),
       ~ (true = false) -> Option.map f (Some a) = Some (f a)
   := fun (A : Type) (B : Type) (f : A -> B) (a : A) (_ : ~ (true = false)) .
       Identity.reflexivity (Some (f a)).
 
-Definition types_all_delivers_none
+Example types_all_delivers_none
   : forall (A : Type),
       Option.map (fun (a : A) . a) None = None
   := fun (A : Type) .
       Identity.reflexivity None.
 
-Definition types_all_delivers_option_binding_left_identity
+Example types_all_delivers_option_binding_left_identity
   : forall (A : Type) (B : Type) (a : A) (f : A -> Option B), Option.bind (Some a) f = f a
   := @Option.binding.left.identity.
 
-Definition types_all_delivers_option_binding_right_identity
+Example types_all_delivers_option_binding_right_identity
   : forall (A : Type) (o : Option A), Option.bind o (fun (a : A) . Some a) = o
   := @Option.binding.right.identity.
 
-Definition types_all_delivers_option_binding_associativity
+Example types_all_delivers_option_binding_associativity
   : forall (A : Type) (B : Type) (C : Type) (o : Option A) (f : A -> Option B)
       (g : B -> Option C),
       Option.bind (Option.bind o f) g = Option.bind o (fun (a : A) . Option.bind (f a) g)
   := @Option.binding.associativity.
 
-Definition types_all_computes_option_bind
+Example types_all_computes_option_bind
   : Option.bind (Some true)
       (fun (b : Bool) . match b with | true => None | false => Some b end)
     = None
   := Identity.reflexivity _.
 
-Definition types_all_computes_option_bind_of_a_value
+Example types_all_computes_option_bind_of_a_value
   : Option.bind (Some false) (fun (b : Bool) . Some (Bool.negate b)) = Some true
   := Identity.reflexivity _.
 
-Definition types_all_delivers_option_unwrapping_or_retraction
+Example types_all_delivers_option_unwrapping_or_retraction
   : forall (A : Type) (d : A) (a : A), Option.unwrap.or d (Some a) = a
   := @Option.unwrapping.or.retraction.
 
-Definition types_all_delivers_option_unwrapping_or_fallback
+Example types_all_delivers_option_unwrapping_or_fallback
   : forall (A : Type) (d : A), Option.unwrap.or d None = d
   := @Option.unwrapping.or.fallback.
 
-Definition types_all_delivers_option_unwrapping_retraction
+Example types_all_delivers_option_unwrapping_retraction
   : forall (A : Type) (a : A) (h : ~ (Some a = None)), Option.unwrap (Some a) h = a
   := @Option.unwrapping.retraction.
 
-Definition types_all_delivers_option_unwrapping_restoration
+Example types_all_delivers_option_unwrapping_restoration
   : forall (A : Type) (o : Option A) (h : ~ (o = None)), Some (Option.unwrap o h) = o
   := @Option.unwrapping.restoration.
 
-Definition types_all_delivers_option_unwrapping_irrelevance
+Example types_all_delivers_option_unwrapping_irrelevance
   : forall (A : Type) (o : Option A) (h1 : ~ (o = None)) (h2 : ~ (o = None)),
       Option.unwrap o h1 = Option.unwrap o h2
   := @Option.unwrapping.irrelevance.
 
-Definition types_all_delivers_option_classification_some_specification
+Example types_all_delivers_option_classification_some_specification
   : forall (A : Type) (o : Option A),
       Option.test.some o = true <-> forsome (a : A), o = Some a
   := @Option.classification.some.specification.
 
-Definition types_all_delivers_option_classification_none_specification
+Example types_all_delivers_option_classification_none_specification
   : forall (A : Type) (o : Option A), Option.test.none o = true <-> o = None
   := @Option.classification.none.specification.
 
-Definition types_all_computes_option_test_some
+Example types_all_computes_option_test_some
   : Option.test.some (Some true) = true /\ Option.test.some (@None Bool) = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_all_computes_option_test_none
+Example types_all_computes_option_test_none
   : Option.test.none (Some true) = false /\ Option.test.none (@None Bool) = true
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_all_delivers_option_unwrap_or_of_a_value
+Example types_all_delivers_option_unwrap_or_of_a_value
   : Option.unwrap.or false (Some true) = true
   := Identity.reflexivity true.
 
-Theorem types_all_delivers_some_is_not_none
+Example types_all_delivers_some_is_not_none
   : ~ (Some true = None).
 Proof.
   simpl (~ _) in |- *.
@@ -90,93 +90,93 @@ Proof.
   ex e quodlibet.
 Qed.
 
-Definition types_all_delivers_option_unwrap_of_a_value
+Example types_all_delivers_option_unwrap_of_a_value
   : Option.unwrap (Some true) types_all_delivers_some_is_not_none = true
   := Identity.reflexivity true.
 
-Definition types_all_delivers_result_distinctness
+Example types_all_delivers_result_distinctness
   : forall (A : Type) (E : Type) (a : A) (e : E), ~ (Result.Ok a = Result.Error e)
   := @Result.distinctness.
 
-Definition types_all_delivers_result_ok_injectivity
+Example types_all_delivers_result_ok_injectivity
   : forall (A : Type) (E : Type) (a : A) (b : A), @Result.Ok A E a = Result.Ok b -> a = b
   := @Result.ok.injectivity.
 
-Definition types_all_delivers_result_error_injectivity
+Example types_all_delivers_result_error_injectivity
   : forall (A : Type) (E : Type) (e : E) (f : E), @Result.Error A E e = Result.Error f -> e = f
   := @Result.error.injectivity.
 
-Definition types_all_delivers_result_mapping_identity
+Example types_all_delivers_result_mapping_identity
   : forall (A : Type) (E : Type) (r : Result A E), Result.map (fun (a : A) . a) r = r
   := @Result.mapping.identity.
 
-Definition types_all_delivers_result_mapping_composition
+Example types_all_delivers_result_mapping_composition
   : forall (A : Type) (B : Type) (C : Type) (E : Type) (f : A -> B) (g : B -> C)
       (r : Result A E),
       Result.map g (Result.map f r) = Result.map (fun (a : A) . g (f a)) r
   := @Result.mapping.composition.
 
-Definition types_all_delivers_result_mapping_error_identity
+Example types_all_delivers_result_mapping_error_identity
   : forall (A : Type) (E : Type) (r : Result A E), Result.map.error (fun (e : E) . e) r = r
   := @Result.mapping.error.identity.
 
-Definition types_all_delivers_result_mapping_error_composition
+Example types_all_delivers_result_mapping_error_composition
   : forall (A : Type) (E : Type) (F : Type) (G : Type) (f : E -> F) (g : F -> G)
       (r : Result A E),
       Result.map.error g (Result.map.error f r) = Result.map.error (fun (e : E) . g (f e)) r
   := @Result.mapping.error.composition.
 
-Definition types_all_delivers_result_binding_left_identity
+Example types_all_delivers_result_binding_left_identity
   : forall (A : Type) (B : Type) (E : Type) (a : A) (f : A -> Result B E),
       Result.bind (Result.Ok a) f = f a
   := @Result.binding.left.identity.
 
-Definition types_all_delivers_result_binding_right_identity
+Example types_all_delivers_result_binding_right_identity
   : forall (A : Type) (E : Type) (r : Result A E),
       Result.bind r (fun (a : A) . Result.Ok a) = r
   := @Result.binding.right.identity.
 
-Definition types_all_delivers_result_binding_associativity
+Example types_all_delivers_result_binding_associativity
   : forall (A : Type) (B : Type) (C : Type) (E : Type) (r : Result A E)
       (f : A -> Result B E) (g : B -> Result C E),
       Result.bind (Result.bind r f) g = Result.bind r (fun (a : A) . Result.bind (f a) g)
   := @Result.binding.associativity.
 
-Definition types_all_delivers_result_unwrapping_or_retraction
+Example types_all_delivers_result_unwrapping_or_retraction
   : forall (A : Type) (E : Type) (d : A) (a : A), Result.unwrap.or d (@Result.Ok A E a) = a
   := @Result.unwrapping.or.retraction.
 
-Definition types_all_delivers_result_unwrapping_or_fallback
+Example types_all_delivers_result_unwrapping_or_fallback
   : forall (A : Type) (E : Type) (d : A) (e : E), Result.unwrap.or d (@Result.Error A E e) = d
   := @Result.unwrapping.or.fallback.
 
-Definition types_all_delivers_result_classification_ok_specification
+Example types_all_delivers_result_classification_ok_specification
   : forall (A : Type) (E : Type) (r : Result A E),
       Result.test.ok r = true <-> forsome (a : A), r = Result.Ok a
   := @Result.classification.ok.specification.
 
-Definition types_all_delivers_result_classification_error_specification
+Example types_all_delivers_result_classification_error_specification
   : forall (A : Type) (E : Type) (r : Result A E),
       Result.test.error r = true <-> forsome (e : E), r = Result.Error e
   := @Result.classification.error.specification.
 
-Definition types_all_delivers_result_conversion_option_retraction
+Example types_all_delivers_result_conversion_option_retraction
   : forall (A : Type) (E : Type) (e : E) (o : Option A),
       Result.convert.into.option (Result.convert.from.option e o) = o
   := @Result.conversion.option.retraction.
 
-Definition types_all_delivers_result_conversion_option_specification
+Example types_all_delivers_result_conversion_option_specification
   : forall (A : Type) (E : Type) (r : Result A E) (a : A),
       Result.convert.into.option r = Some a <-> r = Result.Ok a
   := @Result.conversion.option.specification.
 
-Definition types_all_delivers_result_equality_reflection
+Example types_all_delivers_result_equality_reflection
   : forall (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
       (r1 : Result A E) (r2 : Result A E),
       Result.equal_to (Comparable.equal_to, Comparable.equal_to)%prod r1 r2 = true <-> r1 = r2
   := @Result.equality.reflection.
 
-Definition types_all_delivers_result_comparable
+Example types_all_delivers_result_comparable
   : forall (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
       (a : Result A E) (b : Result A E),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
@@ -184,281 +184,281 @@ Definition types_all_delivers_result_comparable
       (a : Result A E) (b : Result A E) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_result_functor
+Example types_all_delivers_result_functor
   : Result Bool Nat0
   := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.negate (Result.Ok true).
 
-Definition types_all_delivers_result_monad
+Example types_all_delivers_result_monad
   : Result Bool Nat0
   := Monad.bind (F := fun (A : Type) . Result A Nat0) (Result.Ok true)
        (fun (b : Bool) . Monad.unit (Bool.negate b)).
 
-Definition types_all_computes_result_map
+Example types_all_computes_result_map
   : Result.map Bool.negate (@Result.Ok Bool Nat0 true) = Result.Ok false
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_map_of_an_error
+Example types_all_computes_result_map_of_an_error
   : Result.map Bool.negate (@Result.Error Bool Nat0 Nat0.Zero) = Result.Error Nat0.Zero
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_map_error
+Example types_all_computes_result_map_error
   : Result.map.error Nat0.increment (@Result.Error Bool Nat0 Nat0.Zero)
     = Result.Error (Nat0.increment Nat0.Zero)
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_bind
+Example types_all_computes_result_bind
   : Result.bind (@Result.Ok Bool Nat0 true)
       (fun (b : Bool) . match b with | true => Result.Error Nat0.Zero | false => Result.Ok b end)
     = Result.Error Nat0.Zero
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_bind_of_an_error
+Example types_all_computes_result_bind_of_an_error
   : Result.bind (@Result.Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Result.Ok (Bool.negate b))
     = Result.Error Nat0.Zero
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_unwrap_or
+Example types_all_computes_result_unwrap_or
   : Result.unwrap.or false (@Result.Error Bool Nat0 Nat0.Zero) = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_test_ok
+Example types_all_computes_result_test_ok
   : Result.test.ok (@Result.Ok Bool Nat0 true) = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_test_error
+Example types_all_computes_result_test_error
   : Result.test.error (@Result.Ok Bool Nat0 true) = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_convert_into_option
+Example types_all_computes_result_convert_into_option
   : Result.convert.into.option (@Result.Error Bool Nat0 Nat0.Zero) = None
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_convert_from_option
+Example types_all_computes_result_convert_from_option
   : Result.convert.from.option Nat0.Zero (@None Bool) = @Result.Error Bool Nat0 Nat0.Zero
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_equal
+Example types_all_computes_result_equal
   : Comparable.equal_to (@Result.Ok Bool Nat0 true) (Result.Error Nat0.Zero) = false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_product
+Example types_all_delivers_product
   : Bool * Bool
   := (true , false)%prod.
 
-Definition types_all_delivers_first
+Example types_all_delivers_first
   : forall (A : Type) (a : A) (b : A), Product.first (a , b)%prod = a
   := fun (A : Type) (a : A) (b : A) . Identity.reflexivity a.
 
-Definition types_all_delivers_projections
+Example types_all_delivers_projections
   : Bool * Bool
   := (pi_2 (true , false) , pi_1 (true , false))%prod.
 
-Definition types_all_delivers_product_functor
+Example types_all_delivers_product_functor
   : Bool * Bool
   := Functor.map (fun (b : Bool) . b) (true , false)%prod.
 
-Definition types_all_delivers_product_monoid
+Example types_all_delivers_product_monoid
   : forall (p : Bool * Bool),
       Product.direct Bool.and Bool.or (true , false)%prod p = p
       /\ Product.direct Bool.and Bool.or p (true , false)%prod = p
   := Monoid.identity.
 
-Definition types_all_delivers_coproduct
+Example types_all_delivers_coproduct
   : Bool + Bool
   := Coproduct.left true.
 
-Definition types_all_delivers_copair
+Example types_all_delivers_copair
   : forall (A : Type) (B : Type) (f : A -> Bool) (g : B -> Bool) (b : B),
       Coproduct.copair f g (Coproduct.right b) = g b
   := fun (A : Type) (B : Type) (f : A -> Bool) (g : B -> Bool) (b : B) .
       Identity.reflexivity (g b).
 
-Definition types_all_delivers_coproduct_functor
+Example types_all_delivers_coproduct_functor
   : Bool + Bool
   := Functor.map (fun (b : Bool) . b) (Coproduct.right true).
 
-Definition types_all_delivers_unit
+Example types_all_delivers_unit
   : forall (u : Unit), u = Unit.introduction
   := Unit.surjectivity.
 
-Definition types_all_delivers_empty
+Example types_all_delivers_empty
   : Empty -> Bool
   := Empty.elimination Bool.
 
-Definition types_all_delivers_nat
+Example types_all_delivers_nat
   : Nat
   := Nat.Successor Nat.One.
 
-Definition types_all_delivers_zero
+Example types_all_delivers_zero
   : Nat0
   := Nat0.Zero.
 
-Definition types_all_delivers_positive
+Example types_all_delivers_positive
   : Nat0
   := Nat0.Positive Nat.One.
 
-Definition types_all_delivers_add
+Example types_all_delivers_add
   : Nat0
   := Nat0.add (Nat0.Positive (Nat.add Nat.One Nat.One)) Nat0.Zero.
 
-Definition types_all_delivers_instances
+Example types_all_delivers_instances
   : forall (x : Nat) (y : Nat) (z : Nat) (w : Nat0),
       Nat.add (Nat.add x y) z = Nat.add x (Nat.add y z)
   := fun (x : Nat) (y : Nat) (z : Nat) (_ : Nat0) .
       Semi.Group.associativity x y z.
 
-Definition types_all_delivers_monoid
+Example types_all_delivers_monoid
   : forall (w : Nat0),
       Nat0.add Nat0.Zero w = w /\ Nat0.add w Nat0.Zero = w
   := Monoid.identity.
 
-Definition types_all_delivers_cancellative
+Example types_all_delivers_cancellative
   : forall (x : Nat) (y : Nat) (z : Nat),
       (Nat.add x y = Nat.add x z -> y = z) /\ (Nat.add x y = Nat.add z y -> x = z)
   := Cancellative.cancellativity.
 
-Definition types_all_delivers_cancellative_with_zero
+Example types_all_delivers_cancellative_with_zero
   : forall (x : Nat0) (y : Nat0) (z : Nat0),
       (Nat0.add x y = Nat0.add x z -> y = z)
       /\ (Nat0.add x y = Nat0.add z y -> x = z)
   := Cancellative.cancellativity.
 
-Definition types_all_delivers_nat_operations
+Example types_all_delivers_nat_operations
   : Nat
   := (Nat.One + Nat.One * Nat.Successor Nat.One)%n.
 
-Definition types_all_delivers_nat0_operations
+Example types_all_delivers_nat0_operations
   : Nat0
   := (Nat0.Zero + Nat0.Positive Nat.One * Nat0.Positive Nat.One)%n0.
 
-Definition types_all_delivers_power
+Example types_all_delivers_power
   : Nat
   := Nat.power (Nat.Successor Nat.One) Nat.One.
 
-Definition types_all_delivers_power_notation
+Example types_all_delivers_power_notation
   : Nat
   := (Nat.Successor Nat.One ^ Nat.One)%n.
 
-Definition types_all_delivers_nat0_power_notation
+Example types_all_delivers_nat0_power_notation
   : Nat0
   := (Nat0.Positive Nat.One ^ Nat0.Zero)%n0.
 
-Definition types_all_delivers_sub
+Example types_all_delivers_sub
   : Option Nat
   := Nat.sub (Nat.Successor Nat.One) Nat.One.
 
-Definition types_all_delivers_mul_monoid
+Example types_all_delivers_mul_monoid
   : forall (n : Nat), Nat.mul Nat.One n = n /\ Nat.mul n Nat.One = n
   := Monoid.identity.
 
-Definition types_all_delivers_commutative
+Example types_all_delivers_commutative
   : forall (p1 : Nat * Bool) (p2 : Nat * Bool),
       Product.direct Nat.mul Bool.xor p1 p2
       = Product.direct Nat.mul Bool.xor p2 p1
   := Commutative.commutativity.
 
-Definition types_all_delivers_functor
+Example types_all_delivers_functor
   : Option Bool
   := Functor.map (fun (b : Bool) . b) (Some true).
 
-Definition types_all_delivers_monad
+Example types_all_delivers_monad
   : Option Bool
   := Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.negate b)).
 
-Definition types_all_computes_monad
+Example types_all_computes_monad
   : Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.negate b)) = Some false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_bool_operations
+Example types_all_delivers_bool_operations
   : Bool
   := ((true || false) && (! false ^^ true))%bool.
 
-Definition types_all_delivers_bool_monoids
+Example types_all_delivers_bool_monoids
   : forall (b : Bool), Bool.and true b = b /\ Bool.and b true = b
   := Monoid.identity.
 
-Definition types_all_delivers_bool_bridge
+Example types_all_delivers_bool_bridge
   : forall (b1 : Bool) (b2 : Bool),
       Assert (Bool.and b1 b2) <-> Assert b1 /\ Assert b2
   := Assert.conjunction.
 
-Definition types_all_delivers_assert_uniqueness
+Example types_all_delivers_assert_uniqueness
   : forall (b : Bool) (p : Assert b) (q : Assert b), p = q
   := Assert.uniqueness.
 
-Definition types_all_delivers_assert_guarding_evaluation
+Example types_all_delivers_assert_guarding_evaluation
   : forall (X : Type) (b : Bool) (f : Assert b -> X) (p : Assert b),
       Assert.guard b f = Some (f p)
   := @Assert.guarding.evaluation.
 
-Definition types_all_delivers_assert_guarding_inversion
+Example types_all_delivers_assert_guarding_inversion
   : forall (X : Type) (b : Bool) (f : Assert b -> X) (x : X),
       Assert.guard b f = Some x -> forsome (p : Assert b), f p = x
   := @Assert.guarding.inversion.
 
-Definition types_all_computes_assert_guard
+Example types_all_computes_assert_guard
   : Assert.guard true (fun (_ : Assert true) . false) = Some false
     /\ Assert.guard false (fun (_ : Assert false) . false) = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_all_delivers_list
+Example types_all_delivers_list
   : List Bool
   := (List.Cons true List.Nil ++ List.Cons false List.Nil)%list.
 
-Definition types_all_delivers_list_monoid
+Example types_all_delivers_list_monoid
   : forall (A : Type) (l : List A),
       (List.Nil ++ l)%list = l /\ (l ++ List.Nil)%list = l
   := fun (A : Type) . Monoid.identity.
 
-Definition types_all_delivers_empty_list
+Example types_all_delivers_empty_list
   : List Bool
   := []%list.
 
-Definition types_all_delivers_cons
+Example types_all_delivers_cons
   : List Bool
   := (true :: false :: [])%list.
 
-Definition types_all_delivers_list_functor
+Example types_all_delivers_list_functor
   : List Bool
   := Functor.map (fun (b : Bool) . b) (List.Cons true List.Nil).
 
-Definition types_all_delivers_contains
+Example types_all_delivers_contains
   : Prop
   := (List.Cons true List.Nil contains_member true)%container.
 
-Definition types_all_delivers_belongs_to
+Example types_all_delivers_belongs_to
   : Prop
   := (true belongs_to List.Cons true List.Nil)%container.
 
-Definition types_all_delivers_does_not_contain_member
+Example types_all_delivers_does_not_contain_member
   : Prop
   := (List.Nil does_not_contain_member true)%container.
 
-Definition types_all_delivers_does_not_belong_to
+Example types_all_delivers_does_not_belong_to
   : Prop
   := (true does_not_belong_to List.Nil)%container.
 
-Definition types_all_delivers_nat_order
+Example types_all_delivers_nat_order
   : Prop
   := (Nat.One < Nat.Successor Nat.One)%n.
 
-Definition types_all_delivers_nat0_order
+Example types_all_delivers_nat0_order
   : Prop
   := (Nat0.Zero <= Nat0.Positive Nat.One)%n0.
 
-Definition types_all_delivers_reversed_order
+Example types_all_delivers_reversed_order
   : Prop
   := (Nat.Successor Nat.One > Nat.One)%n /\ (Nat0.Positive Nat.One >= Nat0.Zero)%n0.
 
-Definition types_all_delivers_compare
+Example types_all_delivers_compare
   : Comparison
   := Nat.compare Nat.One (Nat.Successor Nat.One).
 
-Definition types_all_delivers_equal_to
+Example types_all_delivers_equal_to
   : Bool
   := Nat0.equal_to Nat0.Zero Nat0.Zero.
 
-Definition types_all_delivers_ordered_specifications
+Example types_all_delivers_ordered_specifications
   : forall (m : Nat) (n : Nat),
       (Nat.compare m n = Comparison.Less <-> Nat.LessThan m n)
     /\ (Nat.compare m n = Comparison.Greater <-> Nat.LessThan n m)
@@ -467,125 +467,125 @@ Definition types_all_delivers_ordered_specifications
         (Ordered.comparison.strict.specification m n),
         (Ordered.comparison.strict.transposition.specification m n).
 
-Definition types_all_delivers_ordered
+Example types_all_delivers_ordered
   : forall (m : Nat) (n : Nat), (m < n \/ m = n \/ n < m)%n
   := Ordered.order.strict.trichotomy.
 
-Definition types_all_delivers_closure_inclusion
+Example types_all_delivers_closure_inclusion
   : forall (m : Nat) (n : Nat), Nat.LessThan m n -> Closure.Reflexive Nat.LessThan m n
   := Closure.Reflexive.inclusion.
 
-Definition types_all_delivers_closure_negation
+Example types_all_delivers_closure_negation
   : forall (m : Nat) (n : Nat),
       ~ (Nat.LessThan m n) <-> Closure.Reflexive Nat.LessThan n m
   := Closure.Reflexive.negation.
 
-Definition types_all_delivers_ordered_refutation
+Example types_all_delivers_ordered_refutation
   : forall (m : Nat) (n : Nat),
       Ordered.less_than_or_equal_to Nat.compare m n = false <-> Nat.LessThan n m
   := Ordered.order.refutation.
 
-Definition types_all_delivers_ordered_equality_refutation
+Example types_all_delivers_ordered_equality_refutation
   : forall (m : Nat) (n : Nat), Ordered.equal_to Nat.compare m n = false <-> ~ (m = n)
   := Ordered.comparison.equality.refutation.
 
-Definition types_all_delivers_ordered_strict_reflection
+Example types_all_delivers_ordered_strict_reflection
   : forall (m : Nat) (n : Nat), Ordered.less_than Nat.compare m n = true <-> Nat.LessThan m n
   := Ordered.order.strict.reflection.
 
-Definition types_all_delivers_ordered_strict_refutation
+Example types_all_delivers_ordered_strict_refutation
   : forall (m : Nat) (n : Nat),
       Ordered.less_than Nat.compare m n = false <-> Closure.Reflexive Nat.LessThan n m
   := Ordered.order.strict.refutation.
 
-Definition types_all_delivers_ordered_strict_complement
+Example types_all_delivers_ordered_strict_complement
   : forall (m : Nat) (n : Nat),
       Ordered.less_than Nat.compare m n = Bool.negate (Ordered.less_than_or_equal_to Nat.compare n m)
   := Ordered.order.strict.complement.
 
-Definition types_all_computes_ordered_less_than
+Example types_all_computes_ordered_less_than
   : Nat0.less_than (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One)) = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_ordered_less_than_refusal
+Example types_all_computes_ordered_less_than_refusal
   : Nat0.less_than Nat0.Zero Nat0.Zero = false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_closure_left_absorption
+Example types_all_delivers_closure_left_absorption
   : forall (l : Nat) (m : Nat) (n : Nat),
       Closure.Reflexive Nat.LessThan l m -> Nat.LessThan m n -> Nat.LessThan l n
   := fun (l : Nat) (m : Nat) (n : Nat) . @Closure.Reflexive.left.absorption _ _ _ l m n.
 
-Definition types_all_delivers_closure_right_absorption
+Example types_all_delivers_closure_right_absorption
   : forall (l : Nat) (m : Nat) (n : Nat),
       Nat.LessThan l m -> Closure.Reflexive Nat.LessThan m n -> Nat.LessThan l n
   := fun (l : Nat) (m : Nat) (n : Nat) . @Closure.Reflexive.right.absorption _ _ _ l m n.
 
-Definition types_all_delivers_less_than_or_equal_to_closure
+Example types_all_delivers_less_than_or_equal_to_closure
   : Nat0.LessThanOrEqualTo = Closure.Reflexive Nat0.LessThan
   := Identity.reflexivity Nat0.LessThanOrEqualTo.
 
-Definition types_all_delivers_less_than_or_equal_to_total_order
+Example types_all_delivers_less_than_or_equal_to_total_order
   : Order.Total Nat0.LessThanOrEqualTo
   := Closure_Reflexive_total_order.
 
-Definition types_all_delivers_less_than_or_equal_to_antisymmetry
+Example types_all_delivers_less_than_or_equal_to_antisymmetry
   : forall (m : Nat0) (n : Nat0), (m <= n -> n <= m -> m = n)%n0
   := Antisymmetric.antisymmetry.
 
-Definition types_all_delivers_ordered_min
+Example types_all_delivers_ordered_min
   : forall (m : Nat0) (n : Nat0),
       Nat0.min m n = Nat0.min n m
   := Ordered.minimum.commutativity.
 
-Definition types_all_delivers_total_order
+Example types_all_delivers_total_order
   : forall (m : Nat) (n : Nat), (m <= n \/ n <= m)%n
   := Total.totality.
 
-Definition types_all_delivers_strict_partial_order
+Example types_all_delivers_strict_partial_order
   : forall (n : Nat0), ~ (n < n)%n0
   := Irreflexive.irreflexivity.
 
-Definition types_all_delivers_strict_total_order
+Example types_all_delivers_strict_total_order
   : forall (m : Integer) (n : Integer),
       (m < n \/ m = n \/ n < m)%z
   := Trichotomous.trichotomy.
 
-Definition types_all_delivers_max_monoid
+Example types_all_delivers_max_monoid
   : forall (n : Nat0),
       Nat0.max Nat0.Zero n = n /\ Nat0.max n Nat0.Zero = n
   := Monoid.identity.
 
-Definition types_all_delivers_nat_max_monoid
+Example types_all_delivers_nat_max_monoid
   : forall (n : Nat), Nat.max Nat.One n = n /\ Nat.max n Nat.One = n
   := Monoid.identity.
 
-Definition types_all_delivers_division
+Example types_all_delivers_division
   : Nat0 * Nat0
   := (Nat0.divide (Nat0.Positive Nat.One) Nat.One
     , Nat0.modulo (Nat0.Positive Nat.One) Nat.One)%prod.
 
-Definition types_all_delivers_nth
+Example types_all_delivers_nth
   : Option Bool
   := List.nth (List.Cons true List.Nil) Nat0.Fast.Zero.
 
-Definition types_all_delivers_split_at
+Example types_all_delivers_split_at
   : List Bool * List Bool
   := List.split.at' 1%nat0_fast (List.Cons true (List.Cons false List.Nil)).
 
-Definition types_all_delivers_replicate
+Example types_all_delivers_replicate
   : List Bool
   := List.replicate 1%nat0_fast true.
 
-Definition types_all_delivers_list_sum
+Example types_all_delivers_list_sum
   : Nat0.Fast
   := Nat0.Fast.add (List.sum (List.Cons 1%nat0_fast List.Nil)) (List.product List.Nil).
 
-Definition types_all_delivers_count
+Example types_all_delivers_count
   : Nat0.Fast
   := List.count (fun (b : Bool) . b) (List.Cons true List.Nil).
 
-Definition types_all_delivers_sorting
+Example types_all_delivers_sorting
   : forall (l : List Nat0),
       List.Sorted Nat0.less_than_or_equal_to (List.sort.insertion Nat0.less_than_or_equal_to l)
   := List.sorting.insertion.sortedness
@@ -602,133 +602,133 @@ Definition types_all_delivers_sorting
               (Biconditional.forward.elimination (Ordered.order.reflection a b) h1)
               (Biconditional.forward.elimination (Ordered.order.reflection b c) h2))).
 
-Definition types_all_delivers_integer
+Example types_all_delivers_integer
   : Integer
   := Integer.add (Integer.Negative Nat.One) (Integer.Positive Nat.One).
 
-Definition types_all_delivers_integer_operations
+Example types_all_delivers_integer_operations
   : Integer
   := (Integer.Zero + Integer.Negative Nat.One * Integer.Positive Nat.One)%z.
 
-Definition types_all_delivers_integer_order
+Example types_all_delivers_integer_order
   : Prop
   := (Integer.Negative Nat.One < Integer.Zero)%z /\ (Integer.Positive Nat.One >= Integer.Zero)%z.
 
-Definition types_all_delivers_integer_monoid
+Example types_all_delivers_integer_monoid
   : forall (x : Integer), Integer.add Integer.Zero x = x /\ Integer.add x Integer.Zero = x
   := Monoid.identity.
 
-Definition types_all_delivers_integer_mul_monoid
+Example types_all_delivers_integer_mul_monoid
   : forall (x : Integer),
       Integer.mul (Integer.Positive Nat.One) x = x /\ Integer.mul x (Integer.Positive Nat.One) = x
   := Monoid.identity.
 
-Definition types_all_delivers_integer_cancellative
+Example types_all_delivers_integer_cancellative
   : forall (x : Integer) (y : Integer) (z : Integer),
       (Integer.add x y = Integer.add x z -> y = z)
       /\ (Integer.add x y = Integer.add z y -> x = z)
   := Cancellative.cancellativity.
 
-Definition types_all_delivers_integer_total_order
+Example types_all_delivers_integer_total_order
   : forall (m : Integer) (n : Integer), (m <= n \/ n <= m)%z
   := Total.totality.
 
-Definition types_all_delivers_integer_embedding
+Example types_all_delivers_integer_embedding
   : Integer
   := Integer.convert.from.nat0 (Nat0.Positive Nat.One).
 
-Definition types_all_delivers_integer_equal_to
+Example types_all_delivers_integer_equal_to
   : Bool
   := Integer.equal_to (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
 
-Definition types_all_delivers_range
+Example types_all_delivers_range
   : List Nat0.Fast
   := List.range 1%nat0_fast 2%nat0_fast_decimal.
 
-Definition types_all_delivers_range_inclusive
+Example types_all_delivers_range_inclusive
   : List Nat0.Fast
   := List.range.inclusive Nat0.Fast.Zero 1%nat0_fast.
 
-Definition types_all_delivers_extrema
+Example types_all_delivers_extrema
   : Option Nat0 * Option Nat0
   := (List.maximum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil)
     , List.minimum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))%prod.
 
-Definition types_all_delivers_gauss
+Example types_all_delivers_gauss
   : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
     = Nat0.Fast.mul 1%nat0_fast 2%nat0_fast_decimal
   := List.enumeration.sum.closed.form Nat.Fast.Unity.
 
-Definition types_all_delivers_divides
+Example types_all_delivers_divides
   : Prop
   := Nat0.Divides (Nat0.Positive Nat.One) Nat0.Zero.
 
-Definition types_all_delivers_divides_partial_order
+Example types_all_delivers_divides_partial_order
   : forall (m : Nat0) (n : Nat0),
       Nat0.Divides m n -> Nat0.Divides n m -> m = n
   := Antisymmetric.antisymmetry.
 
-Definition types_all_delivers_parity
+Example types_all_delivers_parity
   : Prop
   := Nat0.Even Nat0.Zero /\ Integer.Odd (Integer.Negative Nat.One).
 
-Definition types_all_delivers_semiring
+Example types_all_delivers_semiring
   : forall (n : Nat0),
       Nat0.mul Nat0.Zero n = Nat0.Zero
       /\ Nat0.mul n Nat0.Zero = Nat0.Zero
   := Semi.Ring.annihilation.
 
-Definition types_all_delivers_bool_or_and_semiring
+Example types_all_delivers_bool_or_and_semiring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
   := Semi.Ring.distributivity.
 
-Definition types_all_delivers_nat0_conical_semiring
+Example types_all_delivers_nat0_conical_semiring
   : forall (m : Nat0) (n : Nat0),
       Nat0.add m n = Nat0.Zero -> m = Nat0.Zero /\ n = Nat0.Zero
   := Semi.Ring.Conical.conicality.
 
-Definition types_all_delivers_nat0_integral_semiring
+Example types_all_delivers_nat0_integral_semiring
   : forall (m : Nat0) (n : Nat0),
       Nat0.mul m n = Nat0.Zero -> m = Nat0.Zero \/ n = Nat0.Zero
   := Semi.Ring.Integral.integrality.
 
-Definition types_all_delivers_nat0_fast_conical_semiring
+Example types_all_delivers_nat0_fast_conical_semiring
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.add m n = Nat0.Fast.Zero -> m = Nat0.Fast.Zero /\ n = Nat0.Fast.Zero
   := Semi.Ring.Conical.conicality.
 
-Definition types_all_delivers_nat0_fast_integral_semiring
+Example types_all_delivers_nat0_fast_integral_semiring
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.mul m n = Nat0.Fast.Zero -> m = Nat0.Fast.Zero \/ n = Nat0.Fast.Zero
   := Semi.Ring.Integral.integrality.
 
-Definition types_all_delivers_bool_or_and_conical_semiring
+Example types_all_delivers_bool_or_and_conical_semiring
   : forall (b1 : Bool) (b2 : Bool),
       Bool.or b1 b2 = false -> b1 = false /\ b2 = false
   := Semi.Ring.Conical.conicality.
 
-Definition types_all_delivers_bool_or_and_integral_semiring
+Example types_all_delivers_bool_or_and_integral_semiring
   : forall (b1 : Bool) (b2 : Bool),
       Bool.and b1 b2 = false -> b1 = false \/ b2 = false
   := Semi.Ring.Integral.integrality.
 
-Definition types_all_computes_nat0_tropical_add
+Example types_all_computes_nat0_tropical_add
   : Tropical.Semi.Ring.add Nat0.min (Tropical.Semi.Ring.Finite 3%n0) (Tropical.Semi.Ring.Finite 5%n0)
     = Tropical.Semi.Ring.Finite 3%n0
     /\ Tropical.Semi.Ring.add Nat0.min Tropical.Semi.Ring.Infinity (Tropical.Semi.Ring.Finite 5%n0)
        = Tropical.Semi.Ring.Finite 5%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_all_computes_nat0_tropical_mul
+Example types_all_computes_nat0_tropical_mul
   : Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.Finite 3%n0) (Tropical.Semi.Ring.Finite 5%n0)
     = Tropical.Semi.Ring.Finite 8%n0
     /\ Tropical.Semi.Ring.mul Nat0.add Tropical.Semi.Ring.Infinity (Tropical.Semi.Ring.Finite 5%n0)
        = Tropical.Semi.Ring.Infinity
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_all_delivers_nat0_tropical_semiring
+Example types_all_delivers_nat0_tropical_semiring
   : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0) (z : Tropical.Semi.Ring Nat0),
       Tropical.Semi.Ring.mul Nat0.add x (Tropical.Semi.Ring.add Nat0.min y z)
       = Tropical.Semi.Ring.add Nat0.min
@@ -738,23 +738,23 @@ Definition types_all_delivers_nat0_tropical_semiring
              (Tropical.Semi.Ring.mul Nat0.add y x) (Tropical.Semi.Ring.mul Nat0.add z x)
   := Semi.Ring.distributivity.
 
-Definition types_all_delivers_nat0_tropical_idempotent_semiring
+Example types_all_delivers_nat0_tropical_idempotent_semiring
   : forall (x : Tropical.Semi.Ring Nat0), Tropical.Semi.Ring.add Nat0.min x x = x
   := Idempotent.idempotence.
 
-Definition types_all_delivers_nat0_tropical_conical_semiring
+Example types_all_delivers_nat0_tropical_conical_semiring
   : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0),
       Tropical.Semi.Ring.add Nat0.min x y = Tropical.Semi.Ring.Infinity
       -> x = Tropical.Semi.Ring.Infinity /\ y = Tropical.Semi.Ring.Infinity
   := Semi.Ring.Conical.conicality.
 
-Definition types_all_delivers_nat0_tropical_integral_semiring
+Example types_all_delivers_nat0_tropical_integral_semiring
   : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0),
       Tropical.Semi.Ring.mul Nat0.add x y = Tropical.Semi.Ring.Infinity
       -> x = Tropical.Semi.Ring.Infinity \/ y = Tropical.Semi.Ring.Infinity
   := Semi.Ring.Integral.integrality.
 
-Definition types_all_delivers_ordered_min_idempotent
+Example types_all_delivers_ordered_min_idempotent
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) (x : A),
       Ordered.min compare x x = x
@@ -762,7 +762,7 @@ Definition types_all_delivers_ordered_min_idempotent
       (c : Ordered compare lt) .
       Idempotent.idempotence.
 
-Definition types_all_delivers_ordered_max_idempotent
+Example types_all_delivers_ordered_max_idempotent
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) (x : A),
       Ordered.max compare x x = x
@@ -770,7 +770,7 @@ Definition types_all_delivers_ordered_max_idempotent
       (c : Ordered compare lt) .
       Idempotent.idempotence.
 
-Definition types_all_delivers_ordered_min_semigroup_commutative
+Example types_all_delivers_ordered_min_semigroup_commutative
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt),
       Semi.Group (Ordered.min compare) /\ Commutative (Ordered.min compare)
@@ -778,7 +778,7 @@ Definition types_all_delivers_ordered_min_semigroup_commutative
       (c : Ordered compare lt) .
       conjoin _, _.
 
-Definition types_all_delivers_ordered_max_semigroup_commutative
+Example types_all_delivers_ordered_max_semigroup_commutative
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt),
       Semi.Group (Ordered.max compare) /\ Commutative (Ordered.max compare)
@@ -786,7 +786,7 @@ Definition types_all_delivers_ordered_max_semigroup_commutative
       (c : Ordered compare lt) .
       conjoin _, _.
 
-Definition types_all_delivers_option_adjoin_ordered_min
+Example types_all_delivers_option_adjoin_ordered_min
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt),
       Monoid.Abelian (Option.adjoin (Ordered.min compare)) None
@@ -795,7 +795,7 @@ Definition types_all_delivers_option_adjoin_ordered_min
       (c : Ordered compare lt) .
       conjoin _, _.
 
-Definition types_all_delivers_option_adjoin_ordered_max
+Example types_all_delivers_option_adjoin_ordered_max
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt),
       Monoid.Abelian (Option.adjoin (Ordered.max compare)) None
@@ -804,17 +804,17 @@ Definition types_all_delivers_option_adjoin_ordered_max
       (c : Ordered compare lt) .
       conjoin _, _.
 
-Definition types_all_delivers_option_adjoin_rational_add
+Example types_all_delivers_option_adjoin_rational_add
   : Monoid.Abelian (Option.adjoin Rational.add) None
   := _.
 
-Definition types_all_computes_option_adjoin
+Example types_all_computes_option_adjoin
   : Option.adjoin (Ordered.min Nat0.compare) (Some 3%n0) (Some 5%n0) = Some 3%n0
     /\ Option.adjoin (Ordered.max Nat0.compare) None (Some 5%n0) = Some 5%n0
     /\ Option.adjoin Nat0.add (Some 2%n0) (Some 3%n0) = Some 5%n0
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Definition types_all_delivers_ordered_min_max_lattice
+Example types_all_delivers_ordered_min_max_lattice
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered compare lt
       -> Lattice (Closure.Reflexive lt) (Ordered.min compare) (Ordered.max compare)
@@ -822,7 +822,7 @@ Definition types_all_delivers_ordered_min_max_lattice
       (c : Ordered compare lt) .
       Ordered_min_max_lattice.
 
-Definition types_all_delivers_nat0_lattice
+Example types_all_delivers_nat0_lattice
   : forall (m : Nat0) (n : Nat0),
       (m [= n)%lattice = (m <= n)%n0 /\ Nat0.min m (Nat0.max m n) = m
   := fun (m : Nat0) (n : Nat0) .
@@ -831,14 +831,14 @@ Definition types_all_delivers_nat0_lattice
         (Lattice.equivalence.antisymmetry (Nat0.min m (Nat0.max m n)) m
           (Lattice.meeting.absorption m n)).
 
-Definition types_all_delivers_nat0_lattice_divisibility
+Example types_all_delivers_nat0_lattice_divisibility
   : forall (a : Nat0) (b : Nat0), Nat0.gcd a (Nat0.lcm a b) = a
   := fun (a : Nat0) (b : Nat0) .
       Lattice.equivalence.antisymmetry (L := Nat0.lattice.divisibility)
         (Nat0.gcd a (Nat0.lcm a b)) a
         (Lattice.meeting.absorption (L := Nat0.lattice.divisibility) a b).
 
-Definition types_all_delivers_ordered_min_max_distributive_lattice
+Example types_all_delivers_ordered_min_max_distributive_lattice
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered compare lt
       -> Lattice.Distributive (Closure.Reflexive lt) (Ordered.min compare) (Ordered.max compare)
@@ -846,17 +846,17 @@ Definition types_all_delivers_ordered_min_max_distributive_lattice
       (c : Ordered compare lt) .
       _.
 
-Definition types_all_delivers_nat0_min_max_bounded_below_lattice
+Example types_all_delivers_nat0_min_max_bounded_below_lattice
   : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) Nat0.min Nat0.max Nat0.Zero
   := _.
 
-Definition types_all_delivers_nat0_lattice_bounded_below
+Example types_all_delivers_nat0_lattice_bounded_below
   : forall (n : Nat0), Nat0.max n Nat0.Zero = n
   := fun (n : Nat0) .
       Lattice.equivalence.antisymmetry (Nat0.max n Nat0.Zero) n
         (Lattice.Bounded.Below.joining.right.identity n).
 
-Definition types_all_delivers_nat0_lattice_distributivity
+Example types_all_delivers_nat0_lattice_distributivity
   : forall (m : Nat0) (n : Nat0) (k : Nat0),
       Nat0.min m (Nat0.max n k) = Nat0.max (Nat0.min m n) (Nat0.min m k)
   := fun (m : Nat0) (n : Nat0) (k : Nat0) .
@@ -864,13 +864,13 @@ Definition types_all_delivers_nat0_lattice_distributivity
         (Nat0.max (Nat0.min m n) (Nat0.min m k))
         (Lattice.Distributive.meeting.left.distributivity.over.joining m n k).
 
-Definition types_all_delivers_kleene3_lattice_meeting_right_identity
+Example types_all_delivers_kleene3_lattice_meeting_right_identity
   : forall (v : Kleene3), Kleene3.min v Kleene3.true = v
   := fun (v : Kleene3) .
       Lattice.equivalence.antisymmetry (Kleene3.min v Kleene3.true) v
         (Lattice.Bounded.Above.meeting.right.identity v).
 
-Definition types_all_delivers_nat0_lattice_divisibility_bounded
+Example types_all_delivers_nat0_lattice_divisibility_bounded
   : forall (a : Nat0), Nat0.gcd a 1%n0 = 1%n0 /\ Nat0.lcm a 0%n0 = 0%n0
   := fun (a : Nat0) .
       conjoin
@@ -881,7 +881,7 @@ Definition types_all_delivers_nat0_lattice_divisibility_bounded
           (Lattice.Bounded.Above.joining.right.annihilation
             (B := Lattice.Bounded.above (T := Nat0.lattice.divisibility.bounded)) a)).
 
-Definition types_all_delivers_nat0_lattice_divisibility_distributive
+Example types_all_delivers_nat0_lattice_divisibility_distributive
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
       Nat0.gcd a (Nat0.lcm b c) = Nat0.lcm (Nat0.gcd a b) (Nat0.gcd a c)
       /\ Nat0.lcm a (Nat0.gcd b c) = Nat0.gcd (Nat0.lcm a b) (Nat0.lcm a c)
@@ -896,176 +896,176 @@ Definition types_all_delivers_nat0_lattice_divisibility_distributive
           (Lattice.Distributive.joining.left.distributivity.over.meeting
             (D := Nat0.lattice.divisibility.distributive) a b c)).
 
-Definition types_all_delivers_nat_min_idempotent
+Example types_all_delivers_nat_min_idempotent
   : forall (n : Nat), Nat.min n n = n
   := Idempotent.idempotence.
 
-Definition types_all_delivers_nat0_max_idempotent
+Example types_all_delivers_nat0_max_idempotent
   : forall (n : Nat0), Nat0.max n n = n
   := Idempotent.idempotence.
 
-Definition types_all_delivers_nat_fast_min_idempotent
+Example types_all_delivers_nat_fast_min_idempotent
   : forall (p : Nat.Fast), Nat.Fast.min p p = p
   := Idempotent.idempotence.
 
-Definition types_all_delivers_nat0_fast_max_idempotent
+Example types_all_delivers_nat0_fast_max_idempotent
   : forall (n : Nat0.Fast), Nat0.Fast.max n n = n
   := Idempotent.idempotence.
 
-Definition types_all_delivers_integer_min_idempotent
+Example types_all_delivers_integer_min_idempotent
   : forall (x : Integer), Integer.min x x = x
   := Idempotent.idempotence.
 
-Definition types_all_delivers_bool_and_idempotent
+Example types_all_delivers_bool_and_idempotent
   : forall (b : Bool), Bool.and b b = b
   := Idempotent.idempotence.
 
-Definition types_all_delivers_bool_or_idempotent
+Example types_all_delivers_bool_or_idempotent
   : forall (b : Bool), Bool.or b b = b
   := Idempotent.idempotence.
 
-Definition types_all_delivers_nat0_fast_and_idempotent
+Example types_all_delivers_nat0_fast_and_idempotent
   : forall (n : Nat0.Fast), Nat0.Fast.and n n = n
   := Idempotent.idempotence.
 
-Definition types_all_delivers_nat0_fast_or_idempotent
+Example types_all_delivers_nat0_fast_or_idempotent
   : forall (n : Nat0.Fast), Nat0.Fast.or n n = n
   := Idempotent.idempotence.
 
-Definition types_all_delivers_kleene3_and_idempotent
+Example types_all_delivers_kleene3_and_idempotent
   : forall (v : Kleene3), Kleene3.and v v = v
   := Idempotent.idempotence.
 
-Definition types_all_delivers_kleene3_or_idempotent
+Example types_all_delivers_kleene3_or_idempotent
   : forall (v : Kleene3), Kleene3.or v v = v
   := Idempotent.idempotence.
 
-Definition types_all_computes_power_nat
+Example types_all_computes_power_nat
   : Power.nat Nat.max 5%n 3%n = 3%n
   := Identity.reflexivity _.
 
-Definition types_all_computes_power_nat0
+Example types_all_computes_power_nat0
   : Power.nat0 Nat0.add Nat0.Zero 3%n0 4%n0 = 12%n0
   := Identity.reflexivity _.
 
-Definition types_all_computes_power_nat_fast
+Example types_all_computes_power_nat_fast
   : Power.nat.fast Nat.Fast.mul 10%nat_fast_decimal 2%nat_fast_decimal = 1024%nat_fast_decimal
   := Identity.reflexivity _.
 
-Definition types_all_computes_power_nat0_fast
+Example types_all_computes_power_nat0_fast
   : Power.nat0.fast Nat0.Fast.add Nat0.Fast.Zero 1000000%nat0_fast_decimal 3%nat0_fast_decimal = 3000000%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Definition types_all_delivers_power_nat0_exponent_addition
+Example types_all_delivers_power_nat0_exponent_addition
   : forall (x : Nat0) (a : Nat0) (b : Nat0),
       Nat0.mul (Power.nat0 Nat0.mul (Nat0.Positive Nat.One) a x)
                (Power.nat0 Nat0.mul (Nat0.Positive Nat.One) b x)
       = Power.nat0 Nat0.mul (Nat0.Positive Nat.One) (a + b)%n0 x
   := Power.nat0.exponent.addition.
 
-Definition types_all_delivers_power_nat0_exponent_multiplication
+Example types_all_delivers_power_nat0_exponent_multiplication
   : forall (x : Nat0) (a : Nat0) (b : Nat0),
       Power.nat0 Nat0.add Nat0.Zero b (Power.nat0 Nat0.add Nat0.Zero a x)
       = Power.nat0 Nat0.add Nat0.Zero (a * b)%n0 x
   := Power.nat0.exponent.multiplication.
 
-Definition types_all_delivers_power_nat0_identity
+Example types_all_delivers_power_nat0_identity
   : forall (k : Nat0), Power.nat0 Bool.and true k true = true
   := Power.nat0.identity.
 
-Definition types_all_delivers_power_nat0_distributivity
+Example types_all_delivers_power_nat0_distributivity
   : forall (x : Nat0) (y : Nat0) (a : Nat0),
       Power.nat0 Nat0.add Nat0.Zero a (Nat0.add x y)
       = Nat0.add (Power.nat0 Nat0.add Nat0.Zero a x) (Power.nat0 Nat0.add Nat0.Zero a y)
   := Power.nat0.distributivity.
 
-Definition types_all_delivers_power_nat0_idempotence
+Example types_all_delivers_power_nat0_idempotence
   : forall (x : Bool) (a : Nat0), ~ (a = Nat0.Zero) -> Power.nat0 Bool.or false a x = x
   := Power.nat0.idempotence.
 
-Definition types_all_delivers_power_nat0_replication
+Example types_all_delivers_power_nat0_replication
   : forall (x : Nat0) (a : Nat0),
       Power.nat0 Nat0.add Nat0.Zero a x
       = List.fold.right Nat0.add Nat0.Zero (List.replicate (Nat0.Fast.convert.from.nat0 a) x)
   := Power.nat0.replication.
 
-Definition types_all_delivers_power_nat_fast_conversion
+Example types_all_delivers_power_nat_fast_conversion
   : forall (x : Nat) (k : Nat.Fast), Power.nat.fast Nat.add k x = Power.nat Nat.add (Nat.Fast.convert.into.nat k) x
   := Power.nat.fast.conversion.
 
-Definition types_all_delivers_power_nat0_fast_conversion
+Example types_all_delivers_power_nat0_fast_conversion
   : forall (x : Nat0) (k : Nat0.Fast),
       Power.nat0.fast Nat0.add Nat0.Zero k x = Power.nat0 Nat0.add Nat0.Zero (Nat0.Fast.convert.into.nat0 k) x
   := Power.nat0.fast.conversion.
 
-Definition types_all_delivers_power_nat_specialization
+Example types_all_delivers_power_nat_specialization
   : forall (m : Nat) (k : Nat), Power.nat Nat.mul k m = Nat.power m k
   := Power.nat.specialization.
 
-Definition types_all_delivers_power_nat0_specialization
+Example types_all_delivers_power_nat0_specialization
   : forall (m : Nat0) (k : Nat0), Power.nat0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k
   := Power.nat0.specialization.
 
-Definition types_all_delivers_power_nat_fast_specialization
+Example types_all_delivers_power_nat_fast_specialization
   : forall (m : Nat.Fast) (k : Nat.Fast), Power.nat.fast Nat.Fast.mul k m = Nat.Fast.power m k
   := Power.nat.fast.specialization.
 
-Definition types_all_delivers_power_nat0_fast_specialization
+Example types_all_delivers_power_nat0_fast_specialization
   : forall (m : Nat0.Fast) (k : Nat0.Fast), Power.nat0.fast Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k
   := Power.nat0.fast.specialization.
 
-Definition types_all_delivers_power_nat0_support
+Example types_all_delivers_power_nat0_support
   : forall (x : Bool) (a : Nat0),
       Power.nat0 Bool.or false a x
       = Power.nat0 Bool.or false (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x
   := Power.nat0.support.
 
-Definition types_all_delivers_power_nat_fast_idempotence
+Example types_all_delivers_power_nat_fast_idempotence
   : forall (x : Bool) (k : Nat.Fast), Power.nat.fast Bool.or k x = x
   := Power.nat.fast.idempotence.
 
-Definition types_all_delivers_power_nat0_fast_idempotence
+Example types_all_delivers_power_nat0_fast_idempotence
   : forall (x : Bool) (a : Nat0.Fast), ~ (a = Nat0.Fast.Zero) -> Power.nat0.fast Bool.or false a x = x
   := Power.nat0.fast.idempotence.
 
-Definition types_all_delivers_power_nat0_fast_support
+Example types_all_delivers_power_nat0_fast_support
   : forall (x : Bool) (a : Nat0.Fast),
       Power.nat0.fast Bool.or false a x
       = Power.nat0.fast Bool.or false (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
   := Power.nat0.fast.support.
 
-Definition types_all_computes_support_test
+Example types_all_computes_support_test
   : Support.test Nat0.Zero 7%n0 = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_support_indicator
+Example types_all_computes_support_indicator
   : Support.indicator Nat0.Zero 1%n0 7%n0 = 1%n0
   := Identity.reflexivity _.
 
-Definition types_all_computes_support_complement_indicator
+Example types_all_computes_support_complement_indicator
   : Support.complement.indicator false true true = false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_support_testing_reflection
+Example types_all_delivers_support_testing_reflection
   : forall (x : Nat0), Support.test Nat0.Zero x = true <-> ~ (x = Nat0.Zero)
   := Support.testing.reflection Nat0.Zero.
 
-Definition types_all_delivers_support_testing_refutation
+Example types_all_delivers_support_testing_refutation
   : forall (x : Nat0), Support.test Nat0.Zero x = false <-> x = Nat0.Zero
   := Support.testing.refutation Nat0.Zero.
 
-Definition types_all_delivers_support_testing_homomorphism
+Example types_all_delivers_support_testing_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero)
     -> Semi.Ring.Homomorphism Nat0.add Nat0.Zero Nat0.mul (Nat0.Positive Nat.One)
          Bool.or false Bool.and true (Support.test Nat0.Zero)
   := Support.testing.homomorphism.
 
-Definition types_all_delivers_support_indicator_specification
+Example types_all_delivers_support_indicator_specification
   : forall (x : Nat0),
       Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x = Nat0.Zero <-> x = Nat0.Zero
   := Support.indicator.specification.
 
-Definition types_all_delivers_support_indicator_idempotence
+Example types_all_delivers_support_indicator_idempotence
   : forall (x : Nat0),
       Support.indicator Nat0.Zero (Nat0.Positive Nat.One)
         (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x)
@@ -1075,7 +1075,7 @@ Definition types_all_delivers_support_indicator_idempotence
          = Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x
   := Support.indicator.idempotence.
 
-Definition types_all_delivers_support_indicator_complementarity
+Example types_all_delivers_support_indicator_complementarity
   : forall (b : Bool),
       Bool.or (Support.indicator false true b) (Support.complement.indicator false true b) = true
       /\ Bool.and (Support.indicator false true b) (Support.complement.indicator false true b)
@@ -1085,7 +1085,7 @@ Definition types_all_delivers_support_indicator_complementarity
 (* The support of the sum is the sum of the supports: [Support.test] is a
  * homomorphism, and [mapping.homomorphism] carries it through [sum].
  *)
-Definition types_all_delivers_map_sorted_annotated_mapping_homomorphism
+Example types_all_delivers_map_sorted_annotated_mapping_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero) ->
     forall (m : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.sum Bool.or false (Map.Sorted.Annotated.map (Support.test Nat0.Zero) m)
@@ -1093,52 +1093,52 @@ Definition types_all_delivers_map_sorted_annotated_mapping_homomorphism
   := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Sorted Nat0.compare Nat0) .
       Map.Sorted.Annotated.mapping.homomorphism (Support.test Nat0.Zero) m (Support.testing.homomorphism n).
 
-Definition types_all_delivers_group
+Example types_all_delivers_group
   : forall (x : Integer),
       Integer.add (Integer.negate x) x = Integer.Zero
       /\ Integer.add x (Integer.negate x) = Integer.Zero
   := Group.inverse.
 
-Definition types_all_delivers_ring
+Example types_all_delivers_ring
   : forall (x : Integer) (y : Integer) (z : Integer),
       Integer.mul x (Integer.add y z) = Integer.add (Integer.mul x y) (Integer.mul x z)
       /\ Integer.mul (Integer.add y z) x = Integer.add (Integer.mul y x) (Integer.mul z x)
   := Ring.distributivity.
 
-Definition types_all_delivers_rational_fast_ordered
+Example types_all_delivers_rational_fast_ordered
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.compare x y = Comparison.transpose (Rational.Fast.compare y x)
   := Ordered.antisymmetry.
 
-Definition types_all_delivers_rational_fast_add_monoid
+Example types_all_delivers_rational_fast_add_monoid
   : forall (x : Rational.Fast),
       Rational.Fast.add Rational.Fast.Zero x = x /\ Rational.Fast.add x Rational.Fast.Zero = x
   := Monoid.identity.
 
-Definition types_all_delivers_rational_fast_add_commutative
+Example types_all_delivers_rational_fast_add_commutative
   : forall (x : Rational.Fast) (y : Rational.Fast), Rational.Fast.add x y = Rational.Fast.add y x
   := Commutative.commutativity.
 
-Definition types_all_delivers_rational_fast_mul_monoid
+Example types_all_delivers_rational_fast_mul_monoid
   : forall (x : Rational.Fast),
       Rational.Fast.mul Rational.Fast.One x = x /\ Rational.Fast.mul x Rational.Fast.One = x
   := Monoid.identity.
 
-Definition types_all_delivers_rational_fast_mul_commutative
+Example types_all_delivers_rational_fast_mul_commutative
   : forall (x : Rational.Fast) (y : Rational.Fast), Rational.Fast.mul x y = Rational.Fast.mul y x
   := Commutative.commutativity.
 
-Definition types_all_delivers_rational_fast_add_group
+Example types_all_delivers_rational_fast_add_group
   : forall (x : Rational.Fast),
       Rational.Fast.add (Rational.Fast.negate x) x = Rational.Fast.Zero
       /\ Rational.Fast.add x (Rational.Fast.negate x) = Rational.Fast.Zero
   := Group.inverse.
 
-Definition types_all_delivers_rational_fast_add_abelian_group
+Example types_all_delivers_rational_fast_add_abelian_group
   : Commutative Rational.Fast.add
   := Group.Abelian.commutative.
 
-Definition types_all_delivers_rational_fast_ring
+Example types_all_delivers_rational_fast_ring
   : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
       Rational.Fast.mul x (Rational.Fast.add y z)
       = Rational.Fast.add (Rational.Fast.mul x y) (Rational.Fast.mul x z)
@@ -1146,52 +1146,52 @@ Definition types_all_delivers_rational_fast_ring
          = Rational.Fast.add (Rational.Fast.mul y x) (Rational.Fast.mul z x)
   := Ring.distributivity.
 
-Definition types_all_delivers_semiring_from_ring
+Example types_all_delivers_semiring_from_ring
   : forall (x : Integer),
       Integer.mul Integer.Zero x = Integer.Zero
       /\ Integer.mul x Integer.Zero = Integer.Zero
   := Semi.Ring.annihilation.
 
-Definition types_all_delivers_ring_negation
+Example types_all_delivers_ring_negation
   : forall (x : Integer) (y : Integer),
       Integer.mul (Integer.negate x) y = Integer.negate (Integer.mul x y)
   := Ring.multiplication.left.negation.
 
-Definition types_all_delivers_boolean_ring
+Example types_all_delivers_boolean_ring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.xor b2 b3) = Bool.xor (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.xor b2 b3) b1 = Bool.xor (Bool.and b2 b1) (Bool.and b3 b1)
   := Ring.distributivity.
 
-Definition types_all_delivers_mul_cancellative
+Example types_all_delivers_mul_cancellative
   : forall (x : Nat) (y : Nat) (z : Nat),
       (Nat.mul x y = Nat.mul x z -> y = z) /\ (Nat.mul x y = Nat.mul z y -> x = z)
   := Cancellative.cancellativity.
 
-Definition types_all_delivers_functor_identity
+Example types_all_delivers_functor_identity
   : forall (F : Type -> Type) (t : Functor F) (A : Type) (x : F A),
       Functor.map (fun (a : A) . a) x = x
   := fun (F : Type -> Type) (t : Functor F) . Functor.identity.
 
-Definition types_all_delivers_functor_composition
+Example types_all_delivers_functor_composition
   : forall (F : Type -> Type) (t : Functor F)
       (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (x : F A),
       Functor.map g (Functor.map f x) = Functor.map (fun (a : A) . g (f a)) x
   := fun (F : Type -> Type) (t : Functor F) . Functor.composition.
 
-Definition types_all_delivers_monad_identity
+Example types_all_delivers_monad_identity
   : forall (F : Type -> Type) (t : Monad F) (A : Type) (B : Type) (a : A) (f : A -> F B)
       (m : F A),
       Monad.bind (Monad.unit a) f = f a /\ Monad.bind m (fun (x : A) . Monad.unit x) = m
   := fun (F : Type -> Type) (t : Monad F) . Monad.identity.
 
-Definition types_all_delivers_monad_associativity
+Example types_all_delivers_monad_associativity
   : forall (F : Type -> Type) (t : Monad F)
       (A : Type) (B : Type) (C : Type) (m : F A) (f : A -> F B) (g : B -> F C),
       Monad.bind (Monad.bind m f) g = Monad.bind m (fun (a : A) . Monad.bind (f a) g)
   := fun (F : Type -> Type) (t : Monad F) . Monad.associativity.
 
-Definition types_all_delivers_ordered_transitivity
+Example types_all_delivers_ordered_transitivity
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) (l : A) (m : A) (n : A),
       lt l m -> lt m n -> lt l n
@@ -1199,7 +1199,7 @@ Definition types_all_delivers_ordered_transitivity
       (c : Ordered compare lt) .
       Ordered.transitivity.
 
-Definition types_all_delivers_ordered_specification
+Example types_all_delivers_ordered_specification
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) (m : A) (n : A),
       (compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n)
@@ -1207,7 +1207,7 @@ Definition types_all_delivers_ordered_specification
       (c : Ordered compare lt) .
       Ordered.specification.
 
-Definition types_all_delivers_ordered_antisymmetry
+Example types_all_delivers_ordered_antisymmetry
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) (m : A) (n : A),
       compare m n = Comparison.transpose (compare n m)
@@ -1215,89 +1215,89 @@ Definition types_all_delivers_ordered_antisymmetry
       (c : Ordered compare lt) .
       Ordered.antisymmetry.
 
-Definition types_all_delivers_ordered_strict_transposition
+Example types_all_delivers_ordered_strict_transposition
   : forall (m : Nat) (n : Nat),
       Ordered.greater_than Nat.compare m n = Ordered.less_than Nat.compare n m
   := Ordered.order.strict.transposition.
 
-Definition types_all_delivers_ordered_transposition
+Example types_all_delivers_ordered_transposition
   : forall (m : Nat) (n : Nat),
       Ordered.greater_than_or_equal_to Nat.compare m n = Ordered.less_than_or_equal_to Nat.compare n m
   := Ordered.order.transposition.
 
-Definition types_all_computes_ordered_greater_than
+Example types_all_computes_ordered_greater_than
   : Nat0.greater_than (Nat0.Positive (Nat.Successor Nat.One)) (Nat0.Positive Nat.One) = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_ordered_greater_than_refusal
+Example types_all_computes_ordered_greater_than_refusal
   : Nat0.greater_than Nat0.Zero Nat0.Zero = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_ordered_greater_than_or_equal_to
+Example types_all_computes_ordered_greater_than_or_equal_to
   : Nat0.greater_than_or_equal_to Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_ordered_greater_than_or_equal_to_refusal
+Example types_all_computes_ordered_greater_than_or_equal_to_refusal
   : Nat0.greater_than_or_equal_to Nat0.Zero (Nat0.Positive Nat.One) = false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_nat_tests
+Example types_all_delivers_nat_tests
   : forall (m : Nat) (n : Nat),
       Nat.greater_than m n = Nat.less_than n m
       /\ Nat.greater_than_or_equal_to m n = Nat.less_than_or_equal_to n m
   := fun (m : Nat) (n : Nat) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_nat0_tests
+Example types_all_delivers_nat0_tests
   : forall (m : Nat0) (n : Nat0),
       Nat0.greater_than m n = Nat0.less_than n m
       /\ Nat0.greater_than_or_equal_to m n = Nat0.less_than_or_equal_to n m
   := fun (m : Nat0) (n : Nat0) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_integer_tests
+Example types_all_delivers_integer_tests
   : forall (m : Integer) (n : Integer),
       Integer.greater_than m n = Integer.less_than n m
       /\ Integer.greater_than_or_equal_to m n = Integer.less_than_or_equal_to n m
   := fun (m : Integer) (n : Integer) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_rational_tests
+Example types_all_delivers_rational_tests
   : forall (m : Rational) (n : Rational),
       Rational.greater_than m n = Rational.less_than n m
       /\ Rational.greater_than_or_equal_to m n = Rational.less_than_or_equal_to n m
   := fun (m : Rational) (n : Rational) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_nat_fast_tests
+Example types_all_delivers_nat_fast_tests
   : forall (m : Nat.Fast) (n : Nat.Fast),
       Nat.Fast.greater_than m n = Nat.Fast.less_than n m
       /\ Nat.Fast.greater_than_or_equal_to m n = Nat.Fast.less_than_or_equal_to n m
   := fun (m : Nat.Fast) (n : Nat.Fast) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_nat0_fast_tests
+Example types_all_delivers_nat0_fast_tests
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.greater_than m n = Nat0.Fast.less_than n m
       /\ Nat0.Fast.greater_than_or_equal_to m n = Nat0.Fast.less_than_or_equal_to n m
   := fun (m : Nat0.Fast) (n : Nat0.Fast) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_bin_signed_tests
+Example types_all_delivers_bin_signed_tests
   : forall (m : Bin.Signed) (n : Bin.Signed),
       Bin.Signed.greater_than m n = Bin.Signed.less_than n m
       /\ Bin.Signed.greater_than_or_equal_to m n = Bin.Signed.less_than_or_equal_to n m
   := fun (m : Bin.Signed) (n : Bin.Signed) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_kleene3_tests
+Example types_all_delivers_kleene3_tests
   : forall (m : Kleene3) (n : Kleene3),
       Kleene3.greater_than m n = Kleene3.less_than n m
       /\ Kleene3.greater_than_or_equal_to m n = Kleene3.less_than_or_equal_to n m
   := fun (m : Kleene3) (n : Kleene3) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_rational_equal_to_min_max
+Example types_all_delivers_rational_equal_to_min_max
   : forall (m : Rational) (n : Rational),
       (Rational.equal_to m n = true <-> m = n)
       /\ Rational.min m n = Rational.min n m /\ Rational.max m n = Rational.max n m
@@ -1305,7 +1305,7 @@ Definition types_all_delivers_rational_equal_to_min_max
       conjoin (Ordered.comparison.equality.reflection m n),
         (conjoin (Ordered.minimum.commutativity m n), (Ordered.maximum.commutativity m n)).
 
-Definition types_all_delivers_kleene3_equal_to_min_max
+Example types_all_delivers_kleene3_equal_to_min_max
   : forall (m : Kleene3) (n : Kleene3),
       (Kleene3.equal_to m n = true <-> m = n)
       /\ Kleene3.min m n = Kleene3.min n m /\ Kleene3.max m n = Kleene3.max n m
@@ -1313,41 +1313,41 @@ Definition types_all_delivers_kleene3_equal_to_min_max
       conjoin (Ordered.comparison.equality.reflection m n),
         (conjoin (Ordered.minimum.commutativity m n), (Ordered.maximum.commutativity m n)).
 
-Definition types_all_delivers_comparable_reflection
+Example types_all_delivers_comparable_reflection
   : forall (A : Type) (C : Comparable A) (a : A) (b : A),
       Comparable.equal_to a b = true <-> a = b
   := fun (A : Type) (C : Comparable A) .
       Comparable.reflection.
 
-Definition types_all_delivers_comparable_equality_reflexivity
+Example types_all_delivers_comparable_equality_reflexivity
   : forall (A : Type) (C : Comparable A) (a : A),
       Comparable.equal_to a a = true
   := fun (A : Type) (C : Comparable A) .
       Comparable.equality.reflexivity.
 
-Definition types_all_delivers_comparable_equality_refutation
+Example types_all_delivers_comparable_equality_refutation
   : forall (A : Type) (C : Comparable A) (a : A) (b : A),
       Comparable.equal_to a b = false <-> ~ (a = b)
   := fun (A : Type) (C : Comparable A) .
       Comparable.equality.refutation.
 
-Definition types_all_delivers_comparable_equality_symmetry
+Example types_all_delivers_comparable_equality_symmetry
   : forall (A : Type) (C : Comparable A) (a : A) (b : A),
       Comparable.equal_to a b = Comparable.equal_to b a
   := fun (A : Type) (C : Comparable A) .
       Comparable.equality.symmetry.
 
-Definition types_all_delivers_bool_conjunction_truth_specification
+Example types_all_delivers_bool_conjunction_truth_specification
   : forall (b1 : Bool) (b2 : Bool), Bool.and b1 b2 = true <-> b1 = true /\ b2 = true
   := Bool.conjunction.truth.specification.
 
-Definition types_all_delivers_list_equality_local_reflection
+Example types_all_delivers_list_equality_local_reflection
   : forall (A : Type) (tester : A -> A -> Bool) (l : List A),
       List.All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) l ->
       forall (m : List A), List.equal_to tester l m = true <-> l = m
   := @List.equality.local.reflection.
 
-Definition types_all_delivers_product_equality_local_reflection
+Example types_all_delivers_product_equality_local_reflection
   : forall (A : Type) (B : Type) (tester : (A -> A -> Bool) * (B -> B -> Bool)) (p : A * B),
       (forall (a : A),
         Product.first tester (Product.first p) a = true <-> Product.first p = a) ->
@@ -1356,104 +1356,104 @@ Definition types_all_delivers_product_equality_local_reflection
       forall (q : A * B), Product.equal_to tester p q = true <-> p = q
   := @Product.equality.local.reflection.
 
-Definition types_all_computes_equal_of_two_numbers
+Example types_all_computes_equal_of_two_numbers
   : Comparable.equal_to Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_equal_of_two_distinct_numbers
+Example types_all_computes_equal_of_two_distinct_numbers
   : Comparable.equal_to Nat0.Zero (Nat0.Positive Nat.One) = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_equal_of_two_lists
+Example types_all_computes_equal_of_two_lists
   : Comparable.equal_to (true :: false :: [])%list (true :: false :: [])%list = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_equal_of_two_lists_of_lists
+Example types_all_computes_equal_of_two_lists_of_lists
   : Comparable.equal_to ((true :: [])%list :: [])%list ((false :: [])%list :: [])%list = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_equal_of_two_pairs
+Example types_all_computes_equal_of_two_pairs
   : Comparable.equal_to (true, Nat0.Zero)%prod (true, Nat0.Zero)%prod = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_equal_of_two_options
+Example types_all_computes_equal_of_two_options
   : Comparable.equal_to (Some true) None = false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_bool_comparable
+Example types_all_delivers_bool_comparable
   : forall (a : Bool) (b : Bool),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Bool) (b : Bool) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_comparison_comparable
+Example types_all_delivers_comparison_comparable
   : forall (a : Comparison) (b : Comparison),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Comparison) (b : Comparison) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_unit_comparable
+Example types_all_delivers_unit_comparable
   : forall (a : Unit) (b : Unit),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Unit) (b : Unit) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_empty_comparable
+Example types_all_delivers_empty_comparable
   : forall (a : Empty) (b : Empty),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Empty) (b : Empty) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_nat_comparable
+Example types_all_delivers_nat_comparable
   : forall (a : Nat) (b : Nat),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Nat) (b : Nat) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_nat0_comparable
+Example types_all_delivers_nat0_comparable
   : forall (a : Nat0) (b : Nat0),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Nat0) (b : Nat0) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_integer_comparable
+Example types_all_delivers_integer_comparable
   : forall (a : Integer) (b : Integer),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Integer) (b : Integer) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_rational_comparable
+Example types_all_delivers_rational_comparable
   : forall (a : Rational) (b : Rational),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Rational) (b : Rational) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_nat_fast_comparable
+Example types_all_delivers_nat_fast_comparable
   : forall (a : Nat.Fast) (b : Nat.Fast),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Nat.Fast) (b : Nat.Fast) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_nat0_fast_comparable
+Example types_all_delivers_nat0_fast_comparable
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Nat0.Fast) (b : Nat0.Fast) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_bin_signed_comparable
+Example types_all_delivers_bin_signed_comparable
   : forall (a : Bin.Signed) (b : Bin.Signed),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Bin.Signed) (b : Bin.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_kleene3_comparable
+Example types_all_delivers_kleene3_comparable
   : forall (a : Kleene3) (b : Kleene3),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Kleene3) (b : Kleene3) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_list_comparable
+Example types_all_delivers_list_comparable
   : forall (A : Type) (C : Comparable A)
       (a : List A) (b : List A),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
@@ -1461,7 +1461,7 @@ Definition types_all_delivers_list_comparable
       (a : List A) (b : List A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_computes_well_founded_recursion_on_the_length
+Example types_all_computes_well_founded_recursion_on_the_length
   : @WF.recursion _ _ (fun (_ : List Nat) . Nat0)
       (WF.induced.preservation (<)%n0
         (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m))
@@ -1501,30 +1501,30 @@ Definition types_all_computes_well_founded_recursion_on_the_length
     = 3%n0
   := Identity.reflexivity _.
 
-Definition types_all_delivers_sigma_induction
+Example types_all_delivers_sigma_induction
   : forall (A : Type) (B : A -> Type) (P : Sigma A B -> Prop),
       (forall (a : A) (b : B a), P (Sigma.introduction a b)) ->
       forall (s : Sigma A B), P s
   := Sigma.induction.
 
-Definition types_all_delivers_sigma_introduction_injectivity
+Example types_all_delivers_sigma_introduction_injectivity
   : forall (A : Type) (B : A -> Type) (a1 : A) (b1 : B a1) (a2 : A) (b2 : B a2),
       Sigma.introduction a1 b1 = Sigma.introduction a2 b2 -> a1 = a2
   := fun (A : Type) (B : A -> Type) (a1 : A) (b1 : B a1) (a2 : A) (b2 : B a2) .
       @Sigma.introduction.injectivity A B a1 b1 a2 b2.
 
-Definition types_all_delivers_sigma_introduction_surjectivity
+Example types_all_delivers_sigma_introduction_surjectivity
   : forall (A : Type) (B : A -> Type) (s : Sigma A B),
       s = Sigma.introduction (Sigma.witness s) (Sigma.evidence s)
   := fun (A : Type) (B : A -> Type) . @Sigma.introduction.surjectivity A B.
 
-Definition types_all_computes_sigma_witness
+Example types_all_computes_sigma_witness
   : Sigma.witness
       (@Sigma.introduction Nat0 (fun (n : Nat0) . n = n) 3%n0 (Identity.reflexivity _))
     = 3%n0
   := Identity.reflexivity _.
 
-Definition types_all_delivers_list_plus_comparable
+Example types_all_delivers_list_plus_comparable
   : forall (A : Type) (C : Comparable A)
       (a : List+ A) (b : List+ A),
       (Comparable.equal_to a b = true <-> a = b)
@@ -1533,18 +1533,18 @@ Definition types_all_delivers_list_plus_comparable
       (a : List+ A) (b : List+ A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_list_fixed_comparable
+Example types_all_delivers_list_fixed_comparable
   : forall (n : Nat0) (A : Type) (C : Comparable A) (x : List.Fixed n A) (y : List.Fixed n A),
       Comparable.equal_to x y = true <-> x = y
   := fun (n : Nat0) (A : Type) (C : Comparable A) (x : List.Fixed n A) (y : List.Fixed n A) .
       Comparable.reflection x y.
 
-Definition types_all_delivers_list_heterogeneous_comparable
+Example types_all_delivers_list_heterogeneous_comparable
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
     -> List.Heterogeneous (Nat0 :: Bool :: [])%list -> Bool
   := Comparable.equal_to.
 
-Definition types_all_delivers_option_comparable
+Example types_all_delivers_option_comparable
   : forall (A : Type) (C : Comparable A)
       (a : Option A) (b : Option A),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
@@ -1552,7 +1552,7 @@ Definition types_all_delivers_option_comparable
       (a : Option A) (b : Option A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_tree_binary_comparable
+Example types_all_delivers_tree_binary_comparable
   : forall (A : Type) (C : Comparable A)
       (a : Tree.Binary A) (b : Tree.Binary A),
       (Comparable.equal_to a b = true <-> a = b)
@@ -1561,7 +1561,7 @@ Definition types_all_delivers_tree_binary_comparable
       (a : Tree.Binary A) (b : Tree.Binary A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_tree_avl_comparable
+Example types_all_delivers_tree_avl_comparable
   : forall (A : Type) (C : Comparable A)
       (a : Tree.Avl A) (b : Tree.Avl A),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
@@ -1569,7 +1569,7 @@ Definition types_all_delivers_tree_avl_comparable
       (a : Tree.Avl A) (b : Tree.Avl A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_menge_sorted_comparable
+Example types_all_delivers_menge_sorted_comparable
   : forall (A : Type) (compare : A -> A -> Comparison) (C : Comparable A)
       (a : Menge.Sorted compare) (b : Menge.Sorted compare),
       (Comparable.equal_to a b = true <-> a = b)
@@ -1578,7 +1578,7 @@ Definition types_all_delivers_menge_sorted_comparable
       (a : Menge.Sorted compare) (b : Menge.Sorted compare) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_map_sorted_comparable
+Example types_all_delivers_map_sorted_comparable
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type)
       (CK : Comparable K) (CV : Comparable V)
       (a : Map.Sorted compare V) (b : Map.Sorted compare V),
@@ -1589,7 +1589,7 @@ Definition types_all_delivers_map_sorted_comparable
       (a : Map.Sorted compare V) (b : Map.Sorted compare V) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_computes_map_sorted_equal
+Example types_all_computes_map_sorted_equal
   : Comparable.equal_to
       (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
       (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
@@ -1600,7 +1600,7 @@ Definition types_all_computes_map_sorted_equal
       = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_all_delivers_product_comparable
+Example types_all_delivers_product_comparable
   : forall (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
       (a : A * B) (b : A * B),
@@ -1610,7 +1610,7 @@ Definition types_all_delivers_product_comparable
       (a : A * B) (b : A * B) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_coproduct_comparable
+Example types_all_delivers_coproduct_comparable
   : forall (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
       (a : Coproduct A B) (b : Coproduct A B),
@@ -1621,7 +1621,7 @@ Definition types_all_delivers_coproduct_comparable
       (a : Coproduct A B) (b : Coproduct A B) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_decimal_digits_induction
+Example types_all_delivers_numeral_decimal_digits_induction
   : forall (P : Literal.DEC.Unsigned -> Prop),
       P Literal.DEC.Unsigned.End ->
       (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Zero d)) ->
@@ -1637,16 +1637,16 @@ Definition types_all_delivers_numeral_decimal_digits_induction
       (forall (d : Literal.DEC.Unsigned), P d)
   := Literal.DEC.Unsigned.induction.
 
-Definition types_all_delivers_numeral_hexadecimal_digits_equality_reflection
+Example types_all_delivers_numeral_hexadecimal_digits_equality_reflection
   : forall (d1 : Literal.HEX.Unsigned) (d2 : Literal.HEX.Unsigned),
       Literal.HEX.Unsigned.equal_to d1 d2 = true <-> d1 = d2
   := Literal.HEX.Unsigned.equality.reflection.
 
-Definition types_all_computes_numeral_equal_of_one_number
+Example types_all_computes_numeral_equal_of_one_number
   : Comparable.equal_to (Nat0.Fast.convert.into.numeral 111%nat0_fast) (Nat0.Fast.convert.into.numeral 111%nat0_fast) = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_numeral_equal_of_two_spellings
+Example types_all_computes_numeral_equal_of_two_spellings
   : Comparable.equal_to
       (Literal.DEC.Unsigned.Zero
         (Literal.DEC.Unsigned.Zero
@@ -1655,70 +1655,70 @@ Definition types_all_computes_numeral_equal_of_two_spellings
     = false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_numeral_decimal_digits_comparable
+Example types_all_delivers_numeral_decimal_digits_comparable
   : forall (a : Literal.DEC.Unsigned) (b : Literal.DEC.Unsigned),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.DEC.Unsigned) (b : Literal.DEC.Unsigned) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_decimal_signed_comparable
+Example types_all_delivers_numeral_decimal_signed_comparable
   : forall (a : Literal.DEC.Signed) (b : Literal.DEC.Signed),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.DEC.Signed) (b : Literal.DEC.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_decimal_fractional_comparable
+Example types_all_delivers_numeral_decimal_fractional_comparable
   : forall (a : Literal.DEC.Fractional) (b : Literal.DEC.Fractional),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.DEC.Fractional) (b : Literal.DEC.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_hexadecimal_digits_comparable
+Example types_all_delivers_numeral_hexadecimal_digits_comparable
   : forall (a : Literal.HEX.Unsigned) (b : Literal.HEX.Unsigned),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.HEX.Unsigned) (b : Literal.HEX.Unsigned) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_hexadecimal_signed_comparable
+Example types_all_delivers_numeral_hexadecimal_signed_comparable
   : forall (a : Literal.HEX.Signed) (b : Literal.HEX.Signed),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.HEX.Signed) (b : Literal.HEX.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_hexadecimal_fractional_comparable
+Example types_all_delivers_numeral_hexadecimal_fractional_comparable
   : forall (a : Literal.HEX.Fractional) (b : Literal.HEX.Fractional),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.HEX.Fractional) (b : Literal.HEX.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_unsigned_comparable
+Example types_all_delivers_numeral_unsigned_comparable
   : forall (a : Literal.Unsigned) (b : Literal.Unsigned),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.Unsigned) (b : Literal.Unsigned) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_signed_comparable
+Example types_all_delivers_numeral_signed_comparable
   : forall (a : Literal.Signed) (b : Literal.Signed),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.Signed) (b : Literal.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_fractional_comparable
+Example types_all_delivers_numeral_fractional_comparable
   : forall (a : Literal.Fractional) (b : Literal.Fractional),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.Fractional) (b : Literal.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_map_sorted_annotated_coincident_equivalence
+Example types_all_delivers_map_sorted_annotated_coincident_equivalence
   : forall (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.Coincident zero m1 m2 -> Map.Sorted.Annotated.Coincident zero m2 m1
   := fun (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0) .

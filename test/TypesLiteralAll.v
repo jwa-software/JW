@@ -7,10 +7,10 @@
  *)
 From Principia Require Import Types.Literal.All.
 
-Definition types_literal_all_delivers_numerals
+Example types_literal_all_delivers_numerals
   : Literal.Unsigned -> Literal.Signed -> Verum
   := fun (_ : Literal.Unsigned) (_ : Literal.Signed) . I.
 
-Definition types_literal_all_delivers_digits
+Example types_literal_all_delivers_digits
   : Literal.DEC.Unsigned.T
   := Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End.

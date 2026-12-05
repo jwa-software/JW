@@ -5,44 +5,55 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Result
 
-`Types/Former/Result.v` holds `Result A E`, the outcome of a computation that may fail: a value of `A`, or an error of `E` that says why there is none.
+`Result A E` is the outcome of a computation that may fail: a value of `A`, or an error of `E` that says why there is none. It stands in `theories/Types/Former/Result.v`, and `From Principia Require Import Types.All` brings it.
 
----
-
-## The type
-
-| Constructor | Holds | Example |
-|:---|:---|:---|
-| `Result.Ok a` | the value, an `A` | `Result.Ok true` |
-| `Result.Error e` | the error, an `E` | `Result.Error Nat0.Zero` |
-
-- **The value type comes first.** `Result A E` puts the type of the value before the type of the error, as OCaml's `('a, 'e) result` does, so the type extracts to OCaml's own.
+- **The problem.** An [Option](option.md) says that there is no value, and not why. A reader that refuses a text has to say where it stopped and for what reason, so that the caller can report it or decide what to do.
+- **The type.** `Result.Ok a` holds the value `a`, and `Result.Error e` holds the error `e`. The type of the value comes first, as in OCaml's `('a, 'e) result`, so that the type extracts to OCaml's own.
 - **A type of its own.** `Coproduct E A` holds the same values, but `Ok` and `Error` say which side is the answer, and `map` acts on the value alone.
+- **What it does not say.** More than one error. A chain of `bind` stops at its first error and reports that one only.
 
 ---
 
-## Operations
+## Working with a result
 
-- **`Result.map f r`** applies `f` to the value and leaves an error as it is: `Result.map Bool.negate (Result.Ok true)` is `Result.Ok false`.
-- **`Result.map.error g r`** applies `g` to the error and leaves a value as it is.
-- **`Result.bind r f`** hands the value on to `f`, which may fail in turn; an error stays as it is, so a chain of `bind` stops at its first error.
+```
+From Principia Require Import Types.All.
+
+Definition good : Result Bool Nat0 := Result.Ok true.
+Definition bad : Result Bool Nat0 := Result.Error 3%n0.
+
+Compute Result.map Bool.negate good.                (* Result.Ok false *)
+Compute Result.map Bool.negate bad.                 (* Result.Error 3%n0 *)
+Compute Result.map.error (Nat0.add 1%n0) bad.       (* Result.Error 4%n0 *)
+Compute Result.unwrap.or false bad.                 (* false *)
+Compute Result.test.ok good.                        (* true *)
+Compute Result.convert.into.option bad.             (* None *)
+Compute Result.convert.from.option 3%n0 (Some true).  (* Result.Ok true *)
+```
+
+- **`Result.map f r`** applies `f` to the value, and an error stays as it is. `Result.map.error g r` does the same to the error.
+- **`Result.bind r f`** hands the value to `f`, which may fail in turn, so a chain of `bind` stops at its first error.
 - **`Result.unwrap.or d r`** is the value, or `d` when there is an error.
-- **`Result.test.ok r` and `Result.test.error r`** tell the two constructors apart.
-- **`Result.convert.into.option r`** is `Some` of the value, or `None` for an error, which is dropped; **`Result.convert.from.option e o`** is `Ok` of the value `o` holds, or `Error e` when it holds none.
+
+The other operations, `Result.test.ok`, `Result.equal_to`, etc., stand in the same file.
 
 ---
 
-## Laws
+## To and from an option
 
-- **The constructors.** `Result.distinctness` states `~ (Ok a = Error e)`; `Result.ok.injectivity` and `Result.error.injectivity` state that each constructor is injective.
-- **Mapping.** `Result.mapping.identity` and `Result.mapping.composition`, and the same two for `map.error` under `Result.mapping.error`. With them, `Result_functor` makes `fun A . Result A E` a `Functor` for every `E`.
-- **Binding.** `Result.binding.left.identity` (`bind (Ok a) f = f a`), `Result.binding.right.identity` (`bind r Ok = r`) and `Result.binding.associativity` (`bind (bind r f) g = bind r (fun a . bind (f a) g)`). With them, `Result_monad` makes `fun A . Result A E` a `Monad` for every `E` (see [Collections](collections.md)).
-- **Unwrapping.** `Result.unwrapping.or.retraction` (`unwrap.or d (Ok a) = a`) and `Result.unwrapping.or.fallback` (`unwrap.or d (Error e) = d`).
-- **Classification.** `Result.classification.ok.specification` states `test.ok r = true <-> forsome a, r = Ok a`, and `Result.classification.error.specification` the same for `test.error`.
-- **Conversion.** `Result.conversion.option.retraction` states `convert.into.option (convert.from.option e o) = o`, and `Result.conversion.option.specification` states `convert.into.option r = Some a <-> r = Ok a`. The other direction does not hold: `convert.from.option e (convert.into.option r)` replaces the error of `r` with `e`.
+- **`Result.convert.into.option r`** is `Some` of the value, or `None` for an error, which is dropped.
+- **`Result.convert.from.option e o`** is `Ok` of the value that `o` holds, or `Error e` when it holds none.
+- **The two do not undo each other both ways.** An option turned into a result and back is itself. A result turned into an option and back has lost its error: it comes back with `e` in its place.
 
 ---
 
-## Equality
+## The classes it is an instance of
 
-`Result.equal_to` takes a pair of testers, one for the values and one for the errors, as `Product.equal_to` and `Coproduct.equal_to` do: `Result.equal_to (Bool.equal_to, Nat0.equal_to)`. `Result.equality.reflection` makes it decide equality when both tests come from `Comparable` instances, and the instance `Result.Result_comparable` makes `Comparable.equal_to` work on results (see [Order](order.md)).
+- **`Functor` and `Monad`**, for every type `E` of errors. `Result.map` and `Result.bind` are their operations, by the instances `Result_functor` and `Result_monad`.
+- **`Comparable`.** Where the values and the errors each have a `Comparable` instance, so have the results.
+
+---
+
+## The laws
+
+The laws of each operation stand in `theories/Types/Former/Result.v`, under the noun of the operation: those of `map` under `Result.mapping`, those of `bind` under `Result.binding`. `Search _ inside Result.` lists them.

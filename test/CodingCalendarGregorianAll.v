@@ -11,43 +11,43 @@ From Principia Require Import Coding.Calendar.Gregorian.All.
 
 Local Open Scope principia_nat_fast_decimal_scope.
 
-Definition coding_calendar_gregorian_all_delivers_types
+Example coding_calendar_gregorian_all_delivers_types
   : Date -> IsoWeekDate -> Month -> Weekday -> Verum
   := fun (_ : Date) (_ : IsoWeekDate) (_ : Month) (_ : Weekday) . I.
 
-Definition coding_calendar_gregorian_all_delivers_date
+Example coding_calendar_gregorian_all_delivers_date
   : Date
   := Date.introduction 2024 Month.February 29 I.
 
-Definition coding_calendar_gregorian_all_delivers_iso_week_date
+Example coding_calendar_gregorian_all_delivers_iso_week_date
   : IsoWeekDate
   := IsoWeekDate.introduction 2025 1 Weekday.Monday I.
 
-Definition coding_calendar_gregorian_all_delivers_date_order_notation
+Example coding_calendar_gregorian_all_delivers_date_order_notation
   : forall (x1 : Date) (x2 : Date),
       (x1 < x2)%date <-> (Date.day.number x1 < Date.day.number x2)%nat0_fast
   := Date.number.order.
 
-Definition coding_calendar_gregorian_all_computes_date_less_than_or_equal_to
+Example coding_calendar_gregorian_all_computes_date_less_than_or_equal_to
   : (Date.introduction 1970 Month.January 1 I <= Date.introduction 2000 Month.January 1 I)%date
   := Disjunction.introduction_right (Identity.reflexivity _).
 
-Definition coding_calendar_gregorian_all_computes_date_day_number
+Example coding_calendar_gregorian_all_computes_date_day_number
   : Date.day.number (Date.introduction 1970 Month.January 1 I) = 719162%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Definition coding_calendar_gregorian_all_delivers_date_ordered
+Example coding_calendar_gregorian_all_delivers_date_ordered
   : Ordered Date.compare Date.LessThan
   := _.
 
-Definition coding_calendar_gregorian_all_delivers_iso_week_date_ordered
+Example coding_calendar_gregorian_all_delivers_iso_week_date_ordered
   : Ordered IsoWeekDate.compare IsoWeekDate.LessThan
   := _.
 
-Definition coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_retraction
+Example coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_retraction
   : forall (d : Date), IsoWeekDate.convert.into.date (IsoWeekDate.convert.from.date d) = d
   := IsoWeekDate.conversion.date.retraction.
 
-Definition coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_section
+Example coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_section
   : forall (x : IsoWeekDate), IsoWeekDate.convert.from.date (IsoWeekDate.convert.into.date x) = x
   := IsoWeekDate.conversion.date.section.

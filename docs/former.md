@@ -1,0 +1,84 @@
+<!--
+SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+-->
+
+# Type formers
+
+A type former builds a type from other types: a pair of two, a choice between two, a value that may be absent. `theories/Types/Former/` holds them, one file each, and `From Principia Require Import Types.All` brings them.
+
+- **Each type lives in a module of its name**, with its constructors behind it: `Product.introduction`, `Coproduct.introduction_left`.
+- **The laws of a type stand in its file**, under the noun of each operation: those of `Product.swap` under `Product.swapping`. `Search _ inside Product.` lists them.
+- **`Option` and `Result` have a guide of their own**, linked at the end of this page.
+
+```
+From Principia Require Import Types.All.
+
+Compute Product.first (2%n0, true)%prod.                   (* 2%n0 *)
+Compute Product.swap (2%n0, true)%prod.                    (* (true, 2%n0)%prod *)
+
+Definition left : Bool + Nat0 := Coproduct.introduction_left true.
+Compute Coproduct.copair Bool.negate (fun (n : Nat0) . true) left.   (* false *)
+
+Compute Assert.guard true (fun (_ : Assert true) . 3%n0).  (* Some 3%n0 *)
+Compute Assert.guard false (fun (_ : Assert false) . 3%n0).  (* None *)
+
+Definition constant : Bool -> Bool := fun (_ : Bool) . true.
+Compute Assignment.McCarthy.store constant [true := false] true.   (* false *)
+Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
+```
+
+---
+
+## Product
+
+- **The problem.** A function gives one answer, and some answers have two parts: a quotient with its remainder, a key with its value. The two parts need one type.
+- **The type.** `Product A B`, written `A * B` where a type is expected, has one constructor, `Product.introduction a b`, written `(a, b)%prod`.
+- **The operations.** `Product.first` and `Product.second` give the two parts, also written `pi_1` and `pi_2` under `%prod`, and `Product.swap` exchanges them. `Product.curry`, `Product.map.both`, etc., stand in the same file.
+- **What it does not say.** Which part is the answer. A pair of a value and its key says so by a type of its own, as `Assignment` does below.
+
+---
+
+## Coproduct
+
+- **The problem.** Some values are one of two kinds: a number or a text, a result or the reason there is none. One type has to hold either, and say which it holds.
+- **The type.** `Coproduct A B`, written `A + B` where a type is expected, has two constructors: `Coproduct.introduction_left a` and `Coproduct.introduction_right b`.
+- **The operations.** `Coproduct.copair f g c` answers with `f` on a left value and with `g` on a right one, which is how a value of either kind is used. `Coproduct.swap`, `Coproduct.map.left`, etc., stand in the same file.
+- **What it does not say.** What the two sides mean. Where one side is the answer and the other an error, the type is [Result](result.md).
+
+---
+
+## Sigma
+
+- **The problem.** An answer sometimes comes with a proof about itself: a text read from a longer one, with the evidence that it is a part of it. The type of the proof depends on the answer, which a `Product` cannot express.
+- **The type.** `Sigma A B` is the dependent sum, where `B` is a type for each value of `A`. `Sigma.introduction a b` holds a witness `a : A` and the evidence `b : B a`.
+- **The operations.** `Sigma.witness` and `Sigma.evidence` give the two parts.
+
+---
+
+## Assert
+
+- **The problem.** A test answers a `Bool`, and a law is a proposition. A statement about a test needs the proposition "this test answers `true`".
+- **The definition.** `Assert b` is that proposition: it is `Verum` for `true` and `Falsum` for `false`, by computation. A proof of `Assert true` is `I`, and there is no proof of `Assert false`.
+- **A guard.** `Assert.guard b f` runs `f` with a proof of `Assert b` where `b` is `true`, and answers `None` where it is `false`. A value that exists only under a condition is built so.
+
+---
+
+## Assignment
+
+- **The problem.** A program changes one entry of a table and leaves the others as they were. A proof about it needs the key and the new value as one thing, and the two operations of McCarthy's theory of arrays: read at a key, and write at a key.
+- **The type.** `Assignment K V` is a key of `K` given a value of `V`. `Assignment.introduction k v` is written `[k := v]`, the brackets of substitution in the lambda calculus. `Assignment.key` and `Assignment.value` give the two parts.
+- **Why brackets.** A bare `k := v` cannot be a notation: Rocq would read the `:=` of every definition as one. Inside the brackets `:=` means the assignment and nothing else. The notation lives under the key `%assignment`, and an argument that takes an assignment needs no key.
+- **`select` and `store`.** They stand under `Assignment.McCarthy`, after the theory they come from, and act on a function:
+  - `Assignment.McCarthy.select f k` is `f k`, the value of `f` at `k`.
+  - `Assignment.McCarthy.store f [k := v]` is `f` with `v` at `k` and every other key left as it was. Whether a key is `k` is decided by the `Comparable` instance of the keys.
+- **What it does not say.** That two functions are equal. Two functions that agree at every key are not thereby equal in Rocq, so the laws of `store` compare the two sides at a key.
+
+---
+
+## Option and Result
+
+Two formers have a guide of their own:
+
+- **[Option](option.md)**: a value or none, the answer of an operation that has no value for some of its inputs.
+- **[Result](result.md)**: a value or an error, the outcome of a computation that says why it failed.
