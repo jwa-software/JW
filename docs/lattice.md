@@ -20,7 +20,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 - **A class is a proposition, and its fields are its laws.** A field is read behind the name of its class: `Lattice.infimum`, `Lattice.Bounded.Below.bottom`.
 - **A class gives the laws of the classes it holds.** With a `Lattice.Distributive` in hand, every law of `Lattice` is found without being asked for.
 
-`From JW Require Import Relation.Lattice` brings the six classes and their laws, and `Relation.All` exports it. An instance comes with the file of its type, `Bool_and_or_lattice` with `Bool`. The examples on this page are in `Nat0`, under the key `%n0`, and in `Bool`.
+`From Principia Require Import Relation.Lattice` brings the six classes and their laws, and `Relation.All` exports it. An instance comes with the file of its type, `Bool_and_or_lattice` with `Bool`. The examples on this page are in `Nat0`, under the key `%n0`, and in `Bool`.
 
 ---
 
@@ -41,7 +41,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 
 - **`[=` is the order.** `(a [= b)%lattice` is `Lattice.Below a b`, which is `le a b` of the lattice found for the type of `a`: on `Nat0` it is `a <= b`, and on `Bool` it is `a = true -> b = true`.
 - **`[[` is the strict order.** `(a [[ b)%lattice` is `Lattice.StrictlyBelow a b`, which is `a [= b /\ ~ (b [= a)`.
-- **The scope is delimited, not opened.** Both live in `jw_lattice_scope`, under the key `%lattice`, so they never take the place of another notation: `[=` under `%k3` is the information order of `Kleene3`, a different relation.
+- **The scope is delimited, not opened.** Both live in `principia_lattice_scope`, under the key `%lattice`, so they never take the place of another notation: `[=` under `%k3` is the information order of `Kleene3`, a different relation.
 - **`meet` and `join` have no notation.** They are written by name, as the operation of the type: `Nat0.min`, `Bool.and`, `Menge.Sorted.union`.
 - **`Equivalent` has no notation either.** It is written `Lattice.Equivalent a b`.
 
@@ -101,7 +101,7 @@ A law of a lattice takes the lattice as an implicit argument named `L`. To use d
 3. **Read the equation.** The two together prove `Nat0.gcd a (Nat0.lcm a b) = a`.
 
 ```
-From JW Require Import Types.All.
+From Principia Require Import Types.All.
 
 Definition absorption_of_divisors
   : forall (a : Nat0) (b : Nat0), Nat0.gcd a (Nat0.lcm a b) = a
@@ -192,7 +192,7 @@ Definition absorption_of_numbers
 - **Complete only classically.** The infimum of a set of booleans is `false` exactly when `false` is in the set, and no constructive proof can ask that of an arbitrary set; divisibility on `Nat0` needs the least number of a set in the same way. Both are complete lattices by the excluded middle, so they are theorems of the `Axioms` layer, in `Axioms/Classical.v`, and never instances:
   - `Classical.completeness.bool`: `Lattice.Complete Bool.LessThanOrEqualTo Bool.and Bool.or`.
   - `Classical.completeness.nat0.divisibility`: `Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm`.
-  - They exist only where `JW.Axioms` is imported, and a proof passes them by name, as it passes `Nat0.lattice.divisibility`: `Lattice.Complete.infimum (T := Classical.completeness.bool)`, `Lattice.Complete.Knaster.Tarski.minimum (C := Classical.completeness.nat0.divisibility)`.
+  - They exist only where `Principia.Axioms` is imported, and a proof passes them by name, as it passes `Nat0.lattice.divisibility`: `Lattice.Complete.infimum (T := Classical.completeness.bool)`, `Lattice.Complete.Knaster.Tarski.minimum (C := Classical.completeness.nat0.divisibility)`.
 - **What it does not say.** That the lattice is bounded or distributive: `Lattice.Complete` holds neither class. The supremum of the empty set is below every value, so a complete lattice has a least value, but only inside a `forsome`.
 
 ---
@@ -210,8 +210,8 @@ Definition absorption_of_numbers
 - **In a proof.** The rule above, on sets of `Nat0`:
 
 ```
-From JW Require Import Relation.Lattice.
-From JW Require Import Types.Collection.All.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Types.Collection.All.
 
 Definition rule
   : Menge.Predicate Nat0 -> Menge.Predicate Nat0

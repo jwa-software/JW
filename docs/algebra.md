@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Algebra
 
-`JW.Algebra` holds fourteen classes, and one type built on them, `Tropical.Semi.Ring`. Each class names the laws an operation obeys, so that a proof asks for a law by one name whatever the type:
+`Principia.Algebra` holds fourteen classes, and one type built on them, `Tropical.Semi.Ring`. Each class names the laws an operation obeys, so that a proof asks for a law by one name whatever the type:
 
 | Class | Holds | Adds the law |
 |:---|:---|:---|
@@ -28,7 +28,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **A class is a proposition, and its fields are its laws.** A field is read behind the name of its class: `Monoid.identity`, `Group.inverse`.
 - **A class gives the laws of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Semi.Group.associativity` are found without being asked for.
 
-`From JW Require Import Algebra.All` brings the fourteen classes. An instance comes with the file of its type, `Nat0_add_monoid` with `Nat0`. The examples on this page are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
+`From Principia Require Import Algebra.All` brings the fourteen classes. An instance comes with the file of its type, `Nat0_add_monoid` with `Nat0`. The examples on this page are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
 
 ---
 
@@ -173,8 +173,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 At a concrete operation, the instance is found from the goal. A law stated over a class is proved once and holds at every instance:
 
 ```
-From JW Require Import Algebra.All.
-From JW Require Import Coding.All.
+From Principia Require Import Algebra.All.
+From Principia Require Import Coding.All.
 
 Definition zero_changes_nothing
   : forall (n : Nat0), (0 + n = n /\ n + 0 = n)%n0

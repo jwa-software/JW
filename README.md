@@ -3,23 +3,23 @@ SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 
-# JW
+# Principia
 Library for Rocq
 
-A general-purpose Rocq library in layers, under the logical root `JW`. Import a layer with `From JW Require Import <Layer>.All`, or everything with `From JW Require Import All`.
+A general-purpose Rocq library in layers, under the logical root `Principia`. Import a layer with `From Principia Require Import <Layer>.All`, or everything with `From Principia Require Import All`.
 
 ---
 
 ## Install a release
 
-Numbered releases are published as the opam package **`rocq-jw`** in the repository [`jwa-software/opam-repository`](https://github.com/jwa-software/opam-repository). Add it to your switch once, then install a version by its number:
+Numbered releases are published as the opam package **`rocq-principia`** in the repository [`jwa-software/opam-repository`](https://github.com/jwa-software/opam-repository). Add it to your switch once, then install a version by its number:
 
 ```
 opam repository add jwa-software git+https://github.com/jwa-software/opam-repository.git
-opam install rocq-jw.0.7.0
+opam install rocq-principia.0.17.0
 ```
 
-[Changelog](CHANGELOG.md) lists what each version adds, changes and removes, from 0.4.2 on. [Usage](docs/usage.md) shows how a project of your own then declares the library and imports it. The sections below are for building JW itself from this repository.
+[Changelog](CHANGELOG.md) lists what each version adds, changes and removes, from 0.4.2 on. [Usage](docs/usage.md) shows how a project of your own then declares the library and imports it. The sections below are for building Principia itself from this repository.
 
 ---
 
@@ -37,13 +37,13 @@ An opam switch holding these packages, all from the default opam repository:
 and opam 2.2 or later, for `make deps`. The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From a fresh opam installation:
 
 ```
-opam switch create JW ocaml-base-compiler.5.4.1
-eval $(opam env --switch=JW)
+opam switch create Principia ocaml-base-compiler.5.4.1
+eval $(opam env --switch=Principia)
 make deps
 make
 ```
 
-`make deps` installs what `opam/rocq-jw.opam` declares into the active switch. Every other `make` target runs its command inside the switch through `opam exec`, so the shell need not have run `opam env` for those.
+`make deps` installs what `opam/rocq-principia.opam` declares into the active switch. Every other `make` target runs its command inside the switch through `opam exec`, so the shell need not have run `opam env` for those.
 
 ---
 
@@ -54,12 +54,12 @@ make
 | `make` | Compiles every layer to `.vo` under `_build/default/theories/`, the test suite, and the library extracted to OCaml under `_build/default/extraction/`. Silent on success. | After any change to a `.v` or `dune` file. |
 | `make test` | Runs the tests that execute: the extracted OCaml on known values. CI runs it after the build. | After `make`, before committing. |
 | `opam exec -- dune build theories/Types` | Compiles one layer and the layers it depends on. | Iterating on a single layer. |
-| `make opam` | Regenerates `opam/rocq-jw.opam` from `dune-project`, rewriting it in place. | After changing a field of `dune-project` that ends up in the opam file: version, depends, synopsis, description, authors, maintainers, license, source, tags. |
+| `make opam` | Regenerates `opam/rocq-principia.opam` from `dune-project`, rewriting it in place. | After changing a field of `dune-project` that ends up in the opam file: version, depends, synopsis, description, authors, maintainers, license, source, tags. |
 | `make fmt-check` | Prints the formatting diff of the `dune` and OCaml files without touching them; CI runs it. The OCaml files need `ocamlformat` 0.30.0, the version `.ocamlformat` pins, which `make deps` installs. | Before committing, to see what `make fmt` would change. |
 | `make fmt` | Reformats the `dune` and OCaml files in place. `.v` files are never touched. | When `make fmt-check` reports a diff you agree with. |
 | `opam exec -- dune build @install` | Builds exactly what an opam installation of the package would build. | Before a release, as a self-check. |
 | `make clean` | Deletes `_build/`. | When a build result looks stale or inconsistent. |
-| `make deps` | Installs the dependencies declared in `opam/rocq-jw.opam` into the active switch, `ocamlformat` among them. Needs opam 2.2 or later. | Once, on a new switch, and again whenever another project has changed the version of one of them. |
+| `make deps` | Installs the dependencies declared in `opam/rocq-principia.opam` into the active switch, `ocamlformat` among them. Needs opam 2.2 or later. | Once, on a new switch, and again whenever another project has changed the version of one of them. |
 
 ---
 
@@ -96,7 +96,7 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 
 ## Tests
 
-`test/` is the theory `jw_test`, **not part of the library**: `make` builds it, an opam installation leaves it out.
+`test/` is the theory `principia_test`, **not part of the library**: `make` builds it, an opam installation leaves it out.
 
 - **One file per umbrella** (`TypesAll.v`, `CodingMachineAll.v`, ...), each importing that umbrella alone. An umbrella defines nothing, so only an import in isolation shows whether it forwards everything it should.
 - **The laws of `=` are named in full**, as `Identity.reflexivity` and `Identity.transitivity`, not as `refl` and `trans`. Those come from `Core.Tactic`, which a data umbrella does not forward, and a notation would find the law even where the umbrella fails to.
@@ -106,7 +106,7 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 
 ## License
 
-JW is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE)), and is available under a **commercial license** ([`COMMERCIAL.md`](COMMERCIAL.md)).
+Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE)), and is available under a **commercial license** ([`COMMERCIAL.md`](COMMERCIAL.md)).
 
-- **Free for any noncommercial purpose:** research, teaching, study and personal projects, and any use by an educational institution or a public research organization, whatever its funding. You may change JW and build on it, and your own work may take any license; the part of JW in it keeps these terms and the `Required Notice:` line at the top of [`LICENSE`](LICENSE).
+- **Free for any noncommercial purpose:** research, teaching, study and personal projects, and any use by an educational institution or a public research organization, whatever its funding. You may change Principia and build on it, and your own work may take any license; the part of Principia in it keeps these terms and the `Required Notice:` line at the top of [`LICENSE`](LICENSE).
 - **Commercial use needs a commercial license.** Write to [licensing@junzhewang.de](mailto:licensing@junzhewang.de).
