@@ -49,6 +49,8 @@ Local Notation "0" := Zero (only parsing).
 Local Notation "+ p" := (Positive p)
   (at level 35, right associativity, only parsing).
 
+Local Abbreviation two := (Nat.Successor Nat.One) (only parsing).
+
 (* Nat0.add *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition add := fun (m : Nat0) (n : Nat0) .
@@ -326,14 +328,14 @@ End append. (* Nat0.append *)
 (* [n] with its lowest bit dropped. *)
 (* Nat0.halve *)
 (* [Nat0 -> Nat0] *)
-Definition halve := fun (n : Nat0) . n /. (Nat.Successor Nat.One).
+Definition halve := fun (n : Nat0) . n /. two.
 
 Module shift. (* Nat0.shift *)
 
 (* [n] with [k] 0s appended, [n * 2 ^ k]. *)
 (* Nat0.shift.left *)
 (* [Nat0 -> Nat0 -> Nat0] *)
-Definition left := fun (n : Nat0) (k : Nat0) . n * (+ (Nat.Successor Nat.One)) ^ k.
+Definition left := fun (n : Nat0) (k : Nat0) . n * (+ two) ^ k.
 
 (* [n] with its [k] lowest bits dropped. *)
 (* Nat0.shift.right *)
@@ -341,7 +343,7 @@ Definition left := fun (n : Nat0) (k : Nat0) . n * (+ (Nat.Successor Nat.One)) ^
 Definition right := fun (n : Nat0) (k : Nat0) .
   match k with
   | 0    => n
-  | + k' => n /. (Nat.Successor Nat.One ^ k')%n
+  | + k' => n /. (two ^ k')%n
   end.
 
 End shift. (* Nat0.shift *)
@@ -357,12 +359,12 @@ Definition Divides := fun (d : Nat0) (n : Nat0) .
 
 (* Nat0.Even *)
 (* [Nat0 -> Prop] *)
-Definition Even := fun (n : Nat0) . Divides (+ (Nat.Successor Nat.One)) n.
+Definition Even := fun (n : Nat0) . Divides (+ two) n.
 
 (* Nat0.Odd *)
 (* [Nat0 -> Prop] *)
 Definition Odd := fun (n : Nat0) .
-  forsome (k : Nat0), (+ Nat.One) + ((+ (Nat.Successor Nat.One)) * k) = n.
+  forsome (k : Nat0), ((+ two) * k) + (+ Nat.One) = n.
 
 (* [divides d n] decides [Divides d n]: zero divides zero alone, and a
  * positive [d] divides [n] when it leaves no remainder.
@@ -437,7 +439,7 @@ Definition Prime := fun (p : Nat0) .
 (* [Nat0 -> Nat -> Bool] *)
 Fixpoint trial (n : Nat0) (d : Nat) : Bool :=
   match d with
-  | Nat.One          => divides (+ (Nat.Successor Nat.One)) n
+  | Nat.One          => divides (+ two) n
   | Nat.Successor d' => Bool.or (divides (+ (Nat.Successor d)) n) (trial n d')
   end.
 
@@ -451,11 +453,11 @@ Module test. (* Nat0.test *)
 
 (* Nat0.test.even *)
 (* [Nat0 -> Bool] *)
-Definition even := fun (n : Nat0) . divides (+ (Nat.Successor Nat.One)) n.
+Definition even := fun (n : Nat0) . divides (+ two) n.
 
 (* Nat0.test.odd *)
 (* [Nat0 -> Bool] *)
-Definition odd := fun (n : Nat0) . equal_to (n %. (Nat.Successor Nat.One)) (+ Nat.One).
+Definition odd := fun (n : Nat0) . equal_to (n %. two) (+ Nat.One).
 
 (* Bit [i] of [n], [true] for 1, counted from 0 at the lowest bit. *)
 (* Nat0.test.bit *)
@@ -764,20 +766,15 @@ Proof.
     quod idem est.
 Qed.
 
-(* Nat0.addition.identity *)
-Theorem identity
-  : forall (n : Nat0), (0 + n = n) /\ (n + 0 = n).
-Proof.
-  intros n.
-  divide et impera.
-  - simpl in |- *.
-    quod idem est.
-  - leibniz (addition.commutativity n 0) in |- *.
-    simpl in |- *.
-    quod idem est.
-Qed.
-
 Module left. (* Nat0.addition.left *)
+
+(* Nat0.addition.left.identity *)
+Theorem identity : forall (n : Nat0), 0 + n = n.
+Proof.
+  intro n.
+  simpl in |- *.
+  quod idem est.
+Qed.
 
 (* Nat0.addition.left.cancellation *)
 Theorem cancellation
@@ -839,6 +836,14 @@ Qed.
 End left. (* Nat0.addition.left *)
 
 Module right. (* Nat0.addition.right *)
+
+(* Nat0.addition.right.identity *)
+Theorem identity : forall (n : Nat0), n + 0 = n.
+Proof.
+  intro n.
+  leibniz (addition.commutativity &n 0) in |- *.
+  ipso (addition.left.identity &n).
+Qed.
 
 (* Nat0.addition.right.cancellation *)
 Theorem cancellation
@@ -914,6 +919,16 @@ Qed.
 End order. (* Nat0.addition.right.order *)
 
 End right. (* Nat0.addition.right *)
+
+(* Nat0.addition.identity *)
+Theorem identity
+  : forall (n : Nat0), (0 + n = n) /\ (n + 0 = n).
+Proof.
+  intro n.
+  divide et impera.
+  - ipso (addition.left.identity &n).
+  - ipso (addition.right.identity &n).
+Qed.
 
 (* Nat0.addition.cancellativity *)
 Theorem cancellativity
@@ -1187,7 +1202,7 @@ Proof.
 Qed.
 
 (* Nat0.multiplication.left.doubling *)
-Theorem doubling : forall (n : Nat0), (+ Nat.Successor Nat.One) * n = n + n.
+Theorem doubling : forall (n : Nat0), (+ two) * n = n + n.
 Proof.
   intro n.
   match &n with | | q end.
@@ -1488,8 +1503,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    match (Nat.multiplication.identity (&x ^ &p)%n) with | _ r end.
-    leibniz &r in |- *.
+    leibniz (Nat.multiplication.right.identity (&x ^ &p)%n) in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -1768,12 +1782,12 @@ Proof.
     {
       simpl LessThan in |- *.
       exists &k'.
-      lemma two : (+ Nat.One) + (+ &k') = + (Nat.Successor &k').
+      lemma successor : (+ Nat.One) + (+ &k') = + (Nat.Successor &k').
       {
         simpl in |- *.
         quod idem est.
       }
-      leibniz (addition.associativity &m (+ Nat.One) (+ &k')), &two in |- *.
+      leibniz (addition.associativity &m (+ Nat.One) (+ &k')), &successor in |- *.
       ipso &e.
     }
     ipso (disjoin _, &facto).
@@ -1789,8 +1803,7 @@ Proof.
   intros k q b r hq hr.
   let proof step := addition.order.strict.monotonicity (&k * &q) &r &k &hr.
   match (multiplication.distributivity.over.addition &k &q (+ Nat.One)) with | spread _ end.
-  match (multiplication.identity &k) with | _ one end.
-  leibniz &one in &spread.
+  leibniz (multiplication.right.identity &k) in &spread.
   leibniz <- &spread in &step.
   let proof next :=
     multiplication.left.order.monotonicity &k (&q + (+ Nat.One)) &b (order.succession &q &b &hq).
@@ -2298,8 +2311,7 @@ Proof.
       modus aequans (comparison.strict.specification &n &m), &t |- l.
       let proof s := @subtraction.saturating.specification &m &n (disjoin _, &l).
       leibniz &z in &s.
-      match (addition.identity &n) with | _ r end.
-      leibniz &r in &s.
+      leibniz (addition.right.identity &n) in &s.
       ex (order.strict.distinction &l &s) quodlibet.
   - intro h.
     ipso (subtraction.saturating.truncation &h).
@@ -2522,8 +2534,7 @@ Proof.
   leibniz e in reconstruction.
   match (multiplication.annihilation (+ g)) with | annihilation _ end.
   leibniz &annihilation in reconstruction.
-  match (addition.identity ((+ d) %. g)) with | identity _ end.
-  leibniz &identity in reconstruction.
+  leibniz (addition.left.identity ((+ d) %. g)) in reconstruction.
   let proof bound := division.nat.remainder.boundedness d g.
   leibniz reconstruction in bound.
   match h with | k hk end.
@@ -2663,8 +2674,7 @@ Proof.
       {
         let proof m
           := multiplication.left.order.strict.monotonicity &q (Positive Nat.One) (Positive &d) &one.
-        match (multiplication.identity (Positive &q)) with | _ right end.
-        leibniz &right in &m.
+        leibniz (multiplication.right.identity (Positive &q)) in &m.
         ipso &m.
       }
       lemma padded : Positive &q * Positive &d <= &n.
@@ -2912,8 +2922,7 @@ Proof.
   : ((k * (+ d)) + 0 = n) /\ 0 < (+ d).
   {
     divide et impera.
-    - match (addition.identity (k * (+ d))) with | _ vanishing end.
-      leibniz vanishing in |- *.
+    - leibniz (addition.right.identity (k * (+ d))) in |- *.
       leibniz (multiplication.commutativity k (+ d)) in |- *.
       ipso hk.
     - simpl ( _ < _ ) in |- *.
@@ -3027,8 +3036,7 @@ Proof.
     {
       match (multiplication.distributivity.over.addition (+ &d) &q (+ Nat.One))
         with | _ distributed end.
-      match (multiplication.identity (+ &d)) with | one _ end.
-      leibniz &distributed, &one in |- *.
+      leibniz &distributed, (multiplication.left.identity (+ &d)) in |- *.
       ipso (addition.order.strict.monotonicity (&q * (+ &d)) &r (+ &d) &below).
     }
     let proof f := Closure.Reflexive.left.absorption &h &next.
@@ -3065,8 +3073,7 @@ Proof.
     match (multiplication.distributivity.over.addition (+ &d) (&n /. &d) (+ Nat.One))
       with | _ right end.
     leibniz &right in |- *.
-    match (multiplication.identity (+ &d)) with | left _ end.
-    leibniz &left in |- *.
+    leibniz (multiplication.left.identity (+ &d)) in |- *.
     leibniz
       (addition.associativity ((&n /. &d) * (+ &d)) (+ &d) (&n %. &d)),
       (addition.commutativity (+ &d) (&n %. &d)),
@@ -3114,13 +3121,11 @@ Proof.
   match (division.specification &n &d) with | e _ end.
   lemma sum : (((n /. d) + (+ Nat.One)) * (+ d)) + 0 = n + (+ Nat.One).
   {
-    match (addition.identity (((&n /. &d) + (+ Nat.One)) * (+ &d))) with | _ right end.
-    leibniz &right in |- *.
+    leibniz (addition.right.identity (((&n /. &d) + (+ Nat.One)) * (+ &d))) in |- *.
     match (multiplication.distributivity.over.addition (+ &d) (&n /. &d) (+ Nat.One))
       with | _ distributed end.
     leibniz &distributed in |- *.
-    match (multiplication.identity (+ &d)) with | left _ end.
-    leibniz &left in |- *.
+    leibniz (multiplication.left.identity (+ &d)) in |- *.
     lemma stepped : ((n /. d) * (+ d)) + ((n %. d) + (+ Nat.One)) = n + (+ Nat.One).
     {
       leibniz <- (addition.associativity ((&n /. &d) * (+ &d)) (&n %. &d) (+ Nat.One)), &e in |- *.
@@ -3328,8 +3333,7 @@ Theorem invariance
 Proof.
   intros a b d h.
   leibniz <- (modulo.sum.right.absorption &a &b &d), &h in |- *.
-  match (addition.identity &a) with | _ right end.
-  leibniz &right in |- *.
+  leibniz (addition.right.identity &a) in |- *.
   quod idem est.
 Qed.
 
@@ -3416,9 +3420,9 @@ Proof.
     }
     lemma sum : ((+ Nat.One) * (+ d)) + 0 = + d.
     {
-      match (multiplication.identity (+ &d)) with | left _ end.
-      match (addition.identity ((+ Nat.One) * (+ &d))) with | _ right end.
-      leibniz &right, &left in |- *.
+      leibniz
+        (addition.right.identity ((+ Nat.One) * (+ &d))), (multiplication.left.identity (+ &d))
+        in |- *.
       quod idem est.
     }
     match (division.uniqueness (+ &d) &d (+ Nat.One) 0 (conjoin &sum, &positive))
@@ -3605,8 +3609,7 @@ Proof.
     match (multiplication.annihilation k2) with | w1 w2 end.
     leibniz w1 in e2.
     leibniz <- e1 in e2.
-    match (addition.identity n) with | i1 i2 end.
-    leibniz i1 in e2.
+    leibniz (addition.left.identity n) in e2.
     leibniz <- e2 in |- *.
     ipso (divisibility.top 0).
   - match (Closure.Reflexive.totality k1 k2) with
@@ -3632,9 +3635,8 @@ Proof.
       end.
       * leibniz &eq in e2.
         leibniz &e1 in e2.
-        match (addition.identity m) with | i1 i2 end.
         let proof e3
-          := trans i2, e2.
+          := trans (addition.right.identity m), e2.
         let proof e4
           := addition.left.cancellation e3.
         leibniz <- e4 in |- *.
@@ -3647,10 +3649,8 @@ Proof.
         simpl ( _ < _ ) in mono.
         match mono with | j ej end.
         leibniz (addition.associativity m n (+ j)) in ej.
-        match (addition.identity m) with | i1 i2 end.
-        symm in i2.
         let proof e3
-          := trans ej, i2.
+          := trans ej, (symm (addition.right.identity m)).
         let proof e4
           := addition.left.cancellation e3.
         let proof pos
@@ -3736,8 +3736,7 @@ Proof.
     : ((k * (+ d)) + 0 = n) /\ 0 < (+ d).
     {
       divide et impera.
-      - match (addition.identity (k * (+ d))) with | _ vanishing end.
-        leibniz vanishing in |- *.
+      - leibniz (addition.right.identity (k * (+ d))) in |- *.
         leibniz (multiplication.commutativity k (+ d)) in |- *.
         ipso hk.
       - simpl ( _ < _ ) in |- *.
@@ -3752,8 +3751,7 @@ Proof.
     exists (n /. d).
     let proof r := division.dividend.reconstruction n d.
     leibniz e in r.
-    match (addition.identity ((n /. d) * (+ d))) with | _ vanishing end.
-    leibniz vanishing in r.
+    leibniz (addition.right.identity ((n /. d) * (+ d))) in r.
     leibniz (multiplication.commutativity (+ d) (n /. d)) in |- *.
     ipso r.
 Qed.
@@ -4782,7 +4780,7 @@ Proof.
   - simpl trial in |- *.
     divide et impera.
     + intro h.
-      modus aequans (divisibility.reflection (+ (Nat.Successor Nat.One)) n), h |- dv.
+      modus aequans (divisibility.reflection (+ two) n), h |- dv.
       exists Nat.One.
       divide et impera.
       * ipso (disjoin (refl Nat.One), _).
@@ -4793,7 +4791,7 @@ Proof.
       simpl ( _ <= _ )%n in bounded.
       match bounded with | same | below end.
       * leibniz same in dv.
-        match (divisibility.reflection (+ (Nat.Successor Nat.One)) n) with | _ back end.
+        match (divisibility.reflection (+ two) n) with | _ back end.
         ipso (back dv).
       * simpl ( _ < _ )%n in below.
         match below with | k ek end.
@@ -4892,7 +4890,7 @@ Proof.
               ex ej quodlibet.
            ++ match q with | | e end.
               ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
-              ** match (positive.order.embedding (Nat.Successor e) (Nat.Successor Nat.One)) with
+              ** match (positive.order.embedding (Nat.Successor e) two) with
                  | forth _
                  end.
                  let proof small := Nat.successor.order.monotonicity.inversion (forth below).
@@ -5060,7 +5058,7 @@ Proof.
               simpl in |- *.
               quod idem est.
            ++ intros k hk.
-              match (divisibility.bound k (Nat.Successor Nat.One) hk) with | same | below end.
+              match (divisibility.bound k two hk) with | same | below end.
               ** ipso (disjoin _, same).
               ** match k with | | q end.
                  --- simpl Divides in hk.
@@ -5071,7 +5069,7 @@ Proof.
                      +++ ipso (disjoin (refl (+ Nat.One)), _).
                      +++ match (positive.order.embedding
                                   (Nat.Successor e)
-                                  (Nat.Successor Nat.One)) with
+                                  two) with
                          | forth _
                          end.
                          let proof small := Nat.successor.order.monotonicity.inversion (forth below).
@@ -5142,13 +5140,13 @@ Qed.
 
 (* Nat0.primality.parity *)
 Theorem parity
-  : forall (p : Nat0), Prime p -> Even p -> p = + (Nat.Successor Nat.One).
+  : forall (p : Nat0), Prime p -> Even p -> p = + two.
 Proof.
   intros p h ev.
   simpl Prime in h.
   match h with | _ only end.
   simpl Even in ev.
-  match (only (+ (Nat.Successor Nat.One)) ev) with | one | whole end.
+  match (only (+ two) ev) with | one | whole end.
   - let proof one' := positive.injectivity one.
     ex one' quodlibet.
   - ipso whole.
@@ -5182,7 +5180,7 @@ Proof.
   - match p with | | p' end.
     + ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
     + match p' with | | d end.
-      * match (primality.reflection (+ (Nat.Successor Nat.One))) with | forth _ end.
+      * match (primality.reflection (+ two)) with | forth _ end.
         ipso (disjoin (forth (refl true)), _).
       * match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried.
         -- match (compositeness.reflection (+ (Nat.Successor (Nat.Successor d)))) with
@@ -5236,7 +5234,7 @@ Proof.
           match even with | k e end.
           simpl Odd in |- *.
           exists k.
-          leibniz e in |- *.
+          leibniz e, (addition.commutativity (+ &p') (+ Nat.One)) in |- *.
           simpl in |- *.
           quod idem est.
         }
@@ -5245,22 +5243,23 @@ Proof.
         {
           simpl Odd in odd.
           match odd with | k e end.
+          leibniz (addition.commutativity ((+ two) * &k) (+ Nat.One)) in &e.
           simpl Even in |- *.
           simpl Divides in |- *.
           exists ((+ Nat.One) + k).
           leibniz
             (multiplication.left.distributivity.over.addition
-                (+ (Nat.Successor Nat.One))
+                (+ two)
                 (+ Nat.One)
                 k) in |- *.
           lemma facto
-          : ((+ Nat.One) + (+ Nat.One)) + ((+ (Nat.Successor Nat.One)) * &k)
+          : ((+ Nat.One) + (+ Nat.One)) + ((+ two) * &k)
           = (+ (Nat.Successor &p')).
           {
             leibniz (addition.associativity
                         (+ Nat.One)
                         (+ Nat.One)
-                        ((+ (Nat.Successor Nat.One)) * k)) in |- *.
+                        ((+ two) * k)) in |- *.
             leibniz e in |- *.
             simpl in |- *.
             quod idem est.
@@ -5290,7 +5289,7 @@ Theorem reflection : forall (n : Nat0), test.even n = true <-> Even n.
 Proof.
   intros n.
   simpl test.even, Even in |- *.
-  ipso (divisibility.reflection (+ (Nat.Successor Nat.One)) n).
+  ipso (divisibility.reflection (+ two) n).
 Qed.
 
 End even. (* Nat0.parity.even *)
@@ -5308,25 +5307,27 @@ Proof.
   simpl Even in |- *.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
+  leibniz (addition.commutativity ((+ two) * &k1) (+ Nat.One)) in &e1.
+  leibniz (addition.commutativity ((+ two) * &k2) (+ Nat.One)) in &e2.
   simpl Divides in |- *.
   exists ((+ Nat.One) + (k1 + k2)).
   symm in e1, e2.
   leibniz e1, e2 in |- *.
   leibniz (multiplication.left.distributivity.over.addition
-              (+ (Nat.Successor Nat.One))
+              (+ two)
               (+ Nat.One)
               (k1 + k2)) in |- *.
   leibniz (multiplication.left.distributivity.over.addition
-              (+ (Nat.Successor Nat.One))
+              (+ two)
               k1
               k2) in |- *.
   lemma facto
-  : ((+ Nat.One) + (+ Nat.One)) + (((+ (Nat.Successor Nat.One)) * &k1) + ((+ (Nat.Successor Nat.One)) * &k2))
-  = ((+ Nat.One) + ((+ (Nat.Successor Nat.One)) * &k1)) + ((+ Nat.One) + ((+ (Nat.Successor Nat.One)) * &k2)).
+  : ((+ Nat.One) + (+ Nat.One)) + (((+ two) * &k1) + ((+ two) * &k2))
+  = ((+ Nat.One) + ((+ two) * &k1)) + ((+ Nat.One) + ((+ two) * &k2)).
   {
     leibniz (addition.interchange
-                (+ Nat.One) ((+ (Nat.Successor Nat.One)) * k1)
-                (+ Nat.One) ((+ (Nat.Successor Nat.One)) * k2)) in |- *.
+                (+ Nat.One) ((+ two) * k1)
+                (+ Nat.One) ((+ two) * k2)) in |- *.
     quod idem est.
   }
   ipso facto.
@@ -5342,43 +5343,37 @@ Proof.
   divide et impera.
   - intro e.
     modus aequans
-      (Ordered.comparison.equality.reflection (n %. (Nat.Successor Nat.One)) (+ Nat.One)),
+      (Ordered.comparison.equality.reflection (n %. two) (+ Nat.One)),
       e
     |- r1.
     simpl Odd in |- *.
-    exists (n /. (Nat.Successor Nat.One)).
-    let proof r := division.dividend.reconstruction n (Nat.Successor Nat.One).
+    exists (n /. two).
+    let proof r := division.dividend.reconstruction n two.
     leibniz r1 in r.
-    leibniz (addition.commutativity
-               (+ Nat.One)
-               ((+ (Nat.Successor Nat.One)) * (n /. (Nat.Successor Nat.One)))) in |- *.
     leibniz (multiplication.commutativity
-               (+ (Nat.Successor Nat.One))
-               (n /. (Nat.Successor Nat.One))) in |- *.
+               (+ two)
+               (n /. two)) in |- *.
     ipso r.
   - intro h.
     simpl Odd in h.
     match h with | k hk end.
     lemma witness
-    : ((k * (+ (Nat.Successor Nat.One))) + (+ Nat.One) = n)
-      /\ (+ Nat.One) < (+ (Nat.Successor Nat.One)).
+    : ((k * (+ two)) + (+ Nat.One) = n)
+      /\ (+ Nat.One) < (+ two).
     {
       divide et impera.
-      - leibniz (multiplication.commutativity k (+ (Nat.Successor Nat.One))) in |- *.
-        leibniz (addition.commutativity
-                   ((+ (Nat.Successor Nat.One)) * k)
-                   (+ Nat.One)) in |- *.
+      - leibniz (multiplication.commutativity k (+ two)) in |- *.
         ipso hk.
       - simpl ( _ < _ ) in |- *.
         exists Nat.One.
         simpl in |- *.
         quod idem est.
     }
-    match (division.uniqueness n (Nat.Successor Nat.One) k (+ Nat.One) witness) with
+    match (division.uniqueness n two k (+ Nat.One) witness) with
     | _ rest
     end.
     match (Ordered.comparison.equality.reflection
-             (n %. (Nat.Successor Nat.One))
+             (n %. two)
              (+ Nat.One)) with
     | _ back
     end.
@@ -5395,12 +5390,12 @@ Proof.
   intro h.
   match h with | he ho end.
   simpl Even in he.
-  modus aequans (divisibility.remainder n (Nat.Successor Nat.One)), he |- zero.
+  modus aequans (divisibility.remainder n two), he |- zero.
   match (parity.odd.reflection n) with | _ back end.
   let proof o := back ho.
   simpl test.odd in o.
   modus aequans
-    (Ordered.comparison.equality.reflection (n %. (Nat.Successor Nat.One)) (+ Nat.One)),
+    (Ordered.comparison.equality.reflection (n %. two) (+ Nat.One)),
     o
   |- one.
   leibniz zero in one.
@@ -5507,16 +5502,14 @@ Theorem addition
 Proof.
   intros m n.
   match n with | | p end.
-  - match (addition.identity m) with | _ vanishing end.
-    leibniz vanishing in |- *.
+  - leibniz (addition.right.identity m) in |- *.
     let proof f1 : fibonacci (++ 0) = + Nat.One := refl (+ Nat.One).
     leibniz f1 in |- *.
     leibniz fibonacci.zero in |- *.
     leibniz (multiplication.right.identity (fibonacci (++ m))) in |- *.
     match (multiplication.annihilation (fibonacci m)) with | _ none end.
     leibniz none in |- *.
-    match (addition.identity (fibonacci (++ m))) with | _ vanishing' end.
-    leibniz vanishing' in |- *.
+    leibniz (addition.right.identity (fibonacci (++ m))) in |- *.
     quod idem est.
   - lemma core
     : forall (q : Nat) (a : Nat0),
@@ -5837,7 +5830,7 @@ Theorem retraction
   : forall (bit : Bool) (n : Nat0), halve (append.bit bit n) = n.
 Proof.
   intros bit n.
-  lemma twice : &n * (+ (Nat.Successor Nat.One)) = &n + &n.
+  lemma twice : &n * (+ two) = &n + &n.
   {
     lemma facto : &n * ((+ Nat.One) + (+ Nat.One)) = &n + &n.
     {
@@ -5850,33 +5843,32 @@ Proof.
   simpl halve in |- *.
   match &bit with | true | false end.
   -
-    lemma sum : &n * (+ (Nat.Successor Nat.One)) + (+ Nat.One) = append.bit true &n.
+    lemma sum : &n * (+ two) + (+ Nat.One) = append.bit true &n.
     {
       leibniz &twice, (addition.commutativity (&n + &n) (+ Nat.One)) in |- *.
       simpl append.bit in |- *.
       ipso (incrementation.specification (&n + &n)).
     }
-    lemma below : (+ Nat.One) < + (Nat.Successor Nat.One).
+    lemma below : (+ Nat.One) < + two.
     {
       simpl LessThan in |- *.
       exists Nat.One.
       simpl in |- *.
       quod idem est.
     }
-    match (division.uniqueness (append.bit true &n) (Nat.Successor Nat.One) &n (+ Nat.One)
+    match (division.uniqueness (append.bit true &n) two &n (+ Nat.One)
       (conjoin &sum, &below))
     with | quotient _ end.
     ipso &quotient.
   -
-    lemma sum : &n * (+ (Nat.Successor Nat.One)) + 0 = append.bit false &n.
+    lemma sum : &n * (+ two) + 0 = append.bit false &n.
     {
-      match (addition.identity (&n * (+ (Nat.Successor Nat.One)))) with | _ right end.
-      leibniz &right, &twice in |- *.
+      leibniz (addition.right.identity (&n * (+ two))), &twice in |- *.
       simpl append.bit in |- *.
       quod idem est.
     }
-    match (division.uniqueness (append.bit false &n) (Nat.Successor Nat.One) &n 0
-      (conjoin &sum, (addition.right.order.positivity 0 (Nat.Successor Nat.One))))
+    match (division.uniqueness (append.bit false &n) two &n 0
+      (conjoin &sum, (addition.right.order.positivity 0 two)))
     with | quotient _ end.
     ipso &quotient.
 Qed.
@@ -5887,13 +5879,13 @@ Module strict. (* Nat0.halving.strict *)
 Theorem boundedness : forall (p : Nat), halve (+ p) < + p.
 Proof.
   intro p.
-  let proof r := division.dividend.reconstruction (+ &p) (Nat.Successor Nat.One).
+  let proof r := division.dividend.reconstruction (+ &p) two.
   simpl halve in |- *.
-  match ((+ &p) /. (Nat.Successor Nat.One)) with | Zero | Positive q end |- e.
+  match ((+ &p) /. two) with | Zero | Positive q end |- e.
   -
     ipso (addition.right.order.positivity 0 &p).
   -
-    lemma twice : (+ &q) * (+ (Nat.Successor Nat.One)) = (+ &q) + (+ &q).
+    lemma twice : (+ &q) * (+ two) = (+ &q) + (+ &q).
     {
       lemma facto : (+ &q) * ((+ Nat.One) + (+ Nat.One)) = (+ &q) + (+ &q).
       {
@@ -5905,10 +5897,9 @@ Proof.
     }
     leibniz &twice in &r.
     simpl LessThan in |- *.
-    match ((+ &p) %. (Nat.Successor Nat.One)) with | Zero | Positive s end |- f.
+    match ((+ &p) %. two) with | Zero | Positive s end |- f.
     +
-      match (addition.identity ((+ &q) + (+ &q))) with | _ right end.
-      leibniz &right in &r.
+      leibniz (addition.right.identity ((+ &q) + (+ &q))) in &r.
       exists &q.
       ipso &r.
     +
@@ -5938,14 +5929,14 @@ Proof.
     simpl shift.left, shift.right in |- *.
     simpl power in |- *.
     lemma sum
-      : &n * (+ (Nat.Successor Nat.One ^ &k')%n) + 0 = &n * (+ (Nat.Successor Nat.One ^ &k')%n).
+      : &n * (+ (two ^ &k')%n) + 0 = &n * (+ (two ^ &k')%n).
     {
-      match (addition.identity (&n * (+ (Nat.Successor Nat.One ^ &k')%n))) with | _ right end.
+      let proof right := addition.right.identity (&n * (+ (two ^ &k')%n)).
       ipso &right.
     }
-    match (division.uniqueness (&n * (+ (Nat.Successor Nat.One ^ &k')%n))
-      (Nat.Successor Nat.One ^ &k')%n &n 0
-      (conjoin &sum, (addition.right.order.positivity 0 (Nat.Successor Nat.One ^ &k')%n)))
+    match (division.uniqueness (&n * (+ (two ^ &k')%n))
+      (two ^ &k')%n &n 0
+      (conjoin &sum, (addition.right.order.positivity 0 (two ^ &k')%n)))
     with | quotient _ end.
     ipso &quotient.
 Qed.
@@ -5954,29 +5945,29 @@ Module left. (* Nat0.shifting.left *)
 
 (* Nat0.shifting.left.doubling *)
 Theorem doubling
-  : forall (n : Nat0), shift.left n (+ Nat.One) = (+ (Nat.Successor Nat.One)) * n.
+  : forall (n : Nat0), shift.left n (+ Nat.One) = (+ two) * n.
 Proof.
   intro n.
   simpl shift.left in |- *.
   simpl in |- *.
-  ipso (multiplication.commutativity &n (+ (Nat.Successor Nat.One))).
+  ipso (multiplication.commutativity &n (+ two)).
 Qed.
 
 (* Nat0.shifting.left.successor *)
 Theorem successor
   : forall (n : Nat0) (k : Nat),
       shift.left n (+ (Nat.Successor k))
-      = shift.left ((+ (Nat.Successor Nat.One)) * n) (+ k).
+      = shift.left ((+ two) * n) (+ k).
 Proof.
   intros n k.
   lemma facto
-    : &n * ((+ (Nat.Successor Nat.One)) * (+ (Nat.Successor Nat.One ^ &k)%n))
-      = ((+ (Nat.Successor Nat.One)) * &n) * (+ (Nat.Successor Nat.One ^ &k)%n).
+    : &n * ((+ two) * (+ (two ^ &k)%n))
+      = ((+ two) * &n) * (+ (two ^ &k)%n).
   {
     leibniz
       <- (multiplication.associativity
-            &n (+ (Nat.Successor Nat.One)) (+ (Nat.Successor Nat.One ^ &k)%n)),
-      (multiplication.commutativity &n (+ (Nat.Successor Nat.One)))
+            &n (+ two) (+ (two ^ &k)%n)),
+      (multiplication.commutativity &n (+ two))
       in |- *.
     quod idem est.
   }
@@ -5989,7 +5980,7 @@ Theorem multiplication
 Proof.
   intros n k.
   simpl shift.left in |- *.
-  leibniz (multiplication.left.identity ((+ (Nat.Successor Nat.One)) ^ &k)) in |- *.
+  leibniz (multiplication.left.identity ((+ two) ^ &k)) in |- *.
   quod idem est.
 Qed.
 
@@ -6000,9 +5991,9 @@ Proof.
   intros n a b.
   simpl shift.left in |- *.
   leibniz
-    (exponentiation.addition.homomorphism (+ (Nat.Successor Nat.One)) &a &b),
+    (exponentiation.addition.homomorphism (+ two) &a &b),
     <- (multiplication.associativity
-         &n ((+ (Nat.Successor Nat.One)) ^ &a) ((+ (Nat.Successor Nat.One)) ^ &b))
+         &n ((+ two) ^ &a) ((+ two) ^ &b))
     in |- *.
   quod idem est.
 Qed.
@@ -6023,14 +6014,14 @@ Proof.
     quod idem est.
   -
     simpl shift.right, halve, increment, Nat.increment in |- *.
-    leibniz (division.iteration &n (Nat.Successor Nat.One) (Nat.Successor Nat.One ^ &k)%n) in |- *.
+    leibniz (division.iteration &n two (two ^ &k)%n) in |- *.
     simpl in |- *.
     quod idem est.
 Qed.
 
 (* Nat0.shifting.right.quotient *)
 Theorem quotient
-  : forall (n : Nat0) (k : Nat), shift.right n (+ k) = n /. (Nat.Successor Nat.One ^ k)%n.
+  : forall (n : Nat0) (k : Nat), shift.right n (+ k) = n /. (two ^ k)%n.
 Proof.
   intros n k.
   simpl shift.right in |- *.
@@ -6056,9 +6047,9 @@ Proof.
   -
     simpl in |- *.
     leibniz
-      (division.iteration &n (Nat.Successor Nat.One ^ &p)%n (Nat.Successor Nat.One ^ &q)%n),
+      (division.iteration &n (two ^ &p)%n (two ^ &q)%n),
       <- (positive.injectivity
-           (simpl (exponentiation.addition.homomorphism (+ (Nat.Successor Nat.One)) (+ &p) (+ &q))))
+           (simpl (exponentiation.addition.homomorphism (+ two) (+ &p) (+ &q))))
       in |- *.
     quod idem est.
 Qed.
@@ -6091,7 +6082,7 @@ Theorem parity
   : forall (bit : Bool) (n : Nat0), test.bit (append.bit bit n) 0 = bit.
 Proof.
   intros bit n.
-  lemma twice : &n * (+ (Nat.Successor Nat.One)) = &n + &n.
+  lemma twice : &n * (+ two) = &n + &n.
   {
     lemma facto : &n * ((+ Nat.One) + (+ Nat.One)) = &n + &n.
     {
@@ -6104,20 +6095,20 @@ Proof.
   simpl test.bit, shift.right, test.odd in |- *.
   match &bit with | true | false end.
   -
-    lemma sum : &n * (+ (Nat.Successor Nat.One)) + (+ Nat.One) = append.bit true &n.
+    lemma sum : &n * (+ two) + (+ Nat.One) = append.bit true &n.
     {
       leibniz &twice, (addition.commutativity (&n + &n) (+ Nat.One)) in |- *.
       simpl append.bit in |- *.
       ipso (incrementation.specification (&n + &n)).
     }
-    lemma below : (+ Nat.One) < + (Nat.Successor Nat.One).
+    lemma below : (+ Nat.One) < + two.
     {
       simpl LessThan in |- *.
       exists Nat.One.
       simpl in |- *.
       quod idem est.
     }
-    match (division.uniqueness (append.bit true &n) (Nat.Successor Nat.One) &n (+ Nat.One)
+    match (division.uniqueness (append.bit true &n) two &n (+ Nat.One)
       (conjoin &sum, &below))
     with | _ remainder end.
     leibniz &remainder in |- *.
@@ -6125,15 +6116,14 @@ Proof.
     simpl in |- *.
     quod idem est.
   -
-    lemma sum : &n * (+ (Nat.Successor Nat.One)) + 0 = append.bit false &n.
+    lemma sum : &n * (+ two) + 0 = append.bit false &n.
     {
-      match (addition.identity (&n * (+ (Nat.Successor Nat.One)))) with | _ right end.
-      leibniz &right, &twice in |- *.
+      leibniz (addition.right.identity (&n * (+ two))), &twice in |- *.
       simpl append.bit in |- *.
       quod idem est.
     }
-    match (division.uniqueness (append.bit false &n) (Nat.Successor Nat.One) &n 0
-      (conjoin &sum, (addition.right.order.positivity 0 (Nat.Successor Nat.One))))
+    match (division.uniqueness (append.bit false &n) two &n 0
+      (conjoin &sum, (addition.right.order.positivity 0 two)))
     with | _ remainder end.
     leibniz &remainder in |- *.
     simpl Ordered.equal_to, compare in |- *.
@@ -6159,20 +6149,20 @@ Module appending. (* Nat0.appending *)
 Lemma decomposition : forall (n : Nat0), append.bit (test.bit n 0) (halve n) = n.
 Proof.
   intro n.
-  let proof r := division.dividend.reconstruction &n (Nat.Successor Nat.One).
-  let proof b := division.remainder.boundedness &n (Nat.Successor Nat.One).
+  let proof r := division.dividend.reconstruction &n two.
+  let proof b := division.remainder.boundedness &n two.
   lemma twice
-    : (&n /. (Nat.Successor Nat.One)) * (+ (Nat.Successor Nat.One))
-      = (&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One)).
+    : (&n /. two) * (+ two)
+      = (&n /. two) + (&n /. two).
   {
     lemma facto
-      : (&n /. (Nat.Successor Nat.One)) * ((+ Nat.One) + (+ Nat.One))
-        = (&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One)).
+      : (&n /. two) * ((+ Nat.One) + (+ Nat.One))
+        = (&n /. two) + (&n /. two).
     {
       leibniz
         (multiplication.left.distributivity.over.addition
-          (&n /. (Nat.Successor Nat.One)) (+ Nat.One) (+ Nat.One)),
-        (multiplication.right.identity (&n /. (Nat.Successor Nat.One)))
+          (&n /. two) (+ Nat.One) (+ Nat.One)),
+        (multiplication.right.identity (&n /. two))
         in |- *.
       quod idem est.
     }
@@ -6180,18 +6170,16 @@ Proof.
   }
   leibniz &twice in &r.
   simpl test.bit, shift.right, test.odd, halve in |- *.
-  match (&n %. (Nat.Successor Nat.One)) with | Zero | Positive p end |- e.
+  match (&n %. two) with | Zero | Positive p end |- e.
   -
     simpl Ordered.equal_to, compare in |- *.
     simpl append.bit in |- *.
-    match (addition.identity ((&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One))))
-    with | _ right end.
-    leibniz &right in &r.
+    leibniz (addition.right.identity ((&n /. two) + (&n /. two))) in &r.
     ipso &r.
   -
     lemma one : &p = Nat.One.
     {
-      let proof c := modus aequans (positive.order.embedding &p (Nat.Successor Nat.One)), &b.
+      let proof c := modus aequans (positive.order.embedding &p two), &b.
       simpl Nat.LessThan in &c.
       match &c with | k f end.
       match &p with | One | Successor p' end.
@@ -6205,9 +6193,9 @@ Proof.
     simpl in |- *.
     leibniz
       (incrementation.specification
-        ((&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One)))),
+        ((&n /. two) + (&n /. two))),
       (addition.commutativity
-        (+ Nat.One) ((&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One))))
+        (+ Nat.One) ((&n /. two) + (&n /. two)))
       in |- *.
     ipso &r.
 Qed.
@@ -8217,7 +8205,7 @@ Qed.
 (* Nat0.Fast.conversion.halving *)
 Theorem halving
   : forall (n : Fast),
-      convert.into.nat0 (halve n) = (convert.into.nat0 n /. Nat.Successor Nat.One)%n0.
+      convert.into.nat0 (halve n) = (convert.into.nat0 n /. two)%n0.
 Proof.
   intro n.
   match n with | | p end.
@@ -8233,40 +8221,40 @@ Proof.
       quod idem est.
     +
       lemma witness
-        : ((convert.into.nat0 (+ &p') * Nat.Successor Nat.One) + Nat0.Zero
+        : ((convert.into.nat0 (+ &p') * two) + Nat0.Zero
             = convert.into.nat0 (+ (&p' :: 0)%nat_fast))%n0
-          /\ (Nat0.Zero < Nat.Successor Nat.One)%n0.
+          /\ (Nat0.Zero < two)%n0.
       {
         divide et impera.
         -
           simpl in |- *.
-          leibniz (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat &p') (Nat.Successor Nat.One))
+          leibniz (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat &p') two)
             in |- *.
           simpl in |- *.
           quod idem est.
         -
           simpl Nat0.LessThan in |- *.
-          exists (Nat.Successor Nat.One).
+          exists two.
           simpl in |- *.
           quod idem est.
       }
       match (Nat0.division.uniqueness
-          (convert.into.nat0 (+ (&p' :: 0)%nat_fast)) (Nat.Successor Nat.One)
+          (convert.into.nat0 (+ (&p' :: 0)%nat_fast)) two
           (convert.into.nat0 (+ &p')) Nat0.Zero &witness)
         with | quotient _ end.
       simpl halve in |- *.
       ipso &quotient.
     +
       lemma witness
-        : ((convert.into.nat0 (+ &p') * Nat.Successor Nat.One) + Nat.One
+        : ((convert.into.nat0 (+ &p') * two) + Nat.One
             = convert.into.nat0 (+ (&p' :: 1)%nat_fast))%n0
-          /\ (Nat.One < Nat.Successor Nat.One)%n0.
+          /\ (Nat.One < two)%n0.
       {
         divide et impera.
         -
           simpl in |- *.
-          leibniz (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat &p') (Nat.Successor Nat.One)),
-            (Nat.addition.commutativity (Nat.Successor Nat.One * Nat.Fast.convert.into.nat &p')%n Nat.One)
+          leibniz (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat &p') two),
+            (Nat.addition.commutativity (two * Nat.Fast.convert.into.nat &p')%n Nat.One)
             in |- *.
           simpl in |- *.
           quod idem est.
@@ -8277,7 +8265,7 @@ Proof.
           quod idem est.
       }
       match (Nat0.division.uniqueness
-          (convert.into.nat0 (+ (&p' :: 1)%nat_fast)) (Nat.Successor Nat.One)
+          (convert.into.nat0 (+ (&p' :: 1)%nat_fast)) two
           (convert.into.nat0 (+ &p')) Nat.One &witness)
         with | quotient _ end.
       simpl halve in |- *.
@@ -8293,7 +8281,7 @@ Theorem shifting
       = Nat0.shift.left (convert.into.nat0 n) (convert.into.nat0 k).
 Proof.
   lemma doubling
-    : forall (a : Nat0), (a * Nat0.Positive (Nat.Successor Nat.One) = a + a)%n0.
+    : forall (a : Nat0), (a * Nat0.Positive two = a + a)%n0.
   {
     intro a.
     lemma facto : (&a * (Nat0.Positive Nat.One + Nat0.Positive Nat.One) = &a + &a)%n0.
@@ -8311,7 +8299,7 @@ Proof.
     : forall (p : Nat.Fast) (m : Fast),
         convert.into.nat0 (shift.left.nat.fast m p)
         = (convert.into.nat0 m
-          * Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat p)%n)%n0.
+          * Nat0.Positive (two ^ Nat.Fast.convert.into.nat p)%n)%n0.
   {
     intro p.
     match p with | | p' by IH | p' by IH end per Nat.Fast.induction.
@@ -8329,14 +8317,14 @@ Proof.
         (&IH &m),
         (Nat0.multiplication.associativity
           (convert.into.nat0 &m)
-          (Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n)
-          (Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n))
+          (Nat0.Positive (two ^ Nat.Fast.convert.into.nat &p')%n)
+          (Nat0.Positive (two ^ Nat.Fast.convert.into.nat &p')%n))
         in |- *.
       simpl Nat0.mul at 2 in |- *.
       leibniz
         <- (simpl
              (Nat0.exponentiation.addition.homomorphism
-               (Nat0.Positive (Nat.Successor Nat.One))
+               (Nat0.Positive two)
                (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
                (Nat0.Positive (Nat.Fast.convert.into.nat &p'))))
         in |- *.
@@ -8352,23 +8340,23 @@ Proof.
         (&IH &m),
         (Nat0.multiplication.associativity
           (convert.into.nat0 &m)
-          (Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n)
-          (Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n))
+          (Nat0.Positive (two ^ Nat.Fast.convert.into.nat &p')%n)
+          (Nat0.Positive (two ^ Nat.Fast.convert.into.nat &p')%n))
         in |- *.
       simpl in |- *.
       leibniz
         <- (simpl
              (Nat0.exponentiation.addition.homomorphism
-               (Nat0.Positive (Nat.Successor Nat.One))
+               (Nat0.Positive two)
                (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
                (Nat0.Positive (Nat.Fast.convert.into.nat &p')))),
         <- (Nat0.multiplication.left.distributivity.over.addition
               (convert.into.nat0 &m)
               (Nat0.Positive
-                (Nat.Successor Nat.One
+                (two
                   ^ (Nat.Fast.convert.into.nat &p' + Nat.Fast.convert.into.nat &p'))%n)
               (Nat0.Positive
-                (Nat.Successor Nat.One
+                (two
                   ^ (Nat.Fast.convert.into.nat &p' + Nat.Fast.convert.into.nat &p'))%n))
         in |- *.
       simpl in |- *.
@@ -8380,8 +8368,7 @@ Proof.
   -
     simpl shift.left in |- *.
     simpl in |- *.
-    match (Nat0.multiplication.identity (convert.into.nat0 &n)) with | _ r end.
-    leibniz &r in |- *.
+    leibniz (Nat0.multiplication.right.identity (convert.into.nat0 &n)) in |- *.
     quod idem est.
   -
     simpl shift.left in |- *.
@@ -8402,7 +8389,7 @@ Proof.
   lemma dropped
     : forall (p : Nat.Fast) (m : Fast),
         convert.into.nat0 (shift.right.nat.fast m p)
-        = (convert.into.nat0 m /. (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat p)%n)%n0.
+        = (convert.into.nat0 m /. (two ^ Nat.Fast.convert.into.nat p)%n)%n0.
   {
     intro p.
     match p with | | p' by IH | p' by IH end per Nat.Fast.induction.
@@ -8417,12 +8404,12 @@ Proof.
         (&IH (shift.right.nat.fast &m &p')),
         (&IH &m),
         (Nat0.division.iteration (convert.into.nat0 &m)
-          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n
-          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n),
+          (two ^ Nat.Fast.convert.into.nat &p')%n
+          (two ^ Nat.Fast.convert.into.nat &p')%n),
         <- (Nat0.positive.injectivity
              (simpl
                (Nat0.exponentiation.addition.homomorphism
-                 (Nat0.Positive (Nat.Successor Nat.One))
+                 (Nat0.Positive two)
                  (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
                  (Nat0.Positive (Nat.Fast.convert.into.nat &p')))))
         in |- *.
@@ -8435,19 +8422,19 @@ Proof.
         (&IH (halve &m)),
         (conversion.halving &m),
         (Nat0.division.iteration (convert.into.nat0 &m)
-          (Nat.Successor Nat.One)
-          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n),
+          two
+          (two ^ Nat.Fast.convert.into.nat &p')%n),
         (Nat0.division.iteration (convert.into.nat0 &m)
-          (Nat.Successor Nat.One * Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n
-          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n),
+          (two * two ^ Nat.Fast.convert.into.nat &p')%n
+          (two ^ Nat.Fast.convert.into.nat &p')%n),
         (Nat.multiplication.associativity
-          (Nat.Successor Nat.One)
-          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n
-          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n),
+          two
+          (two ^ Nat.Fast.convert.into.nat &p')%n
+          (two ^ Nat.Fast.convert.into.nat &p')%n),
         <- (Nat0.positive.injectivity
              (simpl
                (Nat0.exponentiation.addition.homomorphism
-                 (Nat0.Positive (Nat.Successor Nat.One))
+                 (Nat0.Positive two)
                  (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
                  (Nat0.Positive (Nat.Fast.convert.into.nat &p')))))
         in |- *.
@@ -9866,7 +9853,7 @@ Proof.
         = Nat0.test.prime (convert.into.nat0 (+ &p)).
     {
       intro above.
-      lemma two : convert.into.nat0 (+ 10%nat_fast) = Nat0.Positive (Nat.Successor Nat.One).
+      lemma two : convert.into.nat0 (+ 10%nat_fast) = Nat0.Positive two.
       {
         simpl in |- *.
         quod idem est.
@@ -9880,7 +9867,7 @@ Proof.
         match &hd with | low rest end.
         match &rest with | _ rest' end.
         match &rest' with | small dv end.
-        lemma step : (Nat0.Positive Nat.One < Nat0.Positive (Nat.Successor Nat.One))%n0.
+        lemma step : (Nat0.Positive Nat.One < Nat0.Positive two)%n0.
         {
           simpl Nat0.LessThan in |- *.
           exists Nat.One.
@@ -9925,12 +9912,12 @@ Proof.
             match (Nat0.compositeness.divisor.boundedness _ &composite) with | d hd end.
             match &hd with | big rest end.
             match &rest with | small dv end.
-            lemma low : (Nat0.Positive (Nat.Successor Nat.One) <= &d)%n0.
+            lemma low : (Nat0.Positive two <= &d)%n0.
             {
               let proof facto := Nat0.order.succession _ _ &big.
               lemma next
                 : (Nat0.Positive Nat.One + Nat0.Positive Nat.One)%n0
-                  = Nat0.Positive (Nat.Successor Nat.One).
+                  = Nat0.Positive two.
               {
                 simpl in |- *.
                 quod idem est.
@@ -9947,10 +9934,10 @@ Proof.
             }
             lemma ahead
               : (convert.into.nat0 (+ &p)
-                < Nat0.Positive (Nat.Successor Nat.One) + convert.into.nat0 (+ &p))%n0.
+                < Nat0.Positive two + convert.into.nat0 (+ &p))%n0.
             {
               simpl Nat0.LessThan in |- *.
-              exists (Nat.Successor Nat.One).
+              exists two.
               ipso (Nat0.addition.commutativity _ _).
             }
             let proof hit :=

@@ -62,6 +62,8 @@ Local Notation "0"   := Zero (only parsing).
 Local Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
 Local Notation "- p" := (Negative p) (at level 35, right associativity, only parsing).
 
+Local Abbreviation two := (Nat.Successor Nat.One) (only parsing).
+
 (* Integer.negate *)
 (* [Integer -> Integer] *)
 Definition negate := fun (x : Integer) .
@@ -340,12 +342,12 @@ Definition Divides := fun (d : Integer) (n : Integer) . forsome (k : Integer), d
 
 (* Integer.Even *)
 (* [Integer -> Prop] *)
-Definition Even := fun (n : Integer) . Divides (+ (Nat.Successor Nat.One)) n.
+Definition Even := fun (n : Integer) . Divides (+ two) n.
 
 (* Integer.Odd *)
 (* [Integer -> Prop] *)
 Definition Odd := fun (n : Integer) .
-  forsome (k : Integer), ((+ (Nat.Successor Nat.One)) * k) + (+ Nat.One) = n.
+  forsome (k : Integer), ((+ two) * k) + (+ Nat.One) = n.
 
 (* Divisibility and parity do not see the sign, so the deciders ask [Nat0]
  * about the magnitudes.
@@ -2780,14 +2782,14 @@ Proof.
           match ev with | k e end.
           simpl Odd in |- *.
           exists (k + (- Nat.One)).
-          leibniz (multiplication.left.distributivity.over.addition (+ (Nat.Successor Nat.One)) k (- Nat.One))
+          leibniz (multiplication.left.distributivity.over.addition (+ two) k (- Nat.One))
             in |- *.
           lemma facto
-            : (((+ (Nat.Successor Nat.One)) * &k) + (- (Nat.Successor Nat.One))) + (+ Nat.One)
+            : (((+ two) * &k) + (- two)) + (+ Nat.One)
               = (- (Nat.Successor &p')).
           {
             leibniz e in |- *.
-            leibniz (addition.associativity (- p') (- (Nat.Successor Nat.One)) (+ Nat.One))
+            leibniz (addition.associativity (- p') (- two) (+ Nat.One))
               in |- *.
             lemma facto : (- &p') + (- Nat.One) = (- (Nat.Successor &p')).
             {
@@ -2810,14 +2812,14 @@ Proof.
           exists k.
           congru (fun (x : Integer) . x + (- Nat.One)), e |- e'.
           let proof e'
-            : (((+ (Nat.Successor Nat.One)) * k) + (+ Nat.One)) + (- Nat.One) = (- p') + (- Nat.One)
+            : (((+ two) * k) + (+ Nat.One)) + (- Nat.One) = (- p') + (- Nat.One)
             := e'.
-          leibniz (addition.associativity ((+ (Nat.Successor Nat.One)) * k) (+ Nat.One) (- Nat.One))
+          leibniz (addition.associativity ((+ two) * k) (+ Nat.One) (- Nat.One))
             in e'.
           let proof e'
-            : ((+ (Nat.Successor Nat.One)) * k) + 0 = (- p') + (- Nat.One)
+            : ((+ two) * k) + 0 = (- p') + (- Nat.One)
             := &e'.
-          leibniz (addition.right.identity ((+ (Nat.Successor Nat.One)) * k)) in e'.
+          leibniz (addition.right.identity ((+ two) * k)) in e'.
           leibniz e' in |- *.
           simpl add in |- *.
           simpl in |- *.
@@ -2866,13 +2868,13 @@ Proof.
           simpl Even, Divides in |- *.
           exists (k + (+ Nat.One)).
           leibniz (multiplication.left.distributivity.over.addition
-                    (+ (Nat.Successor Nat.One)) k (+ Nat.One)) in |- *.
+                    (+ two) k (+ Nat.One)) in |- *.
           lemma facto
-            : ((+ (Nat.Successor Nat.One)) * &k) + ((+ Nat.One) + (+ Nat.One))
+            : ((+ two) * &k) + ((+ Nat.One) + (+ Nat.One))
               = (+ (Nat.Successor &p')).
           {
             leibniz <- (addition.associativity
-                          ((+ (Nat.Successor Nat.One)) * k)
+                          ((+ two) * k)
                           (+ Nat.One)
                           (+ Nat.One)) in |- *.
             leibniz e in |- *.
@@ -2909,7 +2911,7 @@ Theorem magnitude : forall (n : Integer), Even n <-> Nat0.Even (abs n).
 Proof.
   intros n.
   simpl Even, Nat0.Even in |- *.
-  ipso (divisibility.magnitude (+ (Nat.Successor Nat.One)) n).
+  ipso (divisibility.magnitude (+ two) n).
 Qed.
 
 (* Integer.parity.even.reflection *)
@@ -2935,28 +2937,27 @@ Proof.
   match he with | k ek end.
   simpl Odd in ho.
   match ho with | j ej end.
-  lemma unit : (+ (Nat.Successor Nat.One)) * (k + negate j) = (+ Nat.One).
+  lemma unit : (+ two) * (k + negate j) = (+ Nat.One).
   {
     leibniz (multiplication.left.distributivity.over.addition
-               (+ (Nat.Successor Nat.One)) k (negate j)) in |- *.
-    leibniz (multiplication.right.negation (+ (Nat.Successor Nat.One)) j) in |- *.
+               (+ two) k (negate j)) in |- *.
+    leibniz (multiplication.right.negation (+ two) j) in |- *.
     leibniz ek in |- *.
     leibniz <- ej in |- *.
-    leibniz (addition.commutativity ((+ (Nat.Successor Nat.One)) * j) (+ Nat.One)) in |- *.
+    leibniz (addition.commutativity ((+ two) * j) (+ Nat.One)) in |- *.
     leibniz (addition.associativity
                (+ Nat.One)
-               ((+ (Nat.Successor Nat.One)) * j)
-               (negate ((+ (Nat.Successor Nat.One)) * j))) in |- *.
-    match (addition.inverse ((+ (Nat.Successor Nat.One)) * j)) with | _ cancel end.
+               ((+ two) * j)
+               (negate ((+ two) * j))) in |- *.
+    match (addition.inverse ((+ two) * j)) with | _ cancel end.
     leibniz cancel in |- *.
-    match (addition.identity (+ Nat.One)) with | _ vanishing end.
-    leibniz vanishing in |- *.
+    leibniz (addition.right.identity (+ Nat.One)) in |- *.
     quod idem est.
   }
   lemma m'
-  : Nat0.mul (abs (+ (Nat.Successor Nat.One))) (abs (add k (negate j))) = abs (+ Nat.One).
+  : Nat0.mul (abs (+ two)) (abs (add k (negate j))) = abs (+ Nat.One).
   {
-    leibniz <- (multiplication.magnitude (+ (Nat.Successor Nat.One)) (k + negate j)) in |- *.
+    leibniz <- (multiplication.magnitude (+ two) (k + negate j)) in |- *.
     leibniz &unit in |- *.
     quod idem est.
   }
@@ -2994,18 +2995,18 @@ Proof.
   leibniz e1 in |- *.
   leibniz e2 in |- *.
   leibniz (multiplication.left.distributivity.over.addition
-            (+ (Nat.Successor Nat.One)) (k1 + k2) (+ Nat.One)) in |- *.
+            (+ two) (k1 + k2) (+ Nat.One)) in |- *.
   leibniz (multiplication.left.distributivity.over.addition
-            (+ (Nat.Successor Nat.One)) k1 k2) in |- *.
+            (+ two) k1 k2) in |- *.
   lemma facto
-    : (((+ (Nat.Successor Nat.One)) * &k1) + ((+ (Nat.Successor Nat.One)) * &k2))
+    : (((+ two) * &k1) + ((+ two) * &k2))
         + ((+ Nat.One) + (+ Nat.One))
-      = (((+ (Nat.Successor Nat.One)) * &k1) + (+ Nat.One))
-        + (((+ (Nat.Successor Nat.One)) * &k2) + (+ Nat.One)).
+      = (((+ two) * &k1) + (+ Nat.One))
+        + (((+ two) * &k2) + (+ Nat.One)).
   {
     leibniz (addition.interchange
-              ((+ (Nat.Successor Nat.One)) * k1) (+ Nat.One)
-              ((+ (Nat.Successor Nat.One)) * k2) (+ Nat.One)) in |- *.
+              ((+ two) * k1) (+ Nat.One)
+              ((+ two) * k2) (+ Nat.One)) in |- *.
     quod idem est.
   }
   ipso facto.

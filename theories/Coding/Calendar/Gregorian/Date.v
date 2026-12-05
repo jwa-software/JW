@@ -2273,8 +2273,7 @@ Proof.
       &whole
       in |- *.
     match (Nat0.multiplication.annihilation &A) with | left _ end.
-    match (Nat0.addition.identity &B) with | plus_zero _ end.
-    leibniz &left, &empty, &plus_zero in |- *.
+    leibniz &left, &empty, (Nat0.addition.left.identity &B) in |- *.
     quod idem est.
   }
   lemma recombined
@@ -4695,9 +4694,8 @@ Proof.
       (Nat0.Fast.convert.into.nat0 (day.number epoch.unix))
       (Nat0.Fast.convert.into.nat0 &k) Nat0.Zero)
     in |- *.
-  match (Nat0.addition.identity (Nat0.Fast.convert.into.nat0 (day.number epoch.unix)))
-    with | _ vanishing end.
-  leibniz &vanishing in |- *.
+  leibniz (Nat0.addition.right.identity (Nat0.Fast.convert.into.nat0 (day.number epoch.unix)))
+    in |- *.
   quod idem est.
 Qed.
 
@@ -4716,9 +4714,8 @@ Proof.
     let n := Nat0.Fast.convert.into.nat0 (day.number &d) in |- *.
     leibniz <- (Integer.difference.nat0.right.identity &e) in |- *.
     leibniz (Integer.difference.nat0.additivity &n &e &e Nat0.Zero) in |- *.
-    match (Nat0.addition.identity &e) with | _ vanishing end.
-    leibniz &vanishing in |- *.
-    match (Nat0.addition.identity (&n + &e)%n0) with | _ balanced end.
+    leibniz (Nat0.addition.right.identity &e) in |- *.
+    let proof balanced := Nat0.addition.right.identity (&n + &e)%n0.
     leibniz (Integer.difference.nat0.invariance &balanced) in |- *.
     ipso (Integer.difference.nat0.right.identity &n).
   }
@@ -4765,9 +4762,8 @@ Proof.
           <- (Integer.difference.nat0.left.negation &e)
           in |- *.
         leibniz (Integer.difference.nat0.additivity &m Nat0.Zero Nat0.Zero &e) in |- *.
-        match (Nat0.addition.identity &m) with | _ right_zero end.
-        match (Nat0.addition.identity &e) with | left_zero _ end.
-        leibniz &right_zero, &left_zero in |- *.
+        let proof right_zero := Nat0.addition.right.identity &m.
+        leibniz &right_zero, (Nat0.addition.left.identity &e) in |- *.
         quod idem est.
       }
       leibniz &facto in |- *.
