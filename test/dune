@@ -13,3 +13,66 @@
   Principia.Types
   Principia.Coding
   Principia.Axioms))
+
+; What the library assumes, read off the compiled files by rocqchk and
+; compared with what it is allowed to assume: no axiom anywhere outside
+; Principia.Axioms, and the excluded middle alone inside it. See rocqchk.sh.
+
+(rule
+ (alias runtest)
+ (deps
+  rocqchk.sh
+  (glob_files_rec ../theories/*.vo))
+ (action
+  (progn
+   (with-stdout-to
+    assumptions.actual
+    (run
+     sh
+     rocqchk.sh
+     summary
+     ../theories
+     Principia.All
+     Tactic
+     Core
+     Algebra
+     Relation
+     Types
+     Coding
+     All))
+   (diff assumptions.expected assumptions.actual))))
+
+(rule
+ (alias runtest)
+ (deps
+  rocqchk.sh
+  (glob_files_rec ../theories/*.vo))
+ (action
+  (progn
+   (with-stdout-to
+    assumptions-axioms.actual
+    (run sh rocqchk.sh summary ../theories Principia.Axioms.All Axioms))
+   (diff assumptions-axioms.expected assumptions-axioms.actual))))
+
+; Every module checked again by rocqchk, proof by proof. It takes minutes,
+; so it has an alias of its own and is no part of runtest.
+
+(rule
+ (alias rocqchk)
+ (deps
+  rocqchk.sh
+  (glob_files_rec ../theories/*.vo))
+ (action
+  (run
+   sh
+   rocqchk.sh
+   check
+   ../theories
+   Tactic
+   Core
+   Algebra
+   Relation
+   Types
+   Coding
+   Axioms
+   All)))
