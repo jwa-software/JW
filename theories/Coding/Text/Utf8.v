@@ -1287,12 +1287,13 @@ Proof.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
     leibniz <- &i in |- *.
-    leibniz
-      (conversion.ascii.casing.en.upper &a),
-      (conversion.ascii.casing.en.upper (Ascii.case.en.upper &a)),
-      (Ascii.casing.en.upper.idempotence &a)
-      in |- *.
-    quod idem est.
+    euclid case.en.upper (case.en.upper (convert.from.ascii &a))
+      = case.en.upper (convert.from.ascii (Ascii.case.en.upper &a))
+          per conversion.ascii.casing.en.upper &a
+      = convert.from.ascii (Ascii.case.en.upper (Ascii.case.en.upper &a))
+          per conversion.ascii.casing.en.upper (Ascii.case.en.upper &a)
+      = convert.from.ascii (Ascii.case.en.upper &a)   per Ascii.casing.en.upper.idempotence &a
+      = case.en.upper (convert.from.ascii &a)         per conversion.ascii.casing.en.upper &a.
 Qed.
 
 (* Turning a character lower case first changes nothing [case.en.upper] makes of
@@ -1314,13 +1315,13 @@ Proof.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
     leibniz <- &i in |- *.
-    leibniz
-      (conversion.ascii.casing.en.lower &a),
-      (conversion.ascii.casing.en.upper (Ascii.case.en.lower &a)),
-      (conversion.ascii.casing.en.upper &a),
-      (Ascii.casing.en.upper.absorption &a)
-      in |- *.
-    quod idem est.
+    euclid case.en.upper (case.en.lower (convert.from.ascii &a))
+      = case.en.upper (convert.from.ascii (Ascii.case.en.lower &a))
+          per conversion.ascii.casing.en.lower &a
+      = convert.from.ascii (Ascii.case.en.upper (Ascii.case.en.lower &a))
+          per conversion.ascii.casing.en.upper (Ascii.case.en.lower &a)
+      = convert.from.ascii (Ascii.case.en.upper &a)   per Ascii.casing.en.upper.absorption &a
+      = case.en.upper (convert.from.ascii &a)         per conversion.ascii.casing.en.upper &a.
 Qed.
 
 Module inversion. (* Utf8.casing.en.upper.inversion *)
@@ -1375,12 +1376,13 @@ Proof.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
     leibniz <- &i in |- *.
-    leibniz
-      (conversion.ascii.casing.en.lower &a),
-      (conversion.ascii.casing.en.lower (Ascii.case.en.lower &a)),
-      (Ascii.casing.en.lower.idempotence &a)
-      in |- *.
-    quod idem est.
+    euclid case.en.lower (case.en.lower (convert.from.ascii &a))
+      = case.en.lower (convert.from.ascii (Ascii.case.en.lower &a))
+          per conversion.ascii.casing.en.lower &a
+      = convert.from.ascii (Ascii.case.en.lower (Ascii.case.en.lower &a))
+          per conversion.ascii.casing.en.lower (Ascii.case.en.lower &a)
+      = convert.from.ascii (Ascii.case.en.lower &a)   per Ascii.casing.en.lower.idempotence &a
+      = case.en.lower (convert.from.ascii &a)         per conversion.ascii.casing.en.lower &a.
 Qed.
 
 (* Turning a character upper case first changes nothing [case.en.lower] makes of
@@ -1402,13 +1404,13 @@ Proof.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
     leibniz <- &i in |- *.
-    leibniz
-      (conversion.ascii.casing.en.upper &a),
-      (conversion.ascii.casing.en.lower (Ascii.case.en.upper &a)),
-      (conversion.ascii.casing.en.lower &a),
-      (Ascii.casing.en.lower.absorption &a)
-      in |- *.
-    quod idem est.
+    euclid case.en.lower (case.en.upper (convert.from.ascii &a))
+      = case.en.lower (convert.from.ascii (Ascii.case.en.upper &a))
+          per conversion.ascii.casing.en.upper &a
+      = convert.from.ascii (Ascii.case.en.lower (Ascii.case.en.upper &a))
+          per conversion.ascii.casing.en.lower (Ascii.case.en.upper &a)
+      = convert.from.ascii (Ascii.case.en.lower &a)   per Ascii.casing.en.lower.absorption &a
+      = case.en.lower (convert.from.ascii &a)         per conversion.ascii.casing.en.lower &a.
 Qed.
 
 Module inversion. (* Utf8.casing.en.lower.inversion *)

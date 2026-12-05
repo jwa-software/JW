@@ -1685,16 +1685,23 @@ Proof.
   intros K compare V W f m.
   match &m with | introduction t p end.
   simpl keys, map, convert.into.list, convert.into.avl in |- *.
-  leibniz
-    <- (Tree.Binary.conversion.mapping
-        Product.first (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))),
-    <- (Tree.Binary.conversion.mapping Product.first (Tree.Avl.convert.into.tree &t)),
-    <- (Tree.Avl.mapping.commutation.conversion.tree
-        Product.first (Tree.Avl.map (Product.map.second &f) &t)),
-    <- (Tree.Avl.mapping.commutation.conversion.tree Product.first &t),
-    (tree.mapping.projection &f &t)
-    in |- *.
-  quod idem est.
+  euclid List.map Product.first (Tree.Binary.convert.into.list
+          (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
+    = Tree.Binary.convert.into.list (Tree.Binary.map Product.first
+          (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
+        per Tree.Binary.conversion.mapping
+              Product.first (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))
+    = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree
+          (Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second &f) &t)))
+        per Tree.Avl.mapping.commutation.conversion.tree
+              Product.first (Tree.Avl.map (Product.map.second &f) &t)
+    = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (Tree.Avl.map Product.first &t))
+        per tree.mapping.projection &f &t
+    = Tree.Binary.convert.into.list
+          (Tree.Binary.map Product.first (Tree.Avl.convert.into.tree &t))
+        per Tree.Avl.mapping.commutation.conversion.tree Product.first &t
+    = List.map Product.first (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))
+        per Tree.Binary.conversion.mapping Product.first (Tree.Avl.convert.into.tree &t).
 Qed.
 
 (* Both sides are carried to the tree, where taking the values after [f]
@@ -4291,11 +4298,10 @@ Proof.
   intros K compare A B zero zero' g m1 m2 e h.
   simpl Coincident in &h |- *.
   intro k.
-  leibniz
-    (mapping.specification &zero &zero' &g &k &m1 &e), (mapping.specification &zero &zero' &g &k &m2 &e),
-    (&h &k)
-    in |- *.
-  quod idem est.
+  euclid annotation &zero' &k (map &g &m1)
+    = &g (annotation &zero &k &m1)        per mapping.specification &zero &zero' &g &k &m1 &e
+    = &g (annotation &zero &k &m2)        per &h &k
+    = annotation &zero' &k (map &g &m2)   per mapping.specification &zero &zero' &g &k &m2 &e.
 Qed.
 
 (* Map.Sorted.Annotated.mapping.homomorphism *)

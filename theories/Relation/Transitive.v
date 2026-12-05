@@ -16,3 +16,6 @@ Abbreviation Transitive := T.
 End Transitive. (* Transitive *)
 
 Abbreviation Transitive := Transitive.T.
+
+(* The law [euclid] joins two steps of one relation with. *)
+#[global] Ltac2 Set EUCLID.transitivity := fun () => Some constr:(@Transitive.transitivity).

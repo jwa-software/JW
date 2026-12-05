@@ -1909,11 +1909,12 @@ Proof.
         : read.iterate (++ &f')%nat_fast (read.iterate (++ &f')%nat_fast &R)
           = read.step (read.step (read.iterate &f' (read.iterate &f' &R))).
       {
-        leibniz
-          (&IH &R), (&IH (read.step (read.iterate &f' &R))),
-          (&commutation &f' (read.iterate &f' &R))
-          in |- *.
-        quod idem est.
+        euclid read.iterate (++ &f')%nat_fast (read.iterate (++ &f')%nat_fast &R)
+          = read.iterate (++ &f')%nat_fast (read.step (read.iterate &f' &R))   per &IH &R
+          = read.step (read.iterate &f' (read.step (read.iterate &f' &R)))
+              per &IH (read.step (read.iterate &f' &R))
+          = read.step (read.step (read.iterate &f' (read.iterate &f' &R)))
+              per &commutation &f' (read.iterate &f' &R).
       }
       ipso facto.
   }

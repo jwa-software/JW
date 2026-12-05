@@ -78,8 +78,10 @@ Proof.
     match (distributivity &y &x (&negate &x)) with | _ d end.
     match (Group.inverse (op := &add) &x) with | _ i end.
     match (annihilation &y) with | a _ end.
-    leibniz <- &d, &i, &a in |- *.
-    quod idem est.
+    euclid &add (&mul &x &y) (&mul (&negate &x) &y)
+      = &mul (&add &x (&negate &x)) &y   per &d
+      = &mul &zero &y                    per &i
+      = &zero                            per &a.
   }
   ipso (Group.inversion.uniqueness.right &sum).
 Qed.
@@ -100,8 +102,10 @@ Proof.
     match (distributivity &x &y (&negate &y)) with | d _ end.
     match (Group.inverse (op := &add) &y) with | _ i end.
     match (annihilation &x) with | _ a end.
-    leibniz <- &d, &i, &a in |- *.
-    quod idem est.
+    euclid &add (&mul &x &y) (&mul &x (&negate &y))
+      = &mul &x (&add &y (&negate &y))   per &d
+      = &mul &x &zero                    per &i
+      = &zero                            per &a.
   }
   ipso (Group.inversion.uniqueness.right &sum).
 Qed.
@@ -145,12 +149,11 @@ Theorem double
       mul (negate x) (negate y) = mul x y.
 Proof.
   intros A add zero negate mul one R x y.
-  leibniz
-    (multiplication.left.negation &x (&negate &y)),
-    (multiplication.right.negation &x &y),
-    (Group.inversion.involution (op := &add) (&mul &x &y))
-    in |- *.
-  quod idem est.
+  euclid &mul (&negate &x) (&negate &y)
+    = &negate (&mul &x (&negate &y))   per multiplication.left.negation &x (&negate &y)
+    = &negate (&negate (&mul &x &y))   per multiplication.right.negation &x &y
+    = &mul &x &y
+        per Group.inversion.involution (op := &add) (&mul &x &y).
 Qed.
 
 (* Ring.multiplication.negation.identity *)

@@ -27,7 +27,7 @@ A general-purpose Rocq library in layers, under the logical root `Principia`.
 - **Numbers that prove and numbers that compute.** The unary types, such as `Nat0` and `Integer`, carry the laws; the binary types, such as `Nat0.Fast` and `Bin.Signed`, compute. The tactic `mutatis mutandis` moves a law from the first to the second.
 - **Extraction to OCaml.** The library is extracted, and `make test` runs the extracted code.
 
-A derivation by modus ponens, and a law of the library used by its name:
+A derivation by modus ponens, a law of the library used by its name, and a derivation written out as a chain:
 
 ```
 From Principia Require Import All.
@@ -47,6 +47,15 @@ Proof.
   intros a b c.
   leibniz (Nat0.addition.commutativity &a &b) in |- *.
   quod idem est.
+Qed.
+
+Theorem rotating
+  : forall (a : Nat0) (b : Nat0) (c : Nat0), ((a + b) + c = c + (b + a))%n0.
+Proof.
+  intros a b c.
+  euclid ((&a + &b) + &c)%n0
+    = ((&b + &a) + &c)%n0   per Nat0.addition.commutativity &a &b
+    = (&c + (&b + &a))%n0   per Nat0.addition.commutativity (&b + &a)%n0 &c.
 Qed.
 ```
 

@@ -1882,6 +1882,324 @@ Proof.
   quod idem est.
 Qed.
 
+Example core_tactic_all_delivers_euclid
+  : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = n + (m + l))%n.
+Proof.
+  intros l m n.
+  euclid ((&l + &m) + &n)%n
+    = ((&m + &l) + &n)%n   per Nat.addition.commutativity &l &m
+    = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n.
+Qed.
+
+Example core_tactic_all_delivers_euclid_turnstile
+  : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = n + (m + l))%n.
+Proof.
+  intros l m n.
+  euclid ((&l + &m) + &n)%n
+    = ((&m + &l) + &n)%n   per Nat.addition.commutativity &l &m
+    = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n
+    |- e.
+  ipso &e.
+Qed.
+
+Example core_tactic_all_delivers_euclid_as_a_term
+  : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = n + (m + l))%n.
+Proof.
+  intros l m n.
+  let proof e : ((&l + &m) + &n = (&m + &l) + &n)%n := euclid ((&l + &m) + &n)%n
+    = ((&m + &l) + &n)%n   per Nat.addition.commutativity &l &m.
+  ipso (euclid ((&l + &m) + &n)%n
+    = ((&m + &l) + &n)%n   per &e
+    = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n).
+Qed.
+
+Example core_tactic_all_delivers_euclid_flipped
+  : forall (l : Nat) (m : Nat) (n : Nat), (l + (m + n) = (l + m) + n)%n.
+Proof.
+  intros l m n.
+  euclid (&l + (&m + &n))%n
+    = ((&l + &m) + &n)%n   per Nat.addition.associativity &l &m &n.
+Qed.
+
+Example core_tactic_all_delivers_euclid_flipped_where_both_sides_occur
+  : forall (m : Nat) (n : Nat), m = n -> (m + n = m + m)%n.
+Proof.
+  intros m n e.
+  euclid (&m + &n)%n
+    = (&m + &m)%n   per &e.
+Qed.
+
+Example core_tactic_all_delivers_euclid_list
+  : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = n + (m + l))%n.
+Proof.
+  intros l m n.
+  euclid ((&l + &m) + &n)%n
+    = (&n + (&m + &l))%n   per Nat.addition.commutativity &l &m,
+                               Nat.addition.commutativity (&m + &l)%n &n.
+Qed.
+
+Example core_tactic_all_delivers_euclid_hypotheses
+  : forall (m : Nat) (n : Nat) (p : Nat), m = n -> p = n -> (m + m = p + p)%n.
+Proof.
+  intros m n p e f.
+  euclid (&m + &m)%n
+    = (&n + &n)%n   per &e
+    = (&p + &p)%n   per &f.
+Qed.
+
+Example core_tactic_all_delivers_euclid_step_as_written
+  : forall (f : Nat -> Nat) (m : Nat) (n : Nat),
+      (forall (k : Nat), f k = k) -> ((fun (k : Nat) . f k) m = m)%n.
+Proof.
+  intros f m n h.
+  euclid ((fun (k : Nat) . &f k) &m)
+    = &m   per &h &m.
+Qed.
+
+Example core_tactic_all_delivers_euclid_definitionem
+  : forall (n : Nat), (Nat.One + n = Nat.Successor n)%n.
+Proof.
+  intros n.
+  euclid (Nat.One + &n)%n
+    = Nat.Successor &n   per definitionem.
+Qed.
+
+Example core_tactic_all_delivers_euclid_that_computes
+  : (Nat.One + Nat.One = Nat.One + Nat.One)%n.
+Proof.
+  euclid (Nat.One + Nat.One)%n
+    = Nat.Successor Nat.One     per definitionem
+    = (Nat.One + Nat.One)%n     per definitionem.
+Defined.
+
+Example core_tactic_all_delivers_euclid_computed
+  : core_tactic_all_delivers_euclid_that_computes = Identity.reflexivity (Nat.Successor Nat.One)
+  := Identity.reflexivity _.
+
+Example core_tactic_all_delivers_euclid_refusing
+  : forall (m : Nat) (n : Nat), m = n -> (m + n = n + m)%n.
+Proof.
+  intros m n e.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.associativity &m &n &n.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per &e, Nat.addition.commutativity &m &n.
+  Fail euclid (&m + &n)%n
+    = (&m + &n)%n   per Nat.addition.commutativity &m &n.
+  Fail euclid (&m + &n)%n
+    = (&n + &n)%n   per &e.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.commutativity &m &n
+    |- e.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.commutativity.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per definitionem, &e.
+  Fail euclid (&m + &n)%n
+    = (&n + &m)%n   per definitionem.
+  Fail ipso (euclid (&m + &n)%n
+    = (&n + &n)%n   per &e).
+  euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.commutativity &m &n.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order
+  : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
+      a = b -> (b <= c)%n0 -> (c < d)%n0 -> d = (d + 0)%n0 -> (a < d + 0)%n0.
+Proof.
+  intros a b c d e le lt f.
+  euclid &a
+    =  &b             per &e
+    <= &c             per &le
+    <  &d             per &lt
+    =  (&d + 0)%n0    per &f.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_with_equality
+  : forall (a : Nat0) (b : Nat0) (c : Nat0), (a <= b)%n0 -> (b <= c)%n0 -> (a <= c)%n0.
+Proof.
+  intros a b c h k.
+  euclid &a
+    <= &b   per &h
+    <= &c   per &k.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_weakened
+  : forall (a : Nat0) (b : Nat0) (c : Nat0), (a < b)%n0 -> (b <= c)%n0 -> (a <= c)%n0.
+Proof.
+  intros a b c h k.
+  euclid &a
+    <  &b   per &h
+    <= &c   per &k.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_downward
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      (a > b)%n0 -> (b >= c)%n0 -> c = (c + 0)%n0 -> (a > c + 0)%n0.
+Proof.
+  intros a b c h k e.
+  euclid &a
+    >  &b            per &h
+    >= &c            per &k
+    =  (&c + 0)%n0   per &e.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_turnstile
+  : forall (n : Nat0) (u : Nat0), (n < u * u)%n0 -> (u * u <= n)%n0 -> Falsum.
+Proof.
+  intros n u beyond le.
+  euclid &n
+    <  (&u * &u)%n0   per &beyond
+    <= &n             per &le
+    |- loop.
+  ex (Nat0.order.strict.irreflexivity &n &loop) quodlibet.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_as_a_term
+  : forall (a : Nat0) (b : Nat0) (c : Nat0), (a < b)%n0 -> (b < c)%n0 -> (a < c)%n0.
+Proof.
+  intros a b c h k.
+  let proof l : (&a < &c)%n0 := euclid &a
+    < &b   per &h
+    < &c   per &k.
+  ipso (euclid &a
+    < &b   per &h
+    < &c   per &k).
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_of_integers
+  : forall (x : Integer) (y : Integer) (z : Integer),
+      (x < y)%z -> (y + 0 <= z)%z -> y = (y + 0)%z -> (x < z)%z.
+Proof.
+  intros x y z h k e.
+  euclid &x
+    <  &y           per &h
+    =  (&y + 0)%z   per &e
+    <= &z           per &k.
+Qed.
+
+Example core_tactic_all_delivers_euclid_order_refusing
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      (a < b)%n0 -> (b <= c)%n0 -> a = (a + 0)%n0 -> (c > a)%n0 -> (a < c)%n0.
+Proof.
+  intros a b c lt le e gt.
+  Fail euclid &a
+    < &b   per &lt
+    > &c   per &gt.
+  Fail euclid &a
+    <= &b   per &lt
+    <= &c   per &le.
+  Fail euclid &a
+    < &b   per &lt
+    < &c   per &le.
+  Fail euclid &a
+    <  &b   per &lt, &le
+    <= &c   per &le.
+  Fail euclid &a
+    <  &b   per definitionem
+    <= &c   per &le.
+  Fail euclid &a
+    < &c   per &lt.
+  Fail euclid &a
+    < &b   per &e.
+  Fail euclid &a
+    <  &b   per &lt
+    <= &c   per &le
+    |- lt.
+  euclid &a
+    <  &b   per &lt
+    <= &c   per &le.
+Qed.
+
+Example core_tactic_all_delivers_euclid_conditional
+  : forall (A : Prop) (B : Prop) (C : Prop) (D : Prop),
+      (A -> B) -> (B -> C) -> (C -> D) -> A -> D.
+Proof.
+  intros A B C D f g h.
+  euclid &A
+    -> &B   per &f
+    -> &C   per &g
+    -> &D   per &h.
+Qed.
+
+Example core_tactic_all_delivers_euclid_biconditional
+  : forall (A : Prop) (B : Prop) (C : Prop), (A <-> B) -> (B <-> C) -> (A <-> C).
+Proof.
+  intros A B C f g.
+  euclid &A
+    <-> &B   per &f
+    <-> &C   per &g.
+Qed.
+
+Example core_tactic_all_delivers_euclid_conditional_with_biconditional
+  : forall (A : Prop) (B : Prop) (C : Prop) (D : Prop),
+      (A <-> B) -> (B -> C) -> (C <-> D) -> A -> D.
+Proof.
+  intros A B C D f g h.
+  euclid &A
+    <-> &B   per &f
+    ->  &C   per &g
+    <-> &D   per &h.
+Qed.
+
+Example core_tactic_all_delivers_euclid_biconditional_weakened
+  : forall (A : Prop) (B : Prop) (C : Prop), (A <-> B) -> (B <-> C) -> A -> C.
+Proof.
+  intros A B C f g.
+  euclid &A
+    <-> &B   per &f
+    <-> &C   per &g.
+Qed.
+
+Example core_tactic_all_delivers_euclid_conditional_of_relations
+  : forall (m : Nat0) (n : Nat0),
+      (m = n -> (m <= n)%n0) -> ((m <= n)%n0 -> n = n) -> m = n -> n = n.
+Proof.
+  intros m n f g.
+  euclid &m = &n
+    -> (&m <= &n)%n0   per &f
+    -> (&n = &n)       per &g
+    |- h.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_euclid_conditional_as_a_term
+  : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
+Proof.
+  intros A B C f g.
+  let proof h : &A -> &C := euclid &A
+    -> &B   per &f
+    -> &C   per &g.
+  ipso (euclid &A
+    -> &B   per &f
+    -> &C   per &g).
+Qed.
+
+Example core_tactic_all_delivers_euclid_conditional_refusing
+  : forall (A : Prop) (B : Prop) (C : Prop) (m : Nat0) (n : Nat0),
+      (A -> B) -> (B <-> C) -> (m < n)%n0 -> A -> C.
+Proof.
+  intros A B C m n f g lt.
+  Fail euclid &A
+    -> &B   per &g.
+  Fail euclid &A
+    <-> &B   per &f.
+  Fail euclid &A
+    -> &B   per &f, &g.
+  Fail euclid &A
+    ->  &B   per &f
+    <-> &C   per &g
+    ->  &A   per &f.
+  Fail euclid &m
+    -> &n   per &lt.
+  Fail euclid &B
+    < &C   per &g
+    |- h.
+  euclid &A
+    ->  &B   per &f
+    <-> &C   per &g.
+Qed.
+
 Module strict.
 
 Ltac2 Set Local.checking := Strict.
@@ -1919,6 +2237,16 @@ Proof.
   Fail mutatis mutandis in e.
   mutatis mutandis in &e |- *.
   ipso (symm &e).
+Qed.
+
+Example core_tactic_all_delivers_strict_checking_of_euclid
+  : forall (m : Nat) (n : Nat), (m + n = n + m)%n.
+Proof.
+  intros m n.
+  Fail euclid (m + n)%n
+    = (n + m)%n   per Nat.addition.commutativity m n.
+  euclid (&m + &n)%n
+    = (&n + &m)%n   per Nat.addition.commutativity &m &n.
 Qed.
 
 End strict.
